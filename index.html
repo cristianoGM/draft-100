@@ -1,0 +1,62 @@
+# 🚀 Como Colocar o **Draft 100** no Ar (GitHub + Vercel)
+
+Seu amigo deu uma ótima dica! Usar **GitHub + Vercel** é a forma mais rápida, profissional e **100% gratuita** de transformar o arquivo do jogo em um link público (como `draft100.vercel.app`) para mandar no WhatsApp ou Discord.
+
+Você não precisa instalar nenhum programa — dá para fazer tudo direto pelo navegador em **5 minutos**.
+
+---
+
+## Passo 1: Salvar e Renomear o Arquivo do Jogo
+
+1. Baixe ou salve o código do jogo (**Draft 100**) no seu computador.
+2. **Muito importante:** Renomeie o arquivo para **`index.html`** (tudo em letras minúsculas).
+   > **Por que isso é obrigatório?** Servidores web como a Vercel procuram automaticamente por um arquivo chamado `index.html` para abrir como página inicial. Se tiver outro nome, o site mostrará erro `404`.
+
+---
+
+## Passo 2: Subir o Arquivo no GitHub
+
+O GitHub vai funcionar como a "pasta na nuvem" onde o código do seu jogo fica guardado.
+
+1. Acesse [github.com](https://github.com) e crie uma conta gratuita (ou faça login).
+2. No canto superior direito, clique no ícone **`+`** e escolha **New repository** (Novo repositório).
+3. Preencha assim:
+   * **Repository name:** `draft-100` (ou o nome que preferir, sem espaços).
+   * Deixe marcado como **Public**.
+   * Clique no botão verde **Create repository**.
+4. Na tela seguinte, procure e clique no link azul **`uploading an existing file`** (enviar um arquivo existente).
+5. Arraste o seu arquivo **`index.html`** para dentro da área pontilhada.
+6. Role até o final da página e clique no botão verde **Commit changes**.
+
+Pronto! O código do seu jogo já está salvo no GitHub.
+
+---
+
+## Passo 3: Publicar o Site na Vercel
+
+Agora vamos conectar a Vercel ao seu GitHub para gerar o link do site:
+
+1. Acesse [vercel.com](https://vercel.com) e clique em **Sign Up** (ou **Log In**).
+2. Escolha a opção **Continue with GitHub** para entrar usando a mesma conta que você acabou de criar.
+3. No painel principal da Vercel, clique em **Add New...** → **Project**.
+4. Vai aparecer a lista dos seus repositórios do GitHub. Clique em **Import** ao lado de **`draft-100`**.
+5. Não precisa alterar nenhuma configuração (a Vercel já reconhece que é um site HTML). Apenas clique no botão **Deploy**.
+6. Aguarde cerca de **15 a 30 segundos**... 🎉 Vai aparecer uma chuva de confetes na tela e o botão **Visit** com o link oficial do seu site!
+
+---
+
+## 🔄 Como Atualizar o Jogo no Futuro?
+
+Sempre que você fizer alguma melhoria ou pedir novas alterações aqui no código:
+
+1. Entre no seu repositório `draft-100` no **GitHub**.
+2. Clique em **Add file** → **Upload files**.
+3. Envie o novo arquivo **`index.html`** (ele vai substituir o antigo) e clique em **Commit changes**.
+4. Em **15 segundos**, a Vercel atualiza o seu site automaticamente no mesmo link!
+
+---
+
+## 💡 Importante sobre o Modo Online no Site Publicado
+
+* **Modo Solo (vs IA):** Funciona imediatamente assim que você publicar na Vercel.
+* **Modo Online (Salas Multiplayer):** Aqui no ambiente de teste o banco de dados já vem conectado automaticamente. Quando você hospedar fora daqui (na Vercel), se quiser que amigos entrem em salas online pelo seu link público, basta criar um projeto gratuito no [Firebase (Google)](https://console.firebase.google.com) e colar as chaves dele no código do jogo.
