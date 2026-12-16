@@ -1,62 +1,2953 @@
-# 🚀 Como Colocar o **Draft 100** no Ar (GitHub + Vercel)
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Draft 100 — Leilão de Basquete (NBA, NBB, FIBA, EuroLeague & Mundial)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Teko', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(249, 115, 22, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.10), transparent 40%);
+        }
+        .court-pattern {
+            background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(249, 115, 22, 0.35); }
+            50% { box-shadow: 0 0 32px rgba(249, 115, 22, 0.7); }
+        }
+        .bid-glow {
+            animation: pulseGlow 1.6s infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-Seu amigo deu uma ótima dica! Usar **GitHub + Vercel** é a forma mais rápida, profissional e **100% gratuita** de transformar o arquivo do jogo em um link público (como `draft100.vercel.app`) para mandar no WhatsApp ou Discord.
+        /* ==================== LIGHT MODE THEME ==================== */
+        html.light body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(249, 115, 22, 0.11), transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.09), transparent 40%);
+        }
+        html.light .court-pattern {
+            background-image: linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+        }
+        html.light header {
+            background-color: rgba(255, 255, 255, 0.92) !important;
+            border-color: #e2e8f0 !important;
+        }
+        html.light .bg-slate-900,
+        html.light .bg-slate-900\/90,
+        html.light .bg-slate-900\/80 {
+            background-color: #ffffff !important;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+        }
+        html.light .bg-slate-950,
+        html.light .bg-slate-950\/90,
+        html.light .bg-slate-950\/80,
+        html.light .bg-slate-950\/70,
+        html.light .bg-slate-950\/60,
+        html.light .bg-slate-950\/50,
+        html.light .bg-slate-950\/40 {
+            background-color: #f8fafc !important;
+        }
+        html.light .bg-slate-800 {
+            background-color: #e2e8f0 !important;
+        }
+        html.light .hover\:bg-slate-800:hover {
+            background-color: #e2e8f0 !important;
+        }
+        html.light .hover\:bg-slate-700:hover {
+            background-color: #cbd5e1 !important;
+        }
+        html.light .border-slate-800,
+        html.light .border-slate-800\/80,
+        html.light .border-slate-800\/60 {
+            border-color: #e2e8f0 !important;
+        }
+        html.light .border-slate-700,
+        html.light .border-slate-700\/80 {
+            border-color: #cbd5e1 !important;
+        }
+        html.light .text-white {
+            color: #0f172a !important;
+        }
+        html.light .keep-white,
+        html.light .bg-purple-600.text-white,
+        html.light .from-sky-500.text-white {
+            color: #ffffff !important;
+        }
+        html.light .text-slate-200 { color: #1e293b !important; }
+        html.light .text-slate-300 { color: #334155 !important; }
+        html.light .text-slate-400 { color: #475569 !important; }
+        html.light .text-slate-500 { color: #64748b !important; }
+        html.light .from-slate-900 {
+            --tw-gradient-from: #ffffff !important;
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+        }
+        html.light .via-slate-900 {
+            --tw-gradient-via: #f8fafc !important;
+        }
+        html.light .to-slate-950,
+        html.light .to-slate-900 {
+            --tw-gradient-to: #f1f5f9 !important;
+        }
+        html.light .text-amber-400 { color: #d97706 !important; }
+        html.light .text-amber-300 { color: #b45309 !important; }
+        html.light .text-emerald-400 { color: #059669 !important; }
+        html.light .text-emerald-300 { color: #047857 !important; }
+        html.light .text-sky-400 { color: #0284c7 !important; }
+        html.light .text-sky-300 { color: #0369a1 !important; }
+        html.light .text-indigo-300 { color: #4338ca !important; }
+        html.light .text-purple-400 { color: #7c3aed !important; }
+        html.light .text-purple-300 { color: #6d28d9 !important; }
+        html.light .text-orange-300 { color: #c2410c !important; }
+        html.light .text-rose-300 { color: #be123c !important; }
+        html.light input,
+        html.light select {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }
+        html.light ::-webkit-scrollbar-track { background: #f1f5f9; }
+        html.light ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-orange-500 selection:text-white overflow-x-hidden">
 
-Você não precisa instalar nenhum programa — dá para fazer tudo direto pelo navegador em **5 minutos**.
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
----
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20 text-xl font-black text-slate-950">
+                    🏀
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display text-3xl font-bold tracking-wide leading-none text-white">
+                            DRAFT <span class="text-orange-500">100</span>
+                        </h1>
+                        <span id="header-league-badge" class="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/40">
+                            NBA
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-medium">Leilão • Trocas • Repescagem • Playoffs</p>
+                </div>
+            </div>
 
-## Passo 1: Salvar e Renomear o Arquivo do Jogo
+            <!-- Phase Stepper -->
+            <div id="phase-stepper" class="hidden md:flex items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800 text-xs font-bold">
+                <span id="step-lobby" class="px-3 py-1.5 rounded-lg bg-orange-500 text-slate-950">1. Lobby</span>
+                <span class="text-slate-600">→</span>
+                <span id="step-auction" class="px-3 py-1.5 rounded-lg text-slate-400">2. Leilão ($100M)</span>
+                <span class="text-slate-600">→</span>
+                <span id="step-trades" class="px-3 py-1.5 rounded-lg text-slate-400">3. Trocas</span>
+                <span class="text-slate-600">→</span>
+                <span id="step-waiver" class="px-3 py-1.5 rounded-lg text-slate-400">4. Repescagem</span>
+                <span class="text-slate-600">→</span>
+                <span id="step-playoffs" class="px-3 py-1.5 rounded-lg text-slate-400">5. Playoffs</span>
+            </div>
 
-1. Baixe ou salve o código do jogo (**Draft 100**) no seu computador.
-2. **Muito importante:** Renomeie o arquivo para **`index.html`** (tudo em letras minúsculas).
-   > **Por que isso é obrigatório?** Servidores web como a Vercel procuram automaticamente por um arquivo chamado `index.html` para abrir como página inicial. Se tiver outro nome, o site mostrará erro `404`.
+            <!-- Actions -->
+            <div class="flex items-center gap-2">
+                <span id="online-room-pill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    Sala: <span id="header-room-code" class="font-mono tracking-wider">------</span>
+                </span>
+                <button id="btn-theme-toggle" onclick="toggleTheme()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-bold transition cursor-pointer flex items-center gap-1.5" title="Alternar Modo Claro/Escuro">
+                    <span id="theme-icon">☀️</span>
+                    <span id="theme-label" class="hidden sm:inline">Claro</span>
+                </button>
+                <button id="btn-sound-toggle" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-sm transition cursor-pointer" title="Alternar Som">
+                    🔊
+                </button>
+                <button onclick="openRulesModal()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-bold transition cursor-pointer">
+                    📖 Regras
+                </button>
+                <button id="btn-exit-game" onclick="confirmReturnLobby()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold transition cursor-pointer">
+                    Sair
+                </button>
+            </div>
+        </div>
+    </header>
 
----
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
 
-## Passo 2: Subir o Arquivo no GitHub
+        <!-- ==================== SCREEN 1: LOBBY ==================== -->
+        <section id="screen-lobby" class="animate-pop space-y-6">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-800 p-6 sm:p-8 court-pattern shadow-2xl">
+                <div class="max-w-3xl space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-xs font-bold uppercase tracking-wider">
+                        ⚡ Inspirado no clássico 100praçada
+                    </div>
+                    <h2 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight text-white leading-none">
+                        MONTE SEU QUINTETO IDEAL COM <span class="text-orange-500">$100 MILHÕES</span>
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Dispute lances em tempo real para contratar <strong>PG, SG, SF, PF e C</strong>, negocie na <strong>Janela de Trocas</strong>, contrate estrelas secretas na <strong>Repescagem</strong> e conquiste o título nos <strong>Playoffs</strong>!
+                    </p>
+                </div>
+            </div>
 
-O GitHub vai funcionar como a "pasta na nuvem" onde o código do seu jogo fica guardado.
+            <!-- Configuration & Mode Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Column: Franchise & League Setup -->
+                <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-6 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                        <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-white">1. Configuração da Franquia & Liga</h3>
+                        <span class="text-xs font-semibold text-slate-400">Cap: <strong class="text-emerald-400">$100M</strong></span>
+                    </div>
 
-1. Acesse [github.com](https://github.com) e crie uma conta gratuita (ou faça login).
-2. No canto superior direito, clique no ícone **`+`** e escolha **New repository** (Novo repositório).
-3. Preencha assim:
-   * **Repository name:** `draft-100` (ou o nome que preferir, sem espaços).
-   * Deixe marcado como **Public**.
-   * Clique no botão verde **Create repository**.
-4. Na tela seguinte, procure e clique no link azul **`uploading an existing file`** (enviar um arquivo existente).
-5. Arraste o seu arquivo **`index.html`** para dentro da área pontilhada.
-6. Role até o final da página e clique no botão verde **Commit changes**.
+                    <!-- Franchise Name & Logo -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Nome da Sua Franquia / GM</label>
+                            <input id="input-team-name" type="text" maxlength="22" value="Brasil All-Stars" placeholder="Ex: Franca Elite, Rio Hoops..."
+                                class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-orange-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Escudo</label>
+                            <select id="select-team-emoji" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold focus:outline-none focus:border-orange-500 transition cursor-pointer">
+                                <option value="🔥">🔥 Fogo</option>
+                                <option value="🏀">🏀 Basquete</option>
+                                <option value="👑">👑 Coroa</option>
+                                <option value="⚡">⚡ Trovão</option>
+                                <option value="🦁">🦁 Leão</option>
+                                <option value="🦅">🦅 Águia</option>
+                                <option value="🐺">🐺 Lobo</option>
+                                <option value="🏆">🏆 Troféu</option>
+                            </select>
+                        </div>
+                    </div>
 
-Pronto! O código do seu jogo já está salvo no GitHub.
+                    <!-- League Selection: NBA, NBB, FIBA, EUROLEAGUE, MUNDIAL -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Escolha a Competição / Pool de Jogadores</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5" id="league-selector-grid">
+                            <button type="button" onclick="selectLeague('NBA')" data-league="NBA"
+                                class="league-btn p-3 rounded-2xl border-2 border-orange-500 bg-orange-500/15 text-left transition cursor-pointer">
+                                <div class="text-2xl mb-1">🇺🇸</div>
+                                <div class="font-display text-2xl font-bold text-white leading-none">NBA</div>
+                                <div class="text-[11px] text-slate-300 mt-1">Liga americana</div>
+                            </button>
 
----
+                            <button type="button" onclick="selectLeague('NBB')" data-league="NBB"
+                                class="league-btn p-3 rounded-2xl border-2 border-slate-800 bg-slate-950/80 hover:border-slate-700 text-left transition cursor-pointer">
+                                <div class="text-2xl mb-1">🇧🇷</div>
+                                <div class="font-display text-2xl font-bold text-white leading-none">NBB</div>
+                                <div class="text-[11px] text-slate-400 mt-1">Basquete Brasil</div>
+                            </button>
 
-## Passo 3: Publicar o Site na Vercel
+                            <button type="button" onclick="selectLeague('FIBA')" data-league="FIBA"
+                                class="league-btn p-3 rounded-2xl border-2 border-slate-800 bg-slate-950/80 hover:border-slate-700 text-left transition cursor-pointer">
+                                <div class="text-2xl mb-1">🌍</div>
+                                <div class="font-display text-2xl font-bold text-white leading-none">FIBA</div>
+                                <div class="text-[11px] text-slate-400 mt-1">Seleções Mundiais</div>
+                            </button>
 
-Agora vamos conectar a Vercel ao seu GitHub para gerar o link do site:
+                            <button type="button" onclick="selectLeague('EUROLEAGUE')" data-league="EUROLEAGUE"
+                                class="league-btn p-3 rounded-2xl border-2 border-slate-800 bg-slate-950/80 hover:border-slate-700 text-left transition cursor-pointer">
+                                <div class="text-2xl mb-1">🏆</div>
+                                <div class="font-display text-xl font-bold text-white leading-none">EUROLEAGUE</div>
+                                <div class="text-[11px] text-slate-400 mt-1">Clubes da Euroliga</div>
+                            </button>
 
-1. Acesse [vercel.com](https://vercel.com) e clique em **Sign Up** (ou **Log In**).
-2. Escolha a opção **Continue with GitHub** para entrar usando a mesma conta que você acabou de criar.
-3. No painel principal da Vercel, clique em **Add New...** → **Project**.
-4. Vai aparecer a lista dos seus repositórios do GitHub. Clique em **Import** ao lado de **`draft-100`**.
-5. Não precisa alterar nenhuma configuração (a Vercel já reconhece que é um site HTML). Apenas clique no botão **Deploy**.
-6. Aguarde cerca de **15 a 30 segundos**... 🎉 Vai aparecer uma chuva de confetes na tela e o botão **Visit** com o link oficial do seu site!
+                            <button type="button" onclick="selectLeague('MUNDIAL')" data-league="MUNDIAL"
+                                class="league-btn col-span-2 sm:col-span-1 p-3 rounded-2xl border-2 border-slate-800 bg-slate-950/80 hover:border-slate-700 text-left transition cursor-pointer">
+                                <div class="text-2xl mb-1">🌐</div>
+                                <div class="font-display text-2xl font-bold text-white leading-none">MUNDIAL</div>
+                                <div class="text-[11px] text-slate-400 mt-1">Todas as 4 ligas!</div>
+                            </button>
+                        </div>
+                    </div>
 
----
+                    <!-- Fog of War (Ocultar OVR) Toggle -->
+                    <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="text-2xl mt-0.5">🕵️</span>
+                            <div>
+                                <div class="font-bold text-sm text-white flex items-center gap-2">
+                                    Modo Ocultar OVR (Fog of War)
+                                    <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Desafio</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">
+                                    Esconde notas (OVR, Ataque, Defesa), raridades e preços iniciais até os Playoffs. Contrate pelo seu conhecimento!
+                                </p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="toggle-hide-ovr" class="sr-only peer">
+                            <div class="w-12 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                        </label>
+                    </div>
+                </div>
 
-## 🔄 Como Atualizar o Jogo no Futuro?
+                <!-- Right Column: Game Mode (Solo vs Online Multiplayer) -->
+                <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between space-y-5 shadow-xl">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                            <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-white">2. Modo de Jogo</h3>
+                            <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                                <button id="tab-solo" onclick="switchLobbyMode('solo')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-slate-950 transition cursor-pointer">
+                                    🤖 Solo (vs IA)
+                                </button>
+                                <button id="tab-online" onclick="switchLobbyMode('online')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+                                    🌐 Online
+                                </button>
+                            </div>
+                        </div>
 
-Sempre que você fizer alguma melhoria ou pedir novas alterações aqui no código:
+                        <!-- SOLO PANEL -->
+                        <div id="panel-mode-solo" class="space-y-4">
+                            <div class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Seus Adversários na Liga:</div>
+                                <div class="space-y-2 text-xs">
+                                    <div class="flex items-center justify-between p-2 rounded-xl bg-slate-900">
+                                        <span>🤖 <strong>Dynasty Sharks</strong> (GM Agressivo)</span>
+                                        <span class="text-orange-400 font-bold">Busca Superstars</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 rounded-xl bg-slate-900">
+                                        <span>🤖 <strong>Moneyball Owls</strong> (GM Estrategista)</span>
+                                        <span class="text-sky-400 font-bold">Custo-Benefício</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 rounded-xl bg-slate-900">
+                                        <span>🤖 <strong>Clutch Vipers</strong> (GM Equilibrado)</span>
+                                        <span class="text-emerald-400 font-bold">Guarda p/ Repescagem</span>
+                                    </div>
+                                </div>
+                            </div>
 
-1. Entre no seu repositório `draft-100` no **GitHub**.
-2. Clique em **Add file** → **Upload files**.
-3. Envie o novo arquivo **`index.html`** (ele vai substituir o antigo) e clique em **Commit changes**.
-4. Em **15 segundos**, a Vercel atualiza o seu site automaticamente no mesmo link!
+                            <button onclick="startSoloGame()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-display text-3xl font-bold uppercase tracking-wider shadow-lg shadow-orange-500/25 transition transform active:scale-[0.99] cursor-pointer">
+                                INICIAR LEILÃO SOLO 🏀
+                            </button>
+                        </div>
 
----
+                        <!-- ONLINE PANEL -->
+                        <div id="panel-mode-online" class="hidden space-y-4">
+                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+                                <span class="text-slate-400">Seu ID Online:</span>
+                                <span id="online-user-id-display" class="font-mono text-sky-400 font-semibold truncate max-w-[200px]">Conectando...</span>
+                            </div>
 
-## 💡 Importante sobre o Modo Online no Site Publicado
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button onclick="createOnlineRoom()" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-display text-2xl font-bold uppercase tracking-wide shadow-lg shadow-sky-500/20 transition cursor-pointer">
+                                    ➕ Criar Sala
+                                </button>
+                                <div class="flex gap-1.5">
+                                    <input id="input-join-code" type="text" maxlength="6" placeholder="CÓDIGO"
+                                        class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-center font-mono uppercase font-bold text-white tracking-widest focus:outline-none focus:border-sky-500">
+                                    <button onclick="joinOnlineRoomByInput()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase transition cursor-pointer">
+                                        Entrar
+                                    </button>
+                                </div>
+                            </div>
 
-* **Modo Solo (vs IA):** Funciona imediatamente assim que você publicar na Vercel.
-* **Modo Online (Salas Multiplayer):** Aqui no ambiente de teste o banco de dados já vem conectado automaticamente. Quando você hospedar fora daqui (na Vercel), se quiser que amigos entrem em salas online pelo seu link público, basta criar um projeto gratuito no [Firebase (Google)](https://console.firebase.google.com) e colar as chaves dele no código do jogo.
+                            <!-- Open Rooms List -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold uppercase tracking-wider text-slate-400">Salas Abertas Agora</span>
+                                    <span id="open-rooms-count" class="text-slate-500">0 salas</span>
+                                </div>
+                                <div id="open-rooms-list" class="max-h-40 overflow-y-auto space-y-2 pr-1">
+                                    <div class="text-xs text-slate-500 text-center py-4 bg-slate-950/60 rounded-xl border border-slate-800/60">
+                                        Nenhuma sala aberta no momento. Crie a primeira!
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] text-slate-500 text-center border-t border-slate-800/80 pt-3">
+                        Regra de Ouro: Reserve sempre <strong class="text-slate-300">$1M por vaga aberta</strong> no seu quinteto.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 1.5: ONLINE WAITING ROOM ==================== -->
+        <section id="screen-waiting-room" class="hidden animate-pop max-w-3xl mx-auto space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 text-xs font-bold uppercase">Sala Multiplayer</span>
+                            <span id="waiting-league-badge" class="px-2.5 py-0.5 rounded-md bg-orange-500/20 text-orange-300 text-xs font-bold uppercase">NBA</span>
+                            <span id="waiting-fog-badge" class="hidden px-2.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-xs font-bold uppercase">🕵️ OVR Oculto</span>
+                        </div>
+                        <h2 class="font-display text-4xl font-bold uppercase text-white mt-2">Aguardando Jogadores</h2>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-700 rounded-2xl p-3 flex items-center gap-3">
+                        <div>
+                            <div class="text-[10px] uppercase font-bold text-slate-400">Código da Sala</div>
+                            <div id="waiting-room-code" class="font-mono text-2xl font-black text-orange-400 tracking-widest">------</div>
+                        </div>
+                        <button onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition cursor-pointer">
+                            📋 Copiar
+                        </button>
+                    </div>
+                </div>
+
+                <div id="waiting-players-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                    <p class="text-xs text-slate-400">
+                        Vagas não ocupadas por amigos serão preenchidas automaticamente por GMs da IA ao iniciar.
+                    </p>
+                    <button id="btn-host-start-online" onclick="hostStartOnlineMatch()" class="hidden w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display text-2xl font-bold uppercase tracking-wide shadow-lg transition cursor-pointer">
+                        COMEÇAR LEILÃO AGORA 🚀
+                    </button>
+                    <span id="waiting-guest-msg" class="hidden text-xs font-bold text-sky-400 animate-pulse">
+                        Aguardando o anfitrião iniciar a partida...
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 2: LIVE AUCTION ==================== -->
+        <section id="screen-auction" class="hidden animate-pop space-y-5">
+            <!-- Auction Top Status Bar -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 font-bold text-xs uppercase">
+                        Leilão Ao Vivo
+                    </span>
+                    <span class="text-sm text-slate-300">
+                        Jogador <strong id="auc-progress-current" class="text-white">1</strong> de <strong id="auc-progress-total" class="text-white">45</strong>
+                    </span>
+                </div>
+                <div class="flex items-center gap-4 text-xs sm:text-sm">
+                    <div class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
+                        Seu Saldo: <strong id="user-budget-display" class="text-emerald-400 font-extrabold">$100M</strong>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
+                        Lance Máx. Permitido: <strong id="user-max-bid-display" class="text-amber-400 font-extrabold">$96M</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Auction Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left: User Roster (4 cols) -->
+                <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <h3 id="user-panel-team-name" class="font-display text-2xl font-bold uppercase text-white leading-none">Meu Time</h3>
+                            <span class="text-xs text-slate-400">Quinteto Titular</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] uppercase font-bold text-slate-400">Força Média</div>
+                            <div id="user-team-ovr-display" class="font-display text-2xl font-bold text-orange-400 leading-none">--</div>
+                        </div>
+                    </div>
+                    <div id="user-roster-panel" class="space-y-2.5">
+                        <!-- 5 positions rendered here -->
+                    </div>
+                </div>
+
+                <!-- Center: Auction Stage (5 cols) -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div id="auction-card-container" class="relative bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-slate-700 rounded-3xl p-6 shadow-2xl space-y-5">
+                        <!-- Timer & Hammer Status -->
+                        <div class="flex items-center justify-between">
+                            <span id="auc-hammer-call" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-800 text-slate-300">
+                                🔨 Aberto para lances!
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-400 font-bold">TEMPO:</span>
+                                <span id="auc-timer" class="font-display text-3xl font-bold text-amber-400 w-14 text-right">8.0s</span>
+                            </div>
+                        </div>
+
+                        <!-- Player Card Info -->
+                        <div id="auc-player-card" class="p-5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-4">
+                            <!-- Filled dynamically -->
+                        </div>
+
+                        <!-- Current Bid Box -->
+                        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] uppercase font-bold text-slate-400">Maior Lance Atual</div>
+                                <div id="auc-current-bid" class="font-display text-4xl font-bold text-emerald-400 leading-none mt-1">$1M</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[11px] uppercase font-bold text-slate-400 mb-1">Líder do Leilão</div>
+                                <span id="auc-highest-bidder" class="text-sm font-bold px-2.5 py-1 rounded-lg bg-slate-950 text-slate-400 border border-slate-800">
+                                    Sem lances ainda
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Bid Action Buttons -->
+                        <div class="space-y-2.5">
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <button id="btn-bid-1" onclick="placeUserBid(1)" class="py-3.5 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-extrabold text-sm shadow-lg shadow-orange-500/20 transition cursor-pointer">
+                                    +$1M
+                                </button>
+                                <button id="btn-bid-3" onclick="placeUserBid(3)" class="py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer">
+                                    +$3M
+                                </button>
+                                <button id="btn-bid-5" onclick="placeUserBid(5)" class="py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                                    +$5M
+                                </button>
+                            </div>
+                            <button id="btn-pass-auction" onclick="passCurrentAuction()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+                                ⏭️ Passar este jogador
+                            </button>
+                            <p id="auc-user-status-hint" class="text-center text-xs text-slate-400 min-h-[18px]"></p>
+                        </div>
+                    </div>
+
+                    <!-- Live Auction Feed -->
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Histórico Recente</div>
+                        <div id="auction-log" class="space-y-1.5 max-h-28 overflow-y-auto text-xs text-slate-300">
+                            <!-- Logs -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Rival Rosters (3 cols) -->
+                <div class="lg:col-span-3 space-y-3" id="rival-rosters-panel">
+                    <!-- 3 rival mini-cards -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 3: TRADE WINDOW ==================== -->
+        <section id="screen-trades" class="hidden animate-pop space-y-6">
+            <!-- Header Banner -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold uppercase">
+                        🔄 Janela de Trocas Aberta
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase text-white">Negocie Titulares & Saldo Restante</h2>
+                    <p class="text-sm text-slate-300">
+                        Troque jogadores de posições compatíveis com os GMs rivais e adicione dinheiro do seu caixa (<strong id="trade-user-budget" class="text-emerald-400">$0M</strong>) para fechar negócios.
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto shrink-0">
+                    <button id="btn-finish-trades" onclick="finishTradePhase()" class="w-full md:w-auto px-6 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-display text-2xl font-bold uppercase tracking-wide shadow-lg transition cursor-pointer">
+                        IR PARA REPESCAGEM 🕵️ →
+                    </button>
+                    <button id="btn-host-force-trades" onclick="hostForceAdvanceToWaiver()" class="hidden w-full md:w-auto px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold border border-amber-500/40 transition cursor-pointer">
+                        ⚡ Avançar Todos (Host)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Incoming Online Trade Proposals (Visible if any) -->
+            <div id="incoming-trades-container" class="hidden space-y-3"></div>
+
+            <!-- Trade Desk & Rosters -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Trade Proposal Builder -->
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+                    <h3 class="font-display text-2xl font-bold uppercase text-white border-b border-slate-800 pb-3">Balcão de Propostas</h3>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">1. Seu Jogador a Enviar</label>
+                        <select id="trade-select-my-player" onchange="updateTradePreview()" class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-sky-500 cursor-pointer">
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">2. Franquia Parceira</label>
+                        <select id="trade-select-target-team" onchange="populateTargetTeamPlayers()" class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-sky-500 cursor-pointer">
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">3. Jogador Alvo</label>
+                        <select id="trade-select-their-player" onchange="updateTradePreview()" class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-sky-500 cursor-pointer">
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-bold uppercase text-slate-400 mb-1.5">
+                            <span>4. Compensação em Dinheiro</span>
+                            <span id="trade-cash-label" class="text-emerald-400">$0M</span>
+                        </div>
+                        <input id="trade-cash-slider" type="range" min="0" max="50" value="0" oninput="updateTradePreview()"
+                            class="w-full accent-emerald-500 cursor-pointer">
+                    </div>
+
+                    <div id="trade-compatibility-msg" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">
+                        Selecione os jogadores para verificar compatibilidade de posição.
+                    </div>
+
+                    <button id="btn-propose-trade" onclick="submitTradeProposal()" class="w-full py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 font-display text-2xl font-bold uppercase tracking-wide shadow-lg shadow-sky-500/20 transition cursor-pointer">
+                        PROPOR TROCA 🤝
+                    </button>
+                </div>
+
+                <!-- All 4 Teams Overview in Trade Phase -->
+                <div id="trade-rosters-grid" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- 4 teams rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 4: WAIVER / HIDDEN PLAYERS ==================== -->
+        <section id="screen-waiver" class="hidden animate-pop space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs font-bold uppercase">
+                            🌟 Jogadores Secretos Revelados
+                        </span>
+                        <span id="waiver-swaps-left" class="px-3 py-1 rounded-full bg-slate-800 text-amber-300 text-xs font-bold">
+                            Substituições restantes: 2
+                        </span>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase text-white">Repescagem de Astros Ocultos</h2>
+                    <p class="text-sm text-slate-300 max-w-2xl">
+                        Estes <strong class="text-amber-400">6 jogadores não apareceram no leilão</strong>! Use seu saldo restante (<span id="waiver-user-budget" class="text-emerald-400 font-bold">$0M</span>) para contratar até <strong>2 deles</strong> e substituir o titular da posição.
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto shrink-0">
+                    <button id="btn-advance-waivers" onclick="finishWaiverPhase()" class="w-full md:w-auto px-6 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display text-2xl font-bold tracking-wide uppercase shadow-lg shadow-emerald-500/20 transition shrink-0 cursor-pointer">
+                        IR PARA OS PLAYOFFS 🏆 →
+                    </button>
+                    <button id="btn-host-force-waivers" onclick="hostForceAdvanceToPlayoffs()" class="hidden w-full md:w-auto px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold border border-amber-500/40 transition cursor-pointer">
+                        ⚡ Avançar Todos (Host)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 6 Hidden Stars -->
+                <div id="waiver-players-grid" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    <!-- 6 hidden cards -->
+                </div>
+
+                <!-- Your Current Roster -->
+                <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
+                    <h3 class="font-display text-2xl font-bold uppercase text-white border-b border-slate-800 pb-2">Seu Quinteto Base</h3>
+                    <div id="waiver-user-roster" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 5: PLAYOFFS & CHAMPIONSHIP ==================== -->
+        <section id="screen-playoffs" class="hidden animate-pop space-y-6">
+            <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/30 border border-slate-800 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold uppercase">
+                        🏆 Fase Final • Notas Reais Reveladas
+                    </div>
+                    <h2 class="font-display text-4xl font-bold uppercase text-white mt-1">Playoffs do Draft 100</h2>
+                    <p class="text-sm text-slate-300">Semifinais cruzadas (1º vs 4º e 2º vs 3º) e Grande Final pelo troféu!</p>
+                </div>
+                <button onclick="resetToLobby()" class="px-6 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-display text-2xl font-bold uppercase tracking-wide shadow-lg transition cursor-pointer">
+                    🔄 Jogar Novamente
+                </button>
+            </div>
+
+            <!-- Champion Banner -->
+            <div id="champion-banner" class="bg-gradient-to-br from-amber-500/20 via-orange-500/15 to-slate-900 border-2 border-amber-400/60 rounded-3xl p-6 sm:p-8 text-center space-y-3 shadow-2xl">
+                <!-- Filled dynamically -->
+            </div>
+
+            <!-- Semifinals & Final Matchups -->
+            <div id="playoffs-bracket-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Semi 1, Semi 2, Final -->
+            </div>
+
+            <!-- Final Revealed Rosters -->
+            <div class="space-y-3">
+                <h3 class="font-display text-2xl font-bold uppercase text-white">Elencos Finais & Overalls Revelados</h3>
+                <div id="playoffs-final-rosters" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- All 4 teams with revealed OVRs -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RULES MODAL -->
+    <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-display text-3xl font-bold uppercase text-white">Como Funciona o Draft 100</h3>
+                <button onclick="closeRulesModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-300 leading-relaxed max-h-[65vh] overflow-y-auto pr-1">
+                <p><strong class="text-orange-400">1. Leilão ($100M):</strong> Você começa com $100 Milhões para contratar 5 titulares (<strong>PG, SG, SF, PF, C</strong>). Só é permitido ter 1 jogador por posição no leilão.</p>
+                <p><strong class="text-amber-400">2. Regra do Saldo Mínimo:</strong> Você sempre precisa guardar pelo menos <strong>$1M por vaga aberta</strong>. Por exemplo, se faltam 3 vagas e você tem $20M, seu lance máximo é $18M.</p>
+                <p><strong class="text-sky-400">3. Janela de Trocas:</strong> Após o leilão, negocie jogadores de posições compatíveis com os rivais e adicione dinheiro restante para melhorar seu quinteto.</p>
+                <p><strong class="text-purple-400">4. Repescagem Secreta:</strong> 6 astros que não estiveram no leilão aparecem no final. Quem economizou saldo pode contratar até 2 deles!</p>
+                <p><strong class="text-emerald-400">5. Ligas & Modo Oculto:</strong> Jogue com elencos da <strong>NBA</strong>, <strong>NBB</strong>, <strong>FIBA (Seleções)</strong>, <strong>EuroLeague</strong> ou <strong>Mundial</strong>, e ative o <em>Modo Ocultar OVR</em> para testar seu olho de GM!</p>
+            </div>
+            <button onclick="closeRulesModal()" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold uppercase text-sm cursor-pointer">
+                Entendi, Bora Jogar!
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN SCRIPT (ES MODULE WITH FULL WINDOW EXPORTS) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 0. THEME MANAGEMENT (DARK / LIGHT MODE)
+        // =========================================================================
+        let isLightMode = false;
+
+        function applyTheme(light) {
+            isLightMode = !!light;
+            const htmlEl = document.documentElement;
+            const iconEl = document.getElementById('theme-icon');
+            const labelEl = document.getElementById('theme-label');
+
+            if (isLightMode) {
+                htmlEl.classList.remove('dark');
+                htmlEl.classList.add('light');
+                if (iconEl) iconEl.textContent = '🌙';
+                if (labelEl) labelEl.textContent = 'Escuro';
+            } else {
+                htmlEl.classList.remove('light');
+                htmlEl.classList.add('dark');
+                if (iconEl) iconEl.textContent = '☀️';
+                if (labelEl) labelEl.textContent = 'Claro';
+            }
+        }
+
+        function toggleTheme() {
+            applyTheme(!isLightMode);
+            showToast(isLightMode ? 'Modo Claro ativado ☀️' : 'Modo Escuro ativado 🌙', 'info');
+        }
+
+        // =========================================================================
+        // 1. AUDIO SYNTHESIZER (WEB AUDIO API)
+        // =========================================================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'bid') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (type === 'sold') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(554.37, now + 0.08);
+                    osc.frequency.setValueAtTime(659.25, now + 0.16);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'tick') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'win') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.12);
+                    osc.frequency.setValueAtTime(783.99, now + 0.24);
+                    osc.frequency.setValueAtTime(1046.50, now + 0.36);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.65);
+                    osc.start(now);
+                    osc.stop(now + 0.65);
+                }
+            } catch (e) {
+                // Ignore audio restrictions if blocked
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound-toggle');
+            if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
+            showToast(soundEnabled ? 'Efeitos sonoros ativados' : 'Som silenciado', 'info');
+        }
+
+        // =========================================================================
+        // 2. TOAST & MODAL HELPERS
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                info: 'bg-slate-900 border-slate-700 text-slate-100',
+                success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+                warning: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+                error: 'bg-rose-950/95 border-rose-500/60 text-rose-200'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold animate-pop ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3400);
+        }
+
+        function openRulesModal() {
+            document.getElementById('rules-modal')?.classList.remove('hidden');
+        }
+
+        function closeRulesModal() {
+            document.getElementById('rules-modal')?.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 3. PLAYER DATABASES: NBA, NBB, FIBA, EUROLEAGUE & MUNDIAL
+        // =========================================================================
+        const POSITIONS = ['PG', 'SG', 'SF', 'PF', 'C'];
+
+        const NBA_PLAYERS = [
+            // PG
+            { id: 'nba_pg1', name: 'Luka Dončić', team: 'Lakers', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 97, off: 99, def: 82 },
+            { id: 'nba_pg2', name: 'Shai Gilgeous-Alexander', team: 'Thunder', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 96, off: 97, def: 91 },
+            { id: 'nba_pg3', name: 'Stephen Curry', team: 'Warriors', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 95, off: 99, def: 80 },
+            { id: 'nba_pg4', name: 'Jalen Brunson', team: 'Knicks', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 92, off: 95, def: 79 },
+            { id: 'nba_pg5', name: 'Tyrese Haliburton', team: 'Pacers', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 90, off: 94, def: 78 },
+            { id: 'nba_pg6', name: 'Ja Morant', team: 'Grizzlies', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 91, off: 93, def: 80 },
+            { id: 'nba_pg7', name: 'De’Aaron Fox', team: 'Spurs', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 89, off: 91, def: 83 },
+            { id: 'nba_pg8', name: 'Damian Lillard', team: 'Bucks', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 89, off: 93, def: 76 },
+            { id: 'nba_pg9', name: 'Trae Young', team: 'Hawks', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 88, off: 93, def: 72 },
+            { id: 'nba_pg10', name: 'Derrick White', team: 'Celtics', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 86, off: 84, def: 92 },
+            // SG
+            { id: 'nba_sg1', name: 'Anthony Edwards', team: 'Timberwolves', league: 'NBA', pos: 'SG', secPos: 'SF', ovr: 94, off: 95, def: 89 },
+            { id: 'nba_sg2', name: 'Devin Booker', team: 'Suns', league: 'NBA', pos: 'SG', secPos: 'PG', ovr: 93, off: 96, def: 82 },
+            { id: 'nba_sg3', name: 'Donovan Mitchell', team: 'Cavaliers', league: 'NBA', pos: 'SG', secPos: 'PG', ovr: 92, off: 95, def: 83 },
+            { id: 'nba_sg4', name: 'Jaylen Brown', team: 'Celtics', league: 'NBA', pos: 'SG', secPos: 'SF', ovr: 91, off: 91, def: 89 },
+            { id: 'nba_sg5', name: 'Kyrie Irving', team: 'Mavericks', league: 'NBA', pos: 'SG', secPos: 'PG', ovr: 90, off: 95, def: 79 },
+            { id: 'nba_sg6', name: 'Tyrese Maxey', team: '76ers', league: 'NBA', pos: 'SG', secPos: 'PG', ovr: 89, off: 92, def: 80 },
+            { id: 'nba_sg7', name: 'Desmond Bane', team: 'Grizzlies', league: 'NBA', pos: 'SG', secPos: 'SF', ovr: 86, off: 88, def: 83 },
+            { id: 'nba_sg8', name: 'Jalen Williams', team: 'Thunder', league: 'NBA', pos: 'SG', secPos: 'SF', ovr: 88, off: 88, def: 87 },
+            { id: 'nba_sg9', name: 'Zach LaVine', team: 'Kings', league: 'NBA', pos: 'SG', secPos: 'SF', ovr: 85, off: 89, def: 77 },
+            { id: 'nba_sg10', name: 'Alex Caruso', team: 'Thunder', league: 'NBA', pos: 'SG', secPos: 'PG', ovr: 83, off: 77, def: 94 },
+            // SF
+            { id: 'nba_sf1', name: 'Jayson Tatum', team: 'Celtics', league: 'NBA', pos: 'SF', secPos: 'PF', ovr: 95, off: 95, def: 90 },
+            { id: 'nba_sf2', name: 'LeBron James', team: 'Lakers', league: 'NBA', pos: 'SF', secPos: 'PF', ovr: 94, off: 95, def: 86 },
+            { id: 'nba_sf3', name: 'Kevin Durant', team: 'Suns', league: 'NBA', pos: 'SF', secPos: 'PF', ovr: 94, off: 97, def: 85 },
+            { id: 'nba_sf4', name: 'Kawhi Leonard', team: 'Clippers', league: 'NBA', pos: 'SF', secPos: 'PF', ovr: 91, off: 90, def: 92 },
+            { id: 'nba_sf5', name: 'Jimmy Butler', team: 'Warriors', league: 'NBA', pos: 'SF', secPos: 'PF', ovr: 89, off: 88, def: 89 },
+            { id: 'nba_sf6', name: 'Paul George', team: '76ers', league: 'NBA', pos: 'SF', secPos: 'SG', ovr: 88, off: 89, def: 86 },
+            { id: 'nba_sf7', name: 'Franz Wagner', team: 'Magic', league: 'NBA', pos: 'SF', secPos: 'PF', ovr: 88, off: 89, def: 85 },
+            { id: 'nba_sf8', name: 'Mikal Bridges', team: 'Knicks', league: 'NBA', pos: 'SF', secPos: 'SG', ovr: 85, off: 84, def: 88 },
+            { id: 'nba_sf9', name: 'OG Anunoby', team: 'Knicks', league: 'NBA', pos: 'SF', secPos: 'PF', ovr: 85, off: 81, def: 92 },
+            { id: 'nba_sf10', name: 'Brandon Ingram', team: 'Raptors', league: 'NBA', pos: 'SF', secPos: 'PF', ovr: 86, off: 89, def: 79 },
+            // PF
+            { id: 'nba_pf1', name: 'Giannis Antetokounmpo', team: 'Bucks', league: 'NBA', pos: 'PF', secPos: 'C', ovr: 97, off: 97, def: 95 },
+            { id: 'nba_pf2', name: 'Anthony Davis', team: 'Mavericks', league: 'NBA', pos: 'PF', secPos: 'C', ovr: 94, off: 91, def: 97 },
+            { id: 'nba_pf3', name: 'Paolo Banchero', team: 'Magic', league: 'NBA', pos: 'PF', secPos: 'SF', ovr: 90, off: 91, def: 84 },
+            { id: 'nba_pf4', name: 'Karl-Anthony Towns', team: 'Knicks', league: 'NBA', pos: 'PF', secPos: 'C', ovr: 90, off: 94, def: 81 },
+            { id: 'nba_pf5', name: 'Pascal Siakam', team: 'Pacers', league: 'NBA', pos: 'PF', secPos: 'SF', ovr: 88, off: 89, def: 85 },
+            { id: 'nba_pf6', name: 'Zion Williamson', team: 'Pelicans', league: 'NBA', pos: 'PF', secPos: 'SF', ovr: 88, off: 92, def: 79 },
+            { id: 'nba_pf7', name: 'Evan Mobley', team: 'Cavaliers', league: 'NBA', pos: 'PF', secPos: 'C', ovr: 88, off: 84, def: 93 },
+            { id: 'nba_pf8', name: 'Lauri Markkanen', team: 'Jazz', league: 'NBA', pos: 'PF', secPos: 'SF', ovr: 87, off: 90, def: 80 },
+            { id: 'nba_pf9', name: 'Jaren Jackson Jr.', team: 'Grizzlies', league: 'NBA', pos: 'PF', secPos: 'C', ovr: 87, off: 84, def: 93 },
+            { id: 'nba_pf10', name: 'Aaron Gordon', team: 'Nuggets', league: 'NBA', pos: 'PF', secPos: 'SF', ovr: 84, off: 82, def: 86 },
+            // C
+            { id: 'nba_c1', name: 'Nikola Jokić', team: 'Nuggets', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 98, off: 99, def: 88 },
+            { id: 'nba_c2', name: 'Victor Wembanyama', team: 'Spurs', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 95, off: 91, def: 99 },
+            { id: 'nba_c3', name: 'Joel Embiid', team: '76ers', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 94, off: 96, def: 90 },
+            { id: 'nba_c4', name: 'Bam Adebayo', team: 'Heat', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 89, off: 85, def: 93 },
+            { id: 'nba_c5', name: 'Domantas Sabonis', team: 'Kings', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 89, off: 91, def: 82 },
+            { id: 'nba_c6', name: 'Alperen Şengün', team: 'Rockets', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 88, off: 90, def: 82 },
+            { id: 'nba_c7', name: 'Chet Holmgren', team: 'Thunder', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 88, off: 86, def: 92 },
+            { id: 'nba_c8', name: 'Rudy Gobert', team: 'Timberwolves', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 86, off: 77, def: 96 },
+            { id: 'nba_c9', name: 'Jarrett Allen', team: 'Cavaliers', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 85, off: 82, def: 89 },
+            { id: 'nba_c10', name: 'Myles Turner', team: 'Pacers', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 84, off: 83, def: 87 },
+        ];
+
+        const NBA_HIDDEN = [
+            { id: 'nba_hid1', name: 'Michael Jordan (Prime)', team: 'Bulls Legend', league: 'NBA', pos: 'SG', secPos: 'SF', ovr: 99, off: 99, def: 98, waiverCost: 26 },
+            { id: 'nba_hid2', name: 'Kobe Bryant (Prime)', team: 'Lakers Legend', league: 'NBA', pos: 'SG', secPos: 'SF', ovr: 97, off: 98, def: 94, waiverCost: 22 },
+            { id: 'nba_hid3', name: 'Shaquille O’Neal (Prime)', team: 'Lakers Legend', league: 'NBA', pos: 'C', secPos: 'PF', ovr: 98, off: 99, def: 93, waiverCost: 24 },
+            { id: 'nba_hid4', name: 'Magic Johnson (Prime)', team: 'Lakers Legend', league: 'NBA', pos: 'PG', secPos: 'SG', ovr: 97, off: 98, def: 88, waiverCost: 21 },
+            { id: 'nba_hid5', name: 'Tim Duncan (Prime)', team: 'Spurs Legend', league: 'NBA', pos: 'PF', secPos: 'C', ovr: 97, off: 94, def: 98, waiverCost: 21 },
+            { id: 'nba_hid6', name: 'Larry Bird (Prime)', team: 'Celtics Legend', league: 'NBA', pos: 'SF', secPos: 'PF', ovr: 97, off: 98, def: 90, waiverCost: 20 }
+        ];
+
+        const NBB_PLAYERS = [
+            // PG
+            { id: 'nbb_pg1', name: 'Alexey Borges', team: 'Flamengo', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 93, off: 95, def: 86 },
+            { id: 'nbb_pg2', name: 'Georginho de Paula', team: 'Sesi Franca', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 94, off: 94, def: 91 },
+            { id: 'nbb_pg3', name: 'Franco Balbi', team: 'Flamengo', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 90, off: 92, def: 84 },
+            { id: 'nbb_pg4', name: 'Elinho Corazza', team: 'Corinthians', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 89, off: 91, def: 82 },
+            { id: 'nbb_pg5', name: 'Scott Machado', team: 'Minas', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 88, off: 90, def: 82 },
+            { id: 'nbb_pg6', name: 'Adyel Borges', team: 'Sesi Franca', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 85, off: 86, def: 83 },
+            { id: 'nbb_pg7', name: 'Ruivo', team: 'Pinheiros', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 84, off: 86, def: 80 },
+            { id: 'nbb_pg8', name: 'Cauê Borges', team: 'Corinthians', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 84, off: 85, def: 81 },
+            { id: 'nbb_pg9', name: 'Dontrell Brite', team: 'Bauru', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 87, off: 89, def: 83 },
+            { id: 'nbb_pg10', name: 'Ricardo Fischer', team: 'São Paulo', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 85, off: 87, def: 80 },
+            // SG
+            { id: 'nbb_sg1', name: 'Didi Louzada', team: 'Sesi Franca', league: 'NBB', pos: 'SG', secPos: 'SF', ovr: 92, off: 91, def: 92 },
+            { id: 'nbb_sg2', name: 'Gui Deodato', team: 'Flamengo', league: 'NBB', pos: 'SG', secPos: 'SF', ovr: 91, off: 92, def: 87 },
+            { id: 'nbb_sg3', name: 'Shaq Johnson', team: 'Flamengo', league: 'NBB', pos: 'SG', secPos: 'SF', ovr: 90, off: 92, def: 84 },
+            { id: 'nbb_sg4', name: 'David Jackson', team: 'Sesi Franca', league: 'NBB', pos: 'SG', secPos: 'SF', ovr: 89, off: 92, def: 82 },
+            { id: 'nbb_sg5', name: 'Reynan Camilo', team: 'Pinheiros', league: 'NBB', pos: 'SG', secPos: 'PG', ovr: 86, off: 87, def: 84 },
+            { id: 'nbb_sg6', name: 'Isaac Thornton', team: 'Unifacisa', league: 'NBB', pos: 'SG', secPos: 'SF', ovr: 86, off: 88, def: 81 },
+            { id: 'nbb_sg7', name: 'Danilo Fuzaro', team: 'Minas', league: 'NBB', pos: 'SG', secPos: 'SF', ovr: 85, off: 86, def: 83 },
+            { id: 'nbb_sg8', name: 'Corderro Bennett', team: 'São Paulo', league: 'NBB', pos: 'SG', secPos: 'PG', ovr: 86, off: 88, def: 82 },
+            { id: 'nbb_sg9', name: 'Kevin Crescenzi', team: 'Paulistano', league: 'NBB', pos: 'SG', secPos: 'SF', ovr: 84, off: 85, def: 82 },
+            { id: 'nbb_sg10', name: 'Zu Jr.', team: 'Sesi Franca', league: 'NBB', pos: 'SG', secPos: 'SF', ovr: 83, off: 83, def: 83 },
+            // SF
+            { id: 'nbb_sf1', name: 'Marquinhos Vieira', team: 'Vasco', league: 'NBB', pos: 'SF', secPos: 'PF', ovr: 91, off: 94, def: 83 },
+            { id: 'nbb_sf2', name: 'Jhonatan Luz', team: 'Flamengo', league: 'NBB', pos: 'SF', secPos: 'PF', ovr: 88, off: 85, def: 91 },
+            { id: 'nbb_sf3', name: 'Jordan Williams', team: 'Flamengo', league: 'NBB', pos: 'SF', secPos: 'SG', ovr: 89, off: 90, def: 85 },
+            { id: 'nbb_sf4', name: 'Jimmy Dreher', team: 'Pinheiros', league: 'NBB', pos: 'SF', secPos: 'SG', ovr: 86, off: 84, def: 88 },
+            { id: 'nbb_sf5', name: 'Eddy Carvalho', team: 'Caxias', league: 'NBB', pos: 'SF', secPos: 'PF', ovr: 85, off: 87, def: 81 },
+            { id: 'nbb_sf6', name: 'Humberto Silva', team: 'Sesi Franca', league: 'NBB', pos: 'SF', secPos: 'SG', ovr: 85, off: 85, def: 84 },
+            { id: 'nbb_sf7', name: 'Malcolm Miller', team: 'São Paulo', league: 'NBB', pos: 'SF', secPos: 'PF', ovr: 86, off: 87, def: 83 },
+            { id: 'nbb_sf8', name: 'Betinho Duarte', team: 'Unifacisa', league: 'NBB', pos: 'SF', secPos: 'SG', ovr: 84, off: 86, def: 80 },
+            { id: 'nbb_sf9', name: 'Juan Arengo', team: 'Minas', league: 'NBB', pos: 'SF', secPos: 'SG', ovr: 86, off: 88, def: 82 },
+            { id: 'nbb_sf10', name: 'Elyjah Clark', team: 'Corinthians', league: 'NBB', pos: 'SF', secPos: 'SG', ovr: 85, off: 87, def: 80 },
+            // PF
+            { id: 'nbb_pf1', name: 'Lucas Dias', team: 'Sesi Franca', league: 'NBB', pos: 'PF', secPos: 'C', ovr: 95, off: 96, def: 90 },
+            { id: 'nbb_pf2', name: 'Gabriel Jaú', team: 'Bauru', league: 'NBB', pos: 'PF', secPos: 'C', ovr: 90, off: 91, def: 87 },
+            { id: 'nbb_pf3', name: 'Kayo Gonçalves', team: 'Flamengo', league: 'NBB', pos: 'PF', secPos: 'SF', ovr: 88, off: 89, def: 85 },
+            { id: 'nbb_pf4', name: 'Rafael Mineiro', team: 'Minas', league: 'NBB', pos: 'PF', secPos: 'C', ovr: 87, off: 85, def: 89 },
+            { id: 'nbb_pf5', name: 'Tyrone Curnell', team: 'São Paulo', league: 'NBB', pos: 'PF', secPos: 'C', ovr: 88, off: 89, def: 85 },
+            { id: 'nbb_pf6', name: 'Wesley Castro', team: 'Sesi Franca', league: 'NBB', pos: 'PF', secPos: 'C', ovr: 87, off: 88, def: 84 },
+            { id: 'nbb_pf7', name: 'Olivinha', team: 'Flamengo', league: 'NBB', pos: 'PF', secPos: 'C', ovr: 86, off: 87, def: 84 },
+            { id: 'nbb_pf8', name: 'Victão', team: 'Corinthians', league: 'NBB', pos: 'PF', secPos: 'C', ovr: 85, off: 85, def: 84 },
+            { id: 'nbb_pf9', name: 'Renan Lenz', team: 'Minas', league: 'NBB', pos: 'PF', secPos: 'C', ovr: 84, off: 85, def: 82 },
+            { id: 'nbb_pf10', name: 'Gemerson Barbosa', team: 'Bauru', league: 'NBB', pos: 'PF', secPos: 'SF', ovr: 84, off: 86, def: 80 },
+            // C
+            { id: 'nbb_c1', name: 'Lucas Mariano', team: 'Sesi Franca', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 93, off: 95, def: 87 },
+            { id: 'nbb_c2', name: 'Ruan Miranda', team: 'Flamengo', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 90, off: 89, def: 90 },
+            { id: 'nbb_c3', name: 'Rafael Hettsheimeir', team: 'Sesi Franca', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 88, off: 90, def: 83 },
+            { id: 'nbb_c4', name: 'Alexandre Paranhos', team: 'Minas', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 87, off: 86, def: 88 },
+            { id: 'nbb_c5', name: 'Devon Scott', team: 'Flamengo', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 88, off: 89, def: 85 },
+            { id: 'nbb_c6', name: 'Rafael Paulichi', team: 'Vasco', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 86, off: 85, def: 86 },
+            { id: 'nbb_c7', name: 'Joélson Santos', team: 'Paulistano', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 84, off: 83, def: 85 },
+            { id: 'nbb_c8', name: 'Andryus', team: 'Bauru', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 84, off: 84, def: 83 },
+            { id: 'nbb_c9', name: 'Gerson Espírito Santo', team: 'Unifacisa', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 85, off: 84, def: 86 },
+            { id: 'nbb_c10', name: 'Dikembe André', team: 'São Paulo', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 83, off: 81, def: 86 },
+        ];
+
+        const NBB_HIDDEN = [
+            { id: 'nbb_hid1', name: 'Oscar Schmidt (Mão Santa)', team: 'Lenda Brasil', league: 'NBB', pos: 'SF', secPos: 'SG', ovr: 98, off: 99, def: 86, waiverCost: 24 },
+            { id: 'nbb_hid2', name: 'Marcelinho Machado', team: 'Ídolo Flamengo', league: 'NBB', pos: 'SG', secPos: 'SF', ovr: 96, off: 98, def: 85, waiverCost: 21 },
+            { id: 'nbb_hid3', name: 'Yago Mateus (Monstrinho)', team: 'Seleção / Estrela', league: 'NBB', pos: 'PG', secPos: 'SG', ovr: 95, off: 96, def: 88, waiverCost: 20 },
+            { id: 'nbb_hid4', name: 'Bruno Caboclo', team: 'Seleção Brasil', league: 'NBB', pos: 'PF', secPos: 'C', ovr: 95, off: 93, def: 95, waiverCost: 20 },
+            { id: 'nbb_hid5', name: 'Tiago Splitter', team: 'Lenda Brasil', league: 'NBB', pos: 'C', secPos: 'PF', ovr: 96, off: 93, def: 96, waiverCost: 21 },
+            { id: 'nbb_hid6', name: 'Alex Garcia (Brabo)', team: 'Ídolo NBB', league: 'NBB', pos: 'SG', secPos: 'SF', ovr: 94, off: 91, def: 97, waiverCost: 19 }
+        ];
+
+        const FIBA_PLAYERS = [
+            // PG (Seleções)
+            { id: 'fiba_pg1', name: 'Dennis Schröder', team: 'Alemanha 🇩🇪', league: 'FIBA', pos: 'PG', secPos: 'SG', ovr: 93, off: 94, def: 87 },
+            { id: 'fiba_pg2', name: 'Facundo Campazzo', team: 'Argentina 🇦🇷', league: 'FIBA', pos: 'PG', secPos: 'SG', ovr: 92, off: 92, def: 90 },
+            { id: 'fiba_pg3', name: 'Vasilije Micić', team: 'Sérvia 🇷🇸', league: 'FIBA', pos: 'PG', secPos: 'SG', ovr: 91, off: 93, def: 83 },
+            { id: 'fiba_pg4', name: 'Yago Mateus', team: 'Brasil 🇧🇷', league: 'FIBA', pos: 'PG', secPos: 'SG', ovr: 90, off: 92, def: 84 },
+            { id: 'fiba_pg5', name: 'Josh Giddey', team: 'Austrália 🇦🇺', league: 'FIBA', pos: 'PG', secPos: 'SF', ovr: 90, off: 91, def: 83 },
+            { id: 'fiba_pg6', name: 'Lorenzo Brown', team: 'Espanha 🇪🇸', league: 'FIBA', pos: 'PG', secPos: 'SG', ovr: 89, off: 90, def: 84 },
+            { id: 'fiba_pg7', name: 'Yuki Kawamura', team: 'Japão 🇯🇵', league: 'FIBA', pos: 'PG', secPos: 'SG', ovr: 88, off: 91, def: 80 },
+            { id: 'fiba_pg8', name: 'Patty Mills', team: 'Austrália 🇦🇺', league: 'FIBA', pos: 'PG', secPos: 'SG', ovr: 88, off: 91, def: 79 },
+            { id: 'fiba_pg9', name: 'Marcelinho Huertas', team: 'Brasil 🇧🇷', league: 'FIBA', pos: 'PG', secPos: 'SG', ovr: 88, off: 92, def: 77 },
+            { id: 'fiba_pg10', name: 'Carlik Jones', team: 'Sudão do Sul 🇸🇸', league: 'FIBA', pos: 'PG', secPos: 'SG', ovr: 87, off: 89, def: 81 },
+            // SG (Seleções)
+            { id: 'fiba_sg1', name: 'Bogdan Bogdanović', team: 'Sérvia 🇷🇸', league: 'FIBA', pos: 'SG', secPos: 'SF', ovr: 94, off: 96, def: 85 },
+            { id: 'fiba_sg2', name: 'Evan Fournier', team: 'França 🇫🇷', league: 'FIBA', pos: 'SG', secPos: 'SF', ovr: 90, off: 92, def: 82 },
+            { id: 'fiba_sg3', name: 'Dillon Brooks', team: 'Canadá 🇨🇦', league: 'FIBA', pos: 'SG', secPos: 'SF', ovr: 89, off: 85, def: 93 },
+            { id: 'fiba_sg4', name: 'Isaïa Cordinier', team: 'França 🇫🇷', league: 'FIBA', pos: 'SG', secPos: 'SF', ovr: 87, off: 86, def: 88 },
+            { id: 'fiba_sg5', name: 'Andreas Obst', team: 'Alemanha 🇩🇪', league: 'FIBA', pos: 'SG', secPos: 'SF', ovr: 87, off: 92, def: 77 },
+            { id: 'fiba_sg6', name: 'Aleksa Avramović', team: 'Sérvia 🇷🇸', league: 'FIBA', pos: 'SG', secPos: 'PG', ovr: 88, off: 85, def: 91 },
+            { id: 'fiba_sg7', name: 'José Alvarado', team: 'Porto Rico 🇵🇷', league: 'FIBA', pos: 'SG', secPos: 'PG', ovr: 87, off: 86, def: 88 },
+            { id: 'fiba_sg8', name: 'Artūrs Žagars', team: 'Letônia 🇱🇻', league: 'FIBA', pos: 'SG', secPos: 'PG', ovr: 86, off: 88, def: 81 },
+            { id: 'fiba_sg9', name: 'Marco Belinelli', team: 'Itália 🇮🇹', league: 'FIBA', pos: 'SG', secPos: 'SF', ovr: 85, off: 89, def: 76 },
+            { id: 'fiba_sg10', name: 'Vítor Benite', team: 'Brasil 🇧🇷', league: 'FIBA', pos: 'SG', secPos: 'SF', ovr: 85, off: 88, def: 79 },
+            // SF (Seleções)
+            { id: 'fiba_sf1', name: 'Franz Wagner', team: 'Alemanha 🇩🇪', league: 'FIBA', pos: 'SF', secPos: 'PF', ovr: 94, off: 94, def: 90 },
+            { id: 'fiba_sf2', name: 'RJ Barrett', team: 'Canadá 🇨🇦', league: 'FIBA', pos: 'SF', secPos: 'SG', ovr: 90, off: 92, def: 84 },
+            { id: 'fiba_sf3', name: 'Simone Fontecchio', team: 'Itália 🇮🇹', league: 'FIBA', pos: 'SF', secPos: 'PF', ovr: 89, off: 91, def: 84 },
+            { id: 'fiba_sf4', name: 'Gabriel Deck', team: 'Argentina 🇦🇷', league: 'FIBA', pos: 'SF', secPos: 'PF', ovr: 88, off: 87, def: 88 },
+            { id: 'fiba_sf5', name: 'Nicolas Batum', team: 'França 🇫🇷', league: 'FIBA', pos: 'SF', secPos: 'PF', ovr: 87, off: 83, def: 91 },
+            { id: 'fiba_sf6', name: 'Rui Hachimura', team: 'Japão 🇯🇵', league: 'FIBA', pos: 'SF', secPos: 'PF', ovr: 88, off: 90, def: 82 },
+            { id: 'fiba_sf7', name: 'Bojan Bogdanović', team: 'Croácia 🇭🇷', league: 'FIBA', pos: 'SF', secPos: 'PF', ovr: 88, off: 92, def: 79 },
+            { id: 'fiba_sf8', name: 'Gui Santos', team: 'Brasil 🇧🇷', league: 'FIBA', pos: 'SF', secPos: 'PF', ovr: 86, off: 87, def: 84 },
+            { id: 'fiba_sf9', name: 'Džanan Musa', team: 'Bósnia 🇧🇦', league: 'FIBA', pos: 'SF', secPos: 'SG', ovr: 88, off: 91, def: 80 },
+            { id: 'fiba_sf10', name: 'Svi Mykhailiuk', team: 'Ucrânia 🇺🇦', league: 'FIBA', pos: 'SF', secPos: 'SG', ovr: 85, off: 88, def: 79 },
+            // PF (Seleções)
+            { id: 'fiba_pf1', name: 'Lauri Markkanen', team: 'Finlândia 🇫🇮', league: 'FIBA', pos: 'PF', secPos: 'SF', ovr: 94, off: 96, def: 85 },
+            { id: 'fiba_pf2', name: 'Guerschon Yabusele', team: 'França 🇫🇷', league: 'FIBA', pos: 'PF', secPos: 'C', ovr: 91, off: 91, def: 88 },
+            { id: 'fiba_pf3', name: 'Bruno Caboclo', team: 'Brasil 🇧🇷', league: 'FIBA', pos: 'PF', secPos: 'C', ovr: 90, off: 89, def: 91 },
+            { id: 'fiba_pf4', name: 'Dario Šarić', team: 'Croácia 🇭🇷', league: 'FIBA', pos: 'PF', secPos: 'C', ovr: 87, off: 89, def: 82 },
+            { id: 'fiba_pf5', name: 'Tornike Shengelia', team: 'Geórgia 🇬🇪', league: 'FIBA', pos: 'PF', secPos: 'C', ovr: 89, off: 90, def: 85 },
+            { id: 'fiba_pf6', name: 'Nikola Jović', team: 'Sérvia 🇷🇸', league: 'FIBA', pos: 'PF', secPos: 'SF', ovr: 87, off: 89, def: 82 },
+            { id: 'fiba_pf7', name: 'Moritz Wagner', team: 'Alemanha 🇩🇪', league: 'FIBA', pos: 'PF', secPos: 'C', ovr: 87, off: 90, def: 80 },
+            { id: 'fiba_pf8', name: 'Juancho Hernangómez', team: 'Espanha 🇪🇸', league: 'FIBA', pos: 'PF', secPos: 'SF', ovr: 86, off: 85, def: 86 },
+            { id: 'fiba_pf9', name: 'Wenyen Gabriel', team: 'Sudão do Sul 🇸🇸', league: 'FIBA', pos: 'PF', secPos: 'C', ovr: 85, off: 82, def: 89 },
+            { id: 'fiba_pf10', name: 'Dāvis Bertāns', team: 'Letônia 🇱🇻', league: 'FIBA', pos: 'PF', secPos: 'SF', ovr: 85, off: 89, def: 77 },
+            // C (Seleções)
+            { id: 'fiba_c1', name: 'Jonas Valančiūnas', team: 'Lituânia 🇱🇹', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 92, off: 93, def: 87 },
+            { id: 'fiba_c2', name: 'Edy Tavares', team: 'Cabo Verde 🇨🇻', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 92, off: 86, def: 97 },
+            { id: 'fiba_c3', name: 'Nikola Vučević', team: 'Montenegro 🇲🇪', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 91, off: 93, def: 84 },
+            { id: 'fiba_c4', name: 'Nikola Milutinov', team: 'Sérvia 🇷🇸', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 90, off: 89, def: 90 },
+            { id: 'fiba_c5', name: 'Willy Hernangómez', team: 'Espanha 🇪🇸', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 89, off: 91, def: 81 },
+            { id: 'fiba_c6', name: 'Daniel Theis', team: 'Alemanha 🇩🇪', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 88, off: 86, def: 89 },
+            { id: 'fiba_c7', name: 'Jusuf Nurkić', team: 'Bósnia 🇧🇦', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 88, off: 87, def: 87 },
+            { id: 'fiba_c8', name: 'Jock Landale', team: 'Austrália 🇦🇺', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 86, off: 86, def: 85 },
+            { id: 'fiba_c9', name: 'Georgios Papagiannis', team: 'Grécia 🇬🇷', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 85, off: 83, def: 87 },
+            { id: 'fiba_c10', name: 'Cristiano Felício', team: 'Brasil 🇧🇷', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 84, off: 83, def: 85 },
+        ];
+
+        const FIBA_HIDDEN = [
+            { id: 'fiba_hid1', name: 'Manu Ginóbili (Ouro 2004)', team: 'Lenda Argentina 🇦🇷', league: 'FIBA', pos: 'SG', secPos: 'PG', ovr: 97, off: 98, def: 92, waiverCost: 23 },
+            { id: 'fiba_hid2', name: 'Pau Gasol (MVP Mundial)', team: 'Lenda Espanha 🇪🇸', league: 'FIBA', pos: 'PF', secPos: 'C', ovr: 97, off: 96, def: 94, waiverCost: 23 },
+            { id: 'fiba_hid3', name: 'Luis Scola (Capitão)', team: 'Lenda Argentina 🇦🇷', league: 'FIBA', pos: 'PF', secPos: 'C', ovr: 95, off: 96, def: 88, waiverCost: 20 },
+            { id: 'fiba_hid4', name: 'Ricky Rubio (MVP 2019)', team: 'Lenda Espanha 🇪🇸', league: 'FIBA', pos: 'PG', secPos: 'SG', ovr: 94, off: 93, def: 92, waiverCost: 19 },
+            { id: 'fiba_hid5', name: 'Arvydas Sabonis (Prime)', team: 'Lenda Lituânia 🇱🇹', league: 'FIBA', pos: 'C', secPos: 'PF', ovr: 97, off: 97, def: 94, waiverCost: 24 },
+            { id: 'fiba_hid6', name: 'Dražen Petrović (Prime)', team: 'Lenda Croácia 🇭🇷', league: 'FIBA', pos: 'SG', secPos: 'SF', ovr: 96, off: 99, def: 86, waiverCost: 22 }
+        ];
+
+        const EUROLEAGUE_PLAYERS = [
+            // PG (Euroliga)
+            { id: 'el_pg1', name: 'Mike James', team: 'AS Monaco', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 94, off: 97, def: 81 },
+            { id: 'el_pg2', name: 'Facundo Campazzo', team: 'Real Madrid', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 93, off: 93, def: 91 },
+            { id: 'el_pg3', name: 'Kostas Sloukas', team: 'Panathinaikos', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 92, off: 95, def: 80 },
+            { id: 'el_pg4', name: 'Shane Larkin', team: 'Anadolu Efes', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 92, off: 95, def: 82 },
+            { id: 'el_pg5', name: 'Wade Baldwin IV', team: 'Fenerbahçe', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 90, off: 91, def: 86 },
+            { id: 'el_pg6', name: 'Lorenzo Brown', team: 'Panathinaikos', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 89, off: 91, def: 84 },
+            { id: 'el_pg7', name: 'Thomas Walkup', team: 'Olympiacos', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 87, off: 82, def: 94 },
+            { id: 'el_pg8', name: 'Sylvain Francisco', team: 'Žalgiris Kaunas', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 87, off: 90, def: 80 },
+            { id: 'el_pg9', name: 'Tamir Blatt', team: 'Maccabi Tel Aviv', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 86, off: 89, def: 78 },
+            { id: 'el_pg10', name: 'Nicolás Laprovíttola', team: 'FC Barcelona', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 88, off: 91, def: 79 },
+            // SG (Euroliga)
+            { id: 'el_sg1', name: 'Kendrick Nunn', team: 'Panathinaikos', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 94, off: 97, def: 84 },
+            { id: 'el_sg2', name: 'Kevin Punter', team: 'FC Barcelona', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 91, off: 94, def: 81 },
+            { id: 'el_sg3', name: 'Evan Fournier', team: 'Olympiacos', league: 'EUROLEAGUE', pos: 'SG', secPos: 'SF', ovr: 90, off: 92, def: 82 },
+            { id: 'el_sg4', name: 'Markus Howard', team: 'Baskonia', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 90, off: 95, def: 76 },
+            { id: 'el_sg5', name: 'Elie Okobo', team: 'AS Monaco', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 88, off: 90, def: 82 },
+            { id: 'el_sg6', name: 'Sergio Llull', team: 'Real Madrid', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 87, off: 90, def: 78 },
+            { id: 'el_sg7', name: 'Darius Thompson', team: 'Anadolu Efes', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 87, off: 87, def: 86 },
+            { id: 'el_sg8', name: 'Isaiah Canaan', team: 'Crvena Zvezda', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 86, off: 89, def: 79 },
+            { id: 'el_sg9', name: 'Tyler Dorsey', team: 'Olympiacos', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 85, off: 88, def: 78 },
+            { id: 'el_sg10', name: 'Scottie Wilbekin', team: 'Fenerbahçe', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 88, off: 91, def: 80 },
+            // SF (Euroliga)
+            { id: 'el_sf1', name: 'Mario Hezonja', team: 'Real Madrid', league: 'EUROLEAGUE', pos: 'SF', secPos: 'PF', ovr: 92, off: 94, def: 85 },
+            { id: 'el_sf2', name: 'Nigel Hayes-Davis', team: 'Fenerbahçe', league: 'EUROLEAGUE', pos: 'SF', secPos: 'PF', ovr: 92, off: 93, def: 88 },
+            { id: 'el_sf3', name: 'Džanan Musa', team: 'Real Madrid', league: 'EUROLEAGUE', pos: 'SF', secPos: 'SG', ovr: 90, off: 93, def: 80 },
+            { id: 'el_sf4', name: 'Shavon Shields', team: 'Olimpia Milano', league: 'EUROLEAGUE', pos: 'SF', secPos: 'SG', ovr: 90, off: 92, def: 84 },
+            { id: 'el_sf5', name: 'Will Clyburn', team: 'Virtus Bologna', league: 'EUROLEAGUE', pos: 'SF', secPos: 'PF', ovr: 89, off: 91, def: 83 },
+            { id: 'el_sf6', name: 'Gabriel Deck', team: 'Real Madrid', league: 'EUROLEAGUE', pos: 'SF', secPos: 'PF', ovr: 88, off: 87, def: 88 },
+            { id: 'el_sf7', name: 'Cedi Osman', team: 'Panathinaikos', league: 'EUROLEAGUE', pos: 'SF', secPos: 'PF', ovr: 88, off: 89, def: 84 },
+            { id: 'el_sf8', name: 'Bonzie Colson', team: 'Fenerbahçe', league: 'EUROLEAGUE', pos: 'SF', secPos: 'PF', ovr: 87, off: 87, def: 86 },
+            { id: 'el_sf9', name: 'Alpha Diallo', team: 'AS Monaco', league: 'EUROLEAGUE', pos: 'SF', secPos: 'SG', ovr: 87, off: 85, def: 89 },
+            { id: 'el_sf10', name: 'Vladimir Lučić', team: 'Bayern Munich', league: 'EUROLEAGUE', pos: 'SF', secPos: 'PF', ovr: 85, off: 84, def: 86 },
+            // PF (Euroliga)
+            { id: 'el_pf1', name: 'Sasha Vezenkov', team: 'Olympiacos', league: 'EUROLEAGUE', pos: 'PF', secPos: 'SF', ovr: 94, off: 97, def: 83 },
+            { id: 'el_pf2', name: 'Nikola Mirotić', team: 'Olimpia Milano', league: 'EUROLEAGUE', pos: 'PF', secPos: 'SF', ovr: 91, off: 94, def: 81 },
+            { id: 'el_pf3', name: 'Chima Moneke', team: 'Baskonia', league: 'EUROLEAGUE', pos: 'PF', secPos: 'SF', ovr: 90, off: 90, def: 87 },
+            { id: 'el_pf4', name: 'Jabari Parker', team: 'FC Barcelona', league: 'EUROLEAGUE', pos: 'PF', secPos: 'SF', ovr: 89, off: 92, def: 80 },
+            { id: 'el_pf5', name: 'Tornike Shengelia', team: 'Virtus Bologna', league: 'EUROLEAGUE', pos: 'PF', secPos: 'C', ovr: 89, off: 90, def: 85 },
+            { id: 'el_pf6', name: 'Zach LeDay', team: 'Olimpia Milano', league: 'EUROLEAGUE', pos: 'PF', secPos: 'C', ovr: 88, off: 89, def: 84 },
+            { id: 'el_pf7', name: 'Alec Peters', team: 'Olympiacos', league: 'EUROLEAGUE', pos: 'PF', secPos: 'SF', ovr: 87, off: 90, def: 80 },
+            { id: 'el_pf8', name: 'Juancho Hernangómez', team: 'Panathinaikos', league: 'EUROLEAGUE', pos: 'PF', secPos: 'SF', ovr: 86, off: 85, def: 86 },
+            { id: 'el_pf9', name: 'Johannes Voigtmann', team: 'Bayern Munich', league: 'EUROLEAGUE', pos: 'PF', secPos: 'C', ovr: 85, off: 85, def: 84 },
+            { id: 'el_pf10', name: 'John Brown III', team: 'AS Monaco', league: 'EUROLEAGUE', pos: 'PF', secPos: 'C', ovr: 85, off: 79, def: 93 },
+            // C (Euroliga)
+            { id: 'el_c1', name: 'Edy Tavares', team: 'Real Madrid', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 94, off: 87, def: 98 },
+            { id: 'el_c2', name: 'Mathias Lessort', team: 'Panathinaikos', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 93, off: 92, def: 92 },
+            { id: 'el_c3', name: 'Jan Veselý', team: 'FC Barcelona', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 90, off: 89, def: 89 },
+            { id: 'el_c4', name: 'Nikola Milutinov', team: 'Olympiacos', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 90, off: 89, def: 90 },
+            { id: 'el_c5', name: 'Vincent Poirier', team: 'Anadolu Efes', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 88, off: 86, def: 89 },
+            { id: 'el_c6', name: 'Willy Hernangómez', team: 'FC Barcelona', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 88, off: 91, def: 80 },
+            { id: 'el_c7', name: 'Josh Nebo', team: 'Olimpia Milano', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 87, off: 85, def: 88 },
+            { id: 'el_c8', name: 'Moustapha Fall', team: 'Olympiacos', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 87, off: 83, def: 91 },
+            { id: 'el_c9', name: 'Serge Ibaka', team: 'Real Madrid', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 86, off: 84, def: 87 },
+            { id: 'el_c10', name: 'Donatas Motiejūnas', team: 'AS Monaco', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 85, off: 87, def: 81 },
+        ];
+
+        const EUROLEAGUE_HIDDEN = [
+            { id: 'el_hid1', name: 'Vassilis Spanoulis (Prime)', team: 'Lenda Olympiacos', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 98, off: 99, def: 89, waiverCost: 24 },
+            { id: 'el_hid2', name: 'Dimitris Diamantidis', team: 'Lenda Panathinaikos', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 97, off: 94, def: 98, waiverCost: 23 },
+            { id: 'el_hid3', name: 'Juan Carlos Navarro', team: 'La Bomba • Barça', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 96, off: 98, def: 84, waiverCost: 21 },
+            { id: 'el_hid4', name: 'Šarūnas Jasikevičius', team: 'Lenda Maccabi/Barça', league: 'EUROLEAGUE', pos: 'PG', secPos: 'SG', ovr: 96, off: 97, def: 85, waiverCost: 21 },
+            { id: 'el_hid5', name: 'Nando De Colo (MVP CSKA)', team: 'Lenda Euroliga', league: 'EUROLEAGUE', pos: 'SG', secPos: 'PG', ovr: 95, off: 97, def: 86, waiverCost: 20 },
+            { id: 'el_hid6', name: 'Kyle Hines (4x Campeão)', team: 'Lenda CSKA/Milano', league: 'EUROLEAGUE', pos: 'C', secPos: 'PF', ovr: 95, off: 89, def: 98, waiverCost: 20 }
+        ];
+
+        function getLeaguePool(league) {
+            if (league === 'NBB') {
+                return { main: [...NBB_PLAYERS], hidden: [...NBB_HIDDEN] };
+            }
+            if (league === 'FIBA') {
+                return { main: [...FIBA_PLAYERS], hidden: [...FIBA_HIDDEN] };
+            }
+            if (league === 'EUROLEAGUE') {
+                return { main: [...EUROLEAGUE_PLAYERS], hidden: [...EUROLEAGUE_HIDDEN] };
+            }
+            if (league === 'MUNDIAL') {
+                const mundialMain = [];
+                POSITIONS.forEach(pos => {
+                    const nbaPos = NBA_PLAYERS.filter(p => p.pos === pos).slice(0, 3);
+                    const nbbPos = NBB_PLAYERS.filter(p => p.pos === pos).slice(0, 2);
+                    const fibaPos = FIBA_PLAYERS.filter(p => p.pos === pos).slice(0, 3);
+                    const elPos = EUROLEAGUE_PLAYERS.filter(p => p.pos === pos).slice(0, 2);
+                    mundialMain.push(...nbaPos, ...nbbPos, ...fibaPos, ...elPos);
+                });
+                const mundialHidden = [
+                    NBA_HIDDEN[0],
+                    NBB_HIDDEN[0],
+                    FIBA_HIDDEN[0],
+                    EUROLEAGUE_HIDDEN[0],
+                    NBA_HIDDEN[2],
+                    EUROLEAGUE_HIDDEN[1]
+                ];
+                return { main: mundialMain, hidden: mundialHidden };
+            }
+            return { main: [...NBA_PLAYERS], hidden: [...NBA_HIDDEN] };
+        }
+
+        function getLeagueBadgeStyle(league) {
+            switch (league) {
+                case 'NBB': return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                case 'FIBA': return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+                case 'EUROLEAGUE': return 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40';
+                case 'MUNDIAL': return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+                default: return 'bg-orange-500/20 text-orange-300 border-orange-500/40';
+            }
+        }
+
+        // =========================================================================
+        // 4. GLOBAL GAME STATE
+        // =========================================================================
+        let selectedLeague = 'NBA';
+        let lobbyMode = 'solo';
+
+        let gameState = {
+            mode: 'solo',
+            roomCode: null,
+            hostUid: null,
+            phase: 'lobby',
+            settings: {
+                league: 'NBA',
+                hideOvr: false
+            },
+            teams: [],
+            auctionQueue: [],
+            auctionIndex: 0,
+            currentAuction: null,
+            waiverPool: [],
+            waiverSwapsRemaining: 2,
+            tradeProposals: [],
+            playoffResults: null
+        };
+
+        // =========================================================================
+        // 5. FIREBASE / ONLINE MULTIPLAYER ENGINE
+        // =========================================================================
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeOpenRooms = null;
+        let unsubscribeActiveRoom = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'draft100-default';
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    const idDisplay = document.getElementById('online-user-id-display');
+                    if (idDisplay) idDisplay.textContent = 'Modo Local (Offline)';
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    const idDisplay = document.getElementById('online-user-id-display');
+                    if (idDisplay && user) {
+                        idDisplay.textContent = user.uid;
+                    }
+                    if (user) {
+                        listenToOpenRooms();
+                    }
+                });
+            } catch (err) {
+                console.warn('Firebase init fallback:', err);
+                const idDisplay = document.getElementById('online-user-id-display');
+                if (idDisplay) idDisplay.textContent = 'Indisponível no momento';
+            }
+        }
+
+        function listenToOpenRooms() {
+            if (!db || !currentUser) return;
+            if (unsubscribeOpenRooms) unsubscribeOpenRooms();
+
+            const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms');
+            unsubscribeOpenRooms = onSnapshot(roomsCol, (snapshot) => {
+                const listEl = document.getElementById('open-rooms-list');
+                const countEl = document.getElementById('open-rooms-count');
+                if (!listEl || !countEl) return;
+
+                const openRooms = [];
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if (data && data.phase === 'waiting' && Array.isArray(data.players) && data.players.length < 4) {
+                        openRooms.push({ id: docSnap.id, ...data });
+                    }
+                });
+
+                countEl.textContent = `${openRooms.length} sala(s)`;
+                if (openRooms.length === 0) {
+                    listEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-4 bg-slate-950/60 rounded-xl border border-slate-800/60">Nenhuma sala aberta no momento. Crie a primeira!</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = openRooms.map(room => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-sky-500/50 transition">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-mono font-bold text-sky-400 text-xs">${room.code}</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold">${room.settings?.league || 'NBA'}</span>
+                                ${room.settings?.hideOvr ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">🕵️</span>' : ''}
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Host: ${room.players[0]?.name || 'GM'} • ${room.players.length}/4 jogadores</div>
+                        </div>
+                        <button onclick="joinOnlineRoom('${room.code}')" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer">
+                            Entrar
+                        </button>
+                    </div>
+                `).join('');
+            }, (error) => {
+                console.warn('Erro ao listar salas:', error);
+            });
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            return code;
+        }
+
+        async function createOnlineRoom() {
+            if (!db || !currentUser) {
+                showToast('Conexão online indisponível. Use o Modo Solo!', 'warning');
+                return;
+            }
+            const teamName = (document.getElementById('input-team-name').value || 'Meu Time').trim();
+            const emoji = document.getElementById('select-team-emoji').value || '🏀';
+            const hideOvr = document.getElementById('toggle-hide-ovr').checked;
+            const code = generateRoomCode();
+
+            const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', code);
+            const initialRoom = {
+                code,
+                hostUid: currentUser.uid,
+                phase: 'waiting',
+                settings: {
+                    league: selectedLeague,
+                    hideOvr
+                },
+                players: [
+                    { uid: currentUser.uid, name: teamName, emoji }
+                ],
+                createdAt: Date.now()
+            };
+
+            try {
+                await setDoc(roomDocRef, initialRoom);
+                subscribeToRoom(code);
+                showToast(`Sala ${code} criada! Compartilhe o código.`, 'success');
+            } catch (e) {
+                console.error(e);
+                showToast('Não foi possível criar a sala online.', 'error');
+            }
+        }
+
+        async function joinOnlineRoomByInput() {
+            const code = (document.getElementById('input-join-code').value || '').trim().toUpperCase();
+            if (code.length < 4) {
+                showToast('Digite um código de sala válido.', 'warning');
+                return;
+            }
+            await joinOnlineRoom(code);
+        }
+
+        async function joinOnlineRoom(code) {
+            if (!db || !currentUser) {
+                showToast('Conexão online indisponível.', 'warning');
+                return;
+            }
+            const teamName = (document.getElementById('input-team-name').value || 'Desafiante').trim();
+            const emoji = document.getElementById('select-team-emoji').value || '🔥';
+            const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', code);
+
+            try {
+                const snap = await getDoc(roomDocRef);
+                if (!snap.exists()) {
+                    showToast('Sala não encontrada.', 'error');
+                    return;
+                }
+                const data = snap.data();
+                const alreadyIn = (data.players || []).some(p => p.uid === currentUser.uid);
+
+                if (!alreadyIn) {
+                    if (data.phase !== 'waiting') {
+                        showToast('Esta partida já começou!', 'warning');
+                        return;
+                    }
+                    if ((data.players || []).length >= 4) {
+                        showToast('Esta sala já está cheia (4/4).', 'warning');
+                        return;
+                    }
+                    const updatedPlayers = [...data.players, { uid: currentUser.uid, name: teamName, emoji }];
+                    await updateDoc(roomDocRef, { players: updatedPlayers });
+                }
+
+                subscribeToRoom(code);
+                showToast(`Você entrou na sala ${code}!`, 'success');
+            } catch (e) {
+                console.error(e);
+                showToast('Erro ao entrar na sala.', 'error');
+            }
+        }
+
+        function subscribeToRoom(code) {
+            if (unsubscribeActiveRoom) unsubscribeActiveRoom();
+            const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', code);
+
+            unsubscribeActiveRoom = onSnapshot(roomDocRef, (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                syncFromOnlineRoom(data);
+            }, (err) => {
+                console.warn('Erro na sincronização da sala:', err);
+            });
+        }
+
+        function syncFromOnlineRoom(data) {
+            gameState.mode = 'online';
+            gameState.roomCode = data.code;
+            gameState.hostUid = data.hostUid;
+            gameState.settings = data.settings || { league: 'NBA', hideOvr: false };
+
+            document.getElementById('online-room-pill')?.classList.remove('hidden');
+            document.getElementById('online-room-pill')?.classList.add('inline-flex');
+            document.getElementById('header-room-code').textContent = data.code;
+            updateHeaderLeagueBadge(gameState.settings.league);
+
+            if (data.phase === 'waiting') {
+                setScreen('waiting');
+                renderWaitingRoom(data);
+                return;
+            }
+
+            gameState.teams = data.teams || [];
+            gameState.auctionQueue = data.auctionQueue || [];
+            gameState.auctionIndex = data.auctionIndex || 0;
+            gameState.waiverPool = data.waiverPool || [];
+            gameState.tradeProposals = data.tradeProposals || [];
+            gameState.playoffResults = data.playoffResults || null;
+
+            const isHost = currentUser && data.hostUid === currentUser.uid;
+
+            if (data.phase === 'auction') {
+                const prevIndex = gameState.currentAuction ? gameState.currentAuction.index : -1;
+                const prevBid = gameState.currentAuction ? gameState.currentAuction.currentBid : 0;
+
+                gameState.currentAuction = {
+                    index: data.auctionIndex,
+                    player: gameState.auctionQueue[data.auctionIndex],
+                    currentBid: data.currentBid || 1,
+                    highestBidderId: data.highestBidderId !== undefined ? data.highestBidderId : null,
+                    timeLeft: data.timeLeft !== undefined ? data.timeLeft : 8.0,
+                    sold: !!data.sold,
+                    userPassed: prevIndex === data.auctionIndex ? (gameState.currentAuction?.userPassed || false) : false
+                };
+
+                if (prevIndex === data.auctionIndex && gameState.currentAuction.currentBid > prevBid) {
+                    playSound('bid');
+                }
+
+                if (gameState.phase !== 'auction') {
+                    setScreen('auction');
+                    if (isHost) startOnlineHostAuctionLoop();
+                }
+                renderCurrentAuctionCard();
+                renderAllAuctionPanels();
+            } else if (data.phase === 'trades') {
+                stopAuctionTimers();
+                if (gameState.phase !== 'trades') {
+                    setScreen('trades');
+                    initTradeScreen();
+                } else {
+                    renderTradeRosters();
+                    renderIncomingOnlineTrades();
+                }
+                if (isHost) document.getElementById('btn-host-force-trades')?.classList.remove('hidden');
+            } else if (data.phase === 'waiver') {
+                if (gameState.phase !== 'waiver') {
+                    gameState.waiverSwapsRemaining = 2;
+                    setScreen('waiver');
+                }
+                renderWaiverScreen();
+                if (isHost) document.getElementById('btn-host-force-waivers')?.classList.remove('hidden');
+            } else if (data.phase === 'playoffs') {
+                if (gameState.phase !== 'playoffs') {
+                    setScreen('playoffs');
+                    renderPlayoffsScreen();
+                }
+            }
+        }
+
+        function renderWaitingRoom(data) {
+            document.getElementById('waiting-room-code').textContent = data.code;
+            document.getElementById('waiting-league-badge').textContent = data.settings?.league || 'NBA';
+            const fogBadge = document.getElementById('waiting-fog-badge');
+            if (data.settings?.hideOvr) fogBadge.classList.remove('hidden');
+            else fogBadge.classList.add('hidden');
+
+            const players = data.players || [];
+            const grid = document.getElementById('waiting-players-grid');
+            let html = '';
+            for (let i = 0; i < 4; i++) {
+                const p = players[i];
+                if (p) {
+                    html += `
+                        <div class="p-4 rounded-2xl bg-slate-950 border border-emerald-500/40 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">${p.emoji || '🏀'}</span>
+                                <div>
+                                    <div class="font-bold text-white text-sm">${p.name}</div>
+                                    <div class="text-[11px] text-emerald-400 font-semibold">${i === 0 ? '👑 Anfitrião' : '👤 Jogador Online'}</div>
+                                </div>
+                            </div>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="p-4 rounded-2xl bg-slate-950/50 border border-dashed border-slate-800 flex items-center justify-between opacity-70">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🤖</span>
+                                <div>
+                                    <div class="font-bold text-slate-400 text-sm">Vaga Aberta (ou Bot IA)</div>
+                                    <div class="text-[11px] text-slate-500">Aguardando entrada...</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            grid.innerHTML = html;
+
+            const isHost = currentUser && data.hostUid === currentUser.uid;
+            const startBtn = document.getElementById('btn-host-start-online');
+            const guestMsg = document.getElementById('waiting-guest-msg');
+            if (isHost) {
+                startBtn.classList.remove('hidden');
+                guestMsg.classList.add('hidden');
+            } else {
+                startBtn.classList.add('hidden');
+                guestMsg.classList.remove('hidden');
+            }
+        }
+
+        function copyRoomCode() {
+            const code = document.getElementById('waiting-room-code')?.textContent || '';
+            const temp = document.createElement('textarea');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`Código ${code} copiado!`, 'success');
+        }
+
+        async function hostStartOnlineMatch() {
+            if (!db || !currentUser || !gameState.roomCode) return;
+            const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', gameState.roomCode);
+            const snap = await getDoc(roomDocRef);
+            if (!snap.exists()) return;
+            const roomData = snap.data();
+
+            const league = roomData.settings?.league || 'NBA';
+            const hideOvr = !!roomData.settings?.hideOvr;
+            const { main, hidden } = getLeaguePool(league);
+
+            const botPresets = [
+                { name: 'Dynasty Sharks', emoji: '🦈', style: 'aggressive' },
+                { name: 'Moneyball Owls', emoji: '🦉', style: 'value' },
+                { name: 'Clutch Vipers', emoji: '🐍', style: 'balanced' }
+            ];
+
+            const teams = [];
+            const humanPlayers = roomData.players || [];
+            for (let i = 0; i < 4; i++) {
+                if (humanPlayers[i]) {
+                    teams.push({
+                        id: i,
+                        uid: humanPlayers[i].uid,
+                        name: humanPlayers[i].name,
+                        emoji: humanPlayers[i].emoji || '🏀',
+                        style: 'human',
+                        budget: 100,
+                        roster: { PG: null, SG: null, SF: null, PF: null, C: null },
+                        readyNext: false
+                    });
+                } else {
+                    const bot = botPresets[(i - humanPlayers.length) % botPresets.length];
+                    teams.push({
+                        id: i,
+                        uid: null,
+                        name: bot.name,
+                        emoji: bot.emoji,
+                        style: bot.style,
+                        budget: 100,
+                        roster: { PG: null, SG: null, SF: null, PF: null, C: null },
+                        readyNext: true
+                    });
+                }
+            }
+
+            const queue = buildBalancedAuctionQueue(main);
+            const firstPlayer = queue[0];
+            const startBid = hideOvr ? 1 : getInitialBidForPlayer(firstPlayer);
+
+            await updateDoc(roomDocRef, {
+                phase: 'auction',
+                teams,
+                auctionQueue: queue,
+                auctionIndex: 0,
+                currentBid: startBid,
+                highestBidderId: null,
+                timeLeft: 8.0,
+                sold: false,
+                waiverPool: hidden.map(p => ({ ...p, claimedBy: null })),
+                tradeProposals: [],
+                playoffResults: null
+            });
+        }
+
+        // =========================================================================
+        // 6. LOBBY NAVIGATION & SOLO START
+        // =========================================================================
+        function selectLeague(league) {
+            selectedLeague = league;
+            updateHeaderLeagueBadge(league);
+            document.querySelectorAll('.league-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-league') === league;
+                const spanClass = btn.getAttribute('data-league') === 'MUNDIAL' ? 'col-span-2 sm:col-span-1 ' : '';
+                btn.className = isSelected
+                    ? `league-btn ${spanClass}p-3 rounded-2xl border-2 border-orange-500 bg-orange-500/15 text-left transition cursor-pointer`
+                    : `league-btn ${spanClass}p-3 rounded-2xl border-2 border-slate-800 bg-slate-950/80 hover:border-slate-700 text-left transition cursor-pointer`;
+            });
+        }
+
+        function updateHeaderLeagueBadge(league) {
+            const badge = document.getElementById('header-league-badge');
+            if (!badge) return;
+            badge.textContent = league;
+            badge.className = `text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-md border ${getLeagueBadgeStyle(league)}`;
+        }
+
+        function switchLobbyMode(mode) {
+            lobbyMode = mode;
+            const tabSolo = document.getElementById('tab-solo');
+            const tabOnline = document.getElementById('tab-online');
+            const panelSolo = document.getElementById('panel-mode-solo');
+            const panelOnline = document.getElementById('panel-mode-online');
+
+            if (mode === 'solo') {
+                tabSolo.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-slate-950 transition cursor-pointer';
+                tabOnline.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+                panelSolo.classList.remove('hidden');
+                panelOnline.classList.add('hidden');
+            } else {
+                tabOnline.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition cursor-pointer';
+                tabSolo.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+                panelOnline.classList.remove('hidden');
+                panelSolo.classList.add('hidden');
+            }
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildBalancedAuctionQueue(pool) {
+            const queue = [];
+            POSITIONS.forEach(pos => {
+                const posPlayers = shuffleArray(pool.filter(p => p.pos === pos)).slice(0, 9);
+                queue.push(...posPlayers);
+            });
+            return shuffleArray(queue);
+        }
+
+        function getInitialBidForPlayer(player) {
+            if (player.ovr >= 95) return 5;
+            if (player.ovr >= 91) return 3;
+            if (player.ovr >= 88) return 2;
+            return 1;
+        }
+
+        function startSoloGame() {
+            const teamName = (document.getElementById('input-team-name').value || 'Minha Franquia').trim();
+            const emoji = document.getElementById('select-team-emoji').value || '🏀';
+            const hideOvr = document.getElementById('toggle-hide-ovr').checked;
+
+            const { main, hidden } = getLeaguePool(selectedLeague);
+
+            gameState = {
+                mode: 'solo',
+                roomCode: null,
+                hostUid: 'local-user',
+                phase: 'auction',
+                settings: {
+                    league: selectedLeague,
+                    hideOvr
+                },
+                teams: [
+                    {
+                        id: 0,
+                        uid: 'local-user',
+                        name: teamName,
+                        emoji,
+                        style: 'human',
+                        budget: 100,
+                        roster: { PG: null, SG: null, SF: null, PF: null, C: null }
+                    },
+                    {
+                        id: 1,
+                        uid: null,
+                        name: 'Dynasty Sharks',
+                        emoji: '🦈',
+                        style: 'aggressive',
+                        budget: 100,
+                        roster: { PG: null, SG: null, SF: null, PF: null, C: null }
+                    },
+                    {
+                        id: 2,
+                        uid: null,
+                        name: 'Moneyball Owls',
+                        emoji: '🦉',
+                        style: 'value',
+                        budget: 100,
+                        roster: { PG: null, SG: null, SF: null, PF: null, C: null }
+                    },
+                    {
+                        id: 3,
+                        uid: null,
+                        name: 'Clutch Vipers',
+                        emoji: '🐍',
+                        style: 'balanced',
+                        budget: 100,
+                        roster: { PG: null, SG: null, SF: null, PF: null, C: null }
+                    }
+                ],
+                auctionQueue: buildBalancedAuctionQueue(main),
+                auctionIndex: 0,
+                currentAuction: null,
+                waiverPool: hidden.map(p => ({ ...p, claimedBy: null })),
+                waiverSwapsRemaining: 2,
+                tradeProposals: [],
+                playoffResults: null
+            };
+
+            document.getElementById('auction-log').innerHTML = '';
+            setScreen('auction');
+            startNextAuctionItem();
+        }
+
+        function setScreen(phase) {
+            gameState.phase = phase;
+            const screens = ['lobby', 'waiting-room', 'auction', 'trades', 'waiver', 'playoffs'];
+            screens.forEach(s => {
+                const el = document.getElementById(`screen-${s}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            const targetId = phase === 'waiting' ? 'screen-waiting-room' : `screen-${phase}`;
+            document.getElementById(targetId)?.classList.remove('hidden');
+
+            const exitBtn = document.getElementById('btn-exit-game');
+            if (phase === 'lobby') {
+                exitBtn?.classList.add('hidden');
+                document.getElementById('online-room-pill')?.classList.add('hidden');
+            } else {
+                exitBtn?.classList.remove('hidden');
+            }
+
+            updateStepper(phase);
+        }
+
+        function updateStepper(phase) {
+            const map = {
+                lobby: 'step-lobby',
+                waiting: 'step-lobby',
+                auction: 'step-auction',
+                trades: 'step-trades',
+                waiver: 'step-waiver',
+                playoffs: 'step-playoffs'
+            };
+            Object.values(map).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.className = 'px-3 py-1.5 rounded-lg text-slate-400';
+            });
+            const active = document.getElementById(map[phase]);
+            if (active) active.className = 'px-3 py-1.5 rounded-lg bg-orange-500 text-slate-950 font-extrabold';
+        }
+
+        function confirmReturnLobby() {
+            resetToLobby();
+            showToast('Você voltou ao Lobby.', 'info');
+        }
+
+        function resetToLobby() {
+            stopAuctionTimers();
+            if (unsubscribeActiveRoom) {
+                unsubscribeActiveRoom();
+                unsubscribeActiveRoom = null;
+            }
+            gameState.mode = 'solo';
+            gameState.roomCode = null;
+            setScreen('lobby');
+        }
+
+        // =========================================================================
+        // 7. TEAM & BUDGET HELPERS
+        // =========================================================================
+        function getMyTeam() {
+            if (gameState.mode === 'online' && currentUser) {
+                const found = gameState.teams.find(t => t.uid === currentUser.uid);
+                if (found) return found;
+            }
+            return gameState.teams[0];
+        }
+
+        function isMe(team) {
+            if (!team) return false;
+            if (gameState.mode === 'online' && currentUser) {
+                return team.uid === currentUser.uid;
+            }
+            return team.id === 0;
+        }
+
+        function getEmptySlotsCount(team) {
+            return POSITIONS.filter(pos => !team.roster[pos]).length;
+        }
+
+        function getMaxAllowedBid(team) {
+            const empty = getEmptySlotsCount(team);
+            if (empty <= 0) return 0;
+            return Math.max(0, team.budget - (empty - 1));
+        }
+
+        function canTeamBidOnPlayer(team, player) {
+            if (!team || !player) return false;
+            if (team.roster[player.pos] !== null) return false;
+            const maxBid = getMaxAllowedBid(team);
+            const auc = gameState.currentAuction;
+            if (!auc) return false;
+            const requiredBid = auc.highestBidderId === null ? auc.currentBid : auc.currentBid + 1;
+            return maxBid >= requiredBid;
+        }
+
+        function calculateTeamOverall(team) {
+            if (!team || !team.roster) return 0;
+            let total = 0;
+            let count = 0;
+            POSITIONS.forEach(pos => {
+                const p = team.roster[pos];
+                if (p) {
+                    const fitBonus = p.pos === pos ? 1 : 0;
+                    total += (p.ovr + fitBonus);
+                    count++;
+                }
+            });
+            return count === 0 ? 0 : Math.round(total / 5);
+        }
+
+        // =========================================================================
+        // 8. LIVE AUCTION LOGIC (SOLO & ONLINE HOST LOOP)
+        // =========================================================================
+        let soloTimerInterval = null;
+        let soloAiInterval = null;
+        let onlineHostInterval = null;
+
+        function stopAuctionTimers() {
+            if (soloTimerInterval) { clearInterval(soloTimerInterval); soloTimerInterval = null; }
+            if (soloAiInterval) { clearInterval(soloAiInterval); soloAiInterval = null; }
+            if (onlineHostInterval) { clearInterval(onlineHostInterval); onlineHostInterval = null; }
+        }
+
+        function areAllRostersFull() {
+            return gameState.teams.every(t => getEmptySlotsCount(t) === 0);
+        }
+
+        function startNextAuctionItem() {
+            stopAuctionTimers();
+
+            if (areAllRostersFull() || gameState.auctionIndex >= gameState.auctionQueue.length) {
+                finalizeMissingSlotsSafety();
+                transitionToTrades();
+                return;
+            }
+
+            while (
+                gameState.auctionIndex < gameState.auctionQueue.length &&
+                gameState.teams.every(t => t.roster[gameState.auctionQueue[gameState.auctionIndex].pos] !== null)
+            ) {
+                gameState.auctionIndex++;
+            }
+
+            if (areAllRostersFull() || gameState.auctionIndex >= gameState.auctionQueue.length) {
+                finalizeMissingSlotsSafety();
+                transitionToTrades();
+                return;
+            }
+
+            const player = gameState.auctionQueue[gameState.auctionIndex];
+            const startBid = gameState.settings.hideOvr ? 1 : getInitialBidForPlayer(player);
+
+            gameState.currentAuction = {
+                index: gameState.auctionIndex,
+                player,
+                currentBid: startBid,
+                highestBidderId: null,
+                timeLeft: 8.0,
+                sold: false,
+                userPassed: false
+            };
+
+            renderCurrentAuctionCard();
+            renderAllAuctionPanels();
+            startSoloAuctionLoops();
+        }
+
+        function finalizeMissingSlotsSafety() {
+            const { main } = getLeaguePool(gameState.settings.league);
+            const usedIds = new Set();
+            gameState.teams.forEach(t => {
+                POSITIONS.forEach(pos => {
+                    if (t.roster[pos]) usedIds.add(t.roster[pos].id);
+                });
+            });
+
+            gameState.teams.forEach(team => {
+                POSITIONS.forEach(pos => {
+                    if (!team.roster[pos]) {
+                        const fallback = main.find(p => p.pos === pos && !usedIds.has(p.id)) || main.find(p => p.pos === pos);
+                        if (fallback) {
+                            usedIds.add(fallback.id);
+                            const cost = Math.min(team.budget, 1);
+                            team.budget = Math.max(0, team.budget - cost);
+                            team.roster[pos] = { ...fallback, paid: cost };
+                        }
+                    }
+                });
+            });
+        }
+
+        function startSoloAuctionLoops() {
+            stopAuctionTimers();
+
+            soloTimerInterval = setInterval(() => {
+                const auc = gameState.currentAuction;
+                if (!auc || auc.sold) return;
+
+                const userTeam = getMyTeam();
+                const userCannotBid = !canTeamBidOnPlayer(userTeam, auc.player) || auc.userPassed;
+                const step = userCannotBid ? 0.22 : 0.1;
+
+                auc.timeLeft = Math.max(0, +(auc.timeLeft - step).toFixed(1));
+                updateAuctionTimerUI();
+
+                if (auc.timeLeft <= 0) {
+                    resolveSoloAuctionLot();
+                }
+            }, 100);
+
+            soloAiInterval = setInterval(() => {
+                const auc = gameState.currentAuction;
+                if (!auc || auc.sold || auc.timeLeft <= 0.3) return;
+
+                processAiBidsForCurrentLot();
+            }, 950);
+        }
+
+        function evaluateAiMaxWillingness(botTeam, player) {
+            const maxAllowed = getMaxAllowedBid(botTeam);
+            if (maxAllowed <= 0) return 0;
+
+            const emptySlots = getEmptySlotsCount(botTeam);
+            const avgBudgetPerSlot = botTeam.budget / emptySlots;
+
+            let baseVal = Math.max(2, Math.round((player.ovr - 80) * 2.5));
+
+            if (botTeam.style === 'aggressive') {
+                if (player.ovr >= 93) baseVal = Math.round(baseVal * 1.28);
+                else baseVal = Math.round(baseVal * 0.9);
+            } else if (botTeam.style === 'value') {
+                baseVal = Math.round(baseVal * 0.88);
+            } else if (botTeam.style === 'balanced') {
+                if (botTeam.budget < 35 && emptySlots >= 2) baseVal = Math.round(baseVal * 0.82);
+            }
+
+            const budgetFactor = Math.min(1.35, Math.max(0.65, avgBudgetPerSlot / 20));
+            const willingness = Math.round(baseVal * budgetFactor);
+            return Math.min(maxAllowed, Math.max(1, willingness));
+        }
+
+        function processAiBidsForCurrentLot() {
+            const auc = gameState.currentAuction;
+            if (!auc || auc.sold) return;
+
+            const bots = gameState.teams.filter(t => !t.uid);
+            const shuffledBots = shuffleArray(bots);
+
+            for (const bot of shuffledBots) {
+                if (auc.highestBidderId === bot.id) continue;
+                if (!canTeamBidOnPlayer(bot, auc.player)) continue;
+
+                const willingness = evaluateAiMaxWillingness(bot, auc.player);
+                const nextBid = auc.highestBidderId === null ? auc.currentBid : auc.currentBid + 1;
+
+                if (nextBid <= willingness && Math.random() < 0.65) {
+                    const jump = (willingness - nextBid >= 4 && Math.random() < 0.3) ? 2 : 1;
+                    const finalBid = Math.min(willingness, nextBid + jump - 1);
+
+                    auc.currentBid = finalBid;
+                    auc.highestBidderId = bot.id;
+                    auc.timeLeft = Math.max(auc.timeLeft, 4.8);
+                    playSound('bid');
+                    appendAuctionLog(`${bot.emoji} <strong>${bot.name}</strong> deu lance de <span class="text-emerald-400 font-bold">$${finalBid}M</span>!`);
+                    renderCurrentAuctionCard();
+                    break;
+                }
+            }
+        }
+
+        function resolveSoloAuctionLot() {
+            const auc = gameState.currentAuction;
+            if (!auc || auc.sold) return;
+            auc.sold = true;
+            stopAuctionTimers();
+
+            const p = auc.player;
+            if (auc.highestBidderId !== null) {
+                const winner = gameState.teams[auc.highestBidderId];
+                winner.budget -= auc.currentBid;
+                winner.roster[p.pos] = { ...p, paid: auc.currentBid };
+                playSound('sold');
+                appendAuctionLog(`🔨 <strong>VENDIDO!</strong> ${p.name} vai para <strong>${winner.emoji} ${winner.name}</strong> por <span class="text-amber-400 font-bold">$${auc.currentBid}M</span>!`);
+            } else {
+                appendAuctionLog(`⏭️ Ninguém deu lance em <strong>${p.name}</strong>.`);
+            }
+
+            renderCurrentAuctionCard();
+            renderAllAuctionPanels();
+
+            setTimeout(() => {
+                gameState.auctionIndex++;
+                startNextAuctionItem();
+            }, 1300);
+        }
+
+        async function placeUserBid(increment) {
+            const auc = gameState.currentAuction;
+            if (!auc || auc.sold) return;
+
+            const userTeam = getMyTeam();
+            if (!canTeamBidOnPlayer(userTeam, auc.player)) {
+                showToast('Você não pode dar lance neste jogador.', 'warning');
+                return;
+            }
+
+            const newBid = auc.highestBidderId === null && increment === 1
+                ? auc.currentBid
+                : (auc.highestBidderId === null ? auc.currentBid + increment - 1 : auc.currentBid + increment);
+
+            const maxAllowed = getMaxAllowedBid(userTeam);
+            if (newBid > maxAllowed) {
+                showToast(`Lance máximo permitido é $${maxAllowed}M (reserve $1M por vaga aberta).`, 'warning');
+                return;
+            }
+
+            auc.userPassed = false;
+
+            if (gameState.mode === 'online' && db && gameState.roomCode) {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', gameState.roomCode);
+                await updateDoc(roomDocRef, {
+                    currentBid: newBid,
+                    highestBidderId: userTeam.id,
+                    timeLeft: 5.0
+                });
+                playSound('bid');
+                return;
+            }
+
+            auc.currentBid = newBid;
+            auc.highestBidderId = userTeam.id;
+            auc.timeLeft = Math.max(auc.timeLeft, 5.0);
+            playSound('bid');
+            appendAuctionLog(`🔥 <strong>Você (${userTeam.name})</strong> cobriu para <span class="text-orange-400 font-bold">$${newBid}M</span>!`);
+            renderCurrentAuctionCard();
+        }
+
+        function passCurrentAuction() {
+            const auc = gameState.currentAuction;
+            if (!auc || auc.sold) return;
+            auc.userPassed = true;
+            renderCurrentAuctionCard();
+            showToast('Você passou este jogador. Acelerando relógio...', 'info');
+        }
+
+        function startOnlineHostAuctionLoop() {
+            stopAuctionTimers();
+            onlineHostInterval = setInterval(async () => {
+                if (gameState.phase !== 'auction' || !db || !gameState.roomCode) return;
+                const auc = gameState.currentAuction;
+                if (!auc || auc.sold) return;
+
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', gameState.roomCode);
+
+                const bots = gameState.teams.filter(t => !t.uid);
+                let botBidUpdate = null;
+                if (bots.length > 0 && auc.timeLeft > 1.2 && Math.random() < 0.45) {
+                    const shuffled = shuffleArray(bots);
+                    for (const bot of shuffled) {
+                        if (auc.highestBidderId !== bot.id && canTeamBidOnPlayer(bot, auc.player)) {
+                            const w = evaluateAiMaxWillingness(bot, auc.player);
+                            const nextB = auc.highestBidderId === null ? auc.currentBid : auc.currentBid + 1;
+                            if (nextB <= w) {
+                                botBidUpdate = {
+                                    currentBid: nextB,
+                                    highestBidderId: bot.id,
+                                    timeLeft: 5.0
+                                };
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (botBidUpdate) {
+                    await updateDoc(roomDocRef, botBidUpdate);
+                    return;
+                }
+
+                const nextTime = Math.max(0, +(auc.timeLeft - 0.8).toFixed(1));
+                if (nextTime > 0) {
+                    await updateDoc(roomDocRef, { timeLeft: nextTime });
+                } else {
+                    const updatedTeams = JSON.parse(JSON.stringify(gameState.teams));
+                    const p = auc.player;
+                    if (auc.highestBidderId !== null) {
+                        const wTeam = updatedTeams[auc.highestBidderId];
+                        wTeam.budget -= auc.currentBid;
+                        wTeam.roster[p.pos] = { ...p, paid: auc.currentBid };
+                    }
+
+                    let nextIdx = auc.index + 1;
+                    while (
+                        nextIdx < gameState.auctionQueue.length &&
+                        updatedTeams.every(t => t.roster[gameState.auctionQueue[nextIdx].pos] !== null)
+                    ) {
+                        nextIdx++;
+                    }
+
+                    const allFull = updatedTeams.every(t => getEmptySlotsCount(t) === 0);
+                    if (allFull || nextIdx >= gameState.auctionQueue.length) {
+                        gameState.teams = updatedTeams;
+                        finalizeMissingSlotsSafety();
+                        await updateDoc(roomDocRef, {
+                            phase: 'trades',
+                            teams: gameState.teams,
+                            sold: true
+                        });
+                    } else {
+                        const nextPlayer = gameState.auctionQueue[nextIdx];
+                        const startBid = gameState.settings.hideOvr ? 1 : getInitialBidForPlayer(nextPlayer);
+                        await updateDoc(roomDocRef, {
+                            teams: updatedTeams,
+                            auctionIndex: nextIdx,
+                            currentBid: startBid,
+                            highestBidderId: null,
+                            timeLeft: 8.0,
+                            sold: false
+                        });
+                    }
+                }
+            }, 800);
+        }
+
+        function appendAuctionLog(htmlMsg) {
+            const logEl = document.getElementById('auction-log');
+            if (!logEl) return;
+            const item = document.createElement('div');
+            item.className = 'py-1 border-b border-slate-800/60 last:border-0';
+            item.innerHTML = htmlMsg;
+            logEl.prepend(item);
+        }
+
+        function updateAuctionTimerUI() {
+            const auc = gameState.currentAuction;
+            if (!auc) return;
+            const timerEl = document.getElementById('auc-timer');
+            const hammerEl = document.getElementById('auc-hammer-call');
+            if (timerEl) {
+                timerEl.textContent = `${auc.timeLeft.toFixed(1)}s`;
+                timerEl.className = auc.timeLeft <= 2.5
+                    ? 'font-display text-3xl font-bold text-rose-400 w-14 text-right animate-pulse'
+                    : 'font-display text-3xl font-bold text-amber-400 w-14 text-right';
+            }
+            if (hammerEl) {
+                if (auc.sold) {
+                    hammerEl.textContent = '🔨 MARTELO BATIDO!';
+                    hammerEl.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
+                } else if (auc.timeLeft <= 1.5) {
+                    hammerEl.textContent = '🔨 Dou-lhe duas...';
+                    hammerEl.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-500/20 text-rose-300';
+                } else if (auc.timeLeft <= 3.0) {
+                    hammerEl.textContent = '🔨 Dou-lhe uma...';
+                    hammerEl.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/20 text-amber-300';
+                } else {
+                    hammerEl.textContent = '🔨 Aberto para lances!';
+                    hammerEl.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-800 text-slate-300';
+                }
+            }
+        }
+
+        function getRarityCardClass(ovr, hideOvr) {
+            if (hideOvr) return 'border-purple-500/40 bg-gradient-to-br from-slate-900 to-purple-950/20';
+            if (ovr >= 95) return 'border-amber-400/70 bg-gradient-to-br from-amber-950/30 via-slate-950 to-slate-900';
+            if (ovr >= 90) return 'border-orange-500/60 bg-gradient-to-br from-orange-950/25 via-slate-950 to-slate-900';
+            if (ovr >= 86) return 'border-sky-500/50 bg-gradient-to-br from-sky-950/20 via-slate-950 to-slate-900';
+            return 'border-slate-700 bg-slate-950';
+        }
+
+        function renderCurrentAuctionCard() {
+            const auc = gameState.currentAuction;
+            if (!auc || !auc.player) return;
+
+            const p = auc.player;
+            const hideOvr = gameState.settings.hideOvr;
+
+            document.getElementById('auc-progress-current').textContent = Math.min(gameState.auctionIndex + 1, gameState.auctionQueue.length);
+            document.getElementById('auc-progress-total').textContent = gameState.auctionQueue.length;
+            updateAuctionTimerUI();
+
+            const cardEl = document.getElementById('auc-player-card');
+            cardEl.className = `p-5 rounded-2xl border-2 space-y-4 transition ${getRarityCardClass(p.ovr, hideOvr)}`;
+
+            const ovrDisplay = hideOvr ? '??' : p.ovr;
+            const offDisplay = hideOvr ? '??' : p.off;
+            const defDisplay = hideOvr ? '??' : p.def;
+
+            cardEl.innerHTML = `
+                <div class="flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-orange-500 text-slate-950 font-black text-xs">${p.pos}</span>
+                            <span class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px]">Sec: ${p.secPos}</span>
+                            <span class="px-2 py-0.5 rounded-lg border text-[11px] font-extrabold ${getLeagueBadgeStyle(p.league)}">${p.league}</span>
+                        </div>
+                        <h3 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight pt-1">${p.name}</h3>
+                        <p class="text-xs font-semibold text-slate-400">${p.team}</p>
+                    </div>
+                    <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-[9px] font-bold uppercase text-slate-400">OVR</span>
+                        <span class="font-display text-3xl font-bold ${hideOvr ? 'text-purple-400' : 'text-amber-400'} leading-none">${ovrDisplay}</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs">
+                        <span class="text-slate-400 font-semibold">⚔️ Ataque</span>
+                        <span class="font-bold text-white">${offDisplay}</span>
+                    </div>
+                    <div class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs">
+                        <span class="text-slate-400 font-semibold">🛡️ Defesa</span>
+                        <span class="font-bold text-white">${defDisplay}</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('auc-current-bid').textContent = `$${auc.currentBid}M`;
+
+            const bidderBadge = document.getElementById('auc-highest-bidder');
+            if (auc.highestBidderId === null) {
+                bidderBadge.textContent = 'Sem lances ainda';
+                bidderBadge.className = 'text-sm font-bold px-2.5 py-1 rounded-lg bg-slate-950 text-slate-400 border border-slate-800';
+            } else {
+                const bTeam = gameState.teams[auc.highestBidderId];
+                const mine = isMe(bTeam);
+                bidderBadge.textContent = mine ? `🔥 SEU LANCE (${bTeam.name})` : `${bTeam.uid ? '👤' : '🤖'} ${bTeam.name}`;
+                bidderBadge.className = mine
+                    ? 'text-sm font-extrabold px-3 py-1 rounded-lg bg-orange-500/20 text-orange-300 border border-orange-500/50'
+                    : 'text-sm font-bold px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40';
+            }
+
+            const userTeam = getMyTeam();
+            const alreadyHasPos = userTeam.roster[p.pos] !== null;
+            const maxAllowed = getMaxAllowedBid(userTeam);
+            const isWinning = auc.highestBidderId === userTeam.id;
+
+            const btn1 = document.getElementById('btn-bid-1');
+            const btn3 = document.getElementById('btn-bid-3');
+            const btn5 = document.getElementById('btn-bid-5');
+            const btnPass = document.getElementById('btn-pass-auction');
+            const hintEl = document.getElementById('auc-user-status-hint');
+
+            const bid1Val = auc.highestBidderId === null ? auc.currentBid : auc.currentBid + 1;
+            const bid3Val = auc.highestBidderId === null ? auc.currentBid + 2 : auc.currentBid + 3;
+            const bid5Val = auc.highestBidderId === null ? auc.currentBid + 4 : auc.currentBid + 5;
+
+            btn1.textContent = auc.highestBidderId === null ? `Abrir $${bid1Val}M` : `+$1M ($${bid1Val}M)`;
+            btn3.textContent = `+$3M ($${bid3Val}M)`;
+            btn5.textContent = `+$5M ($${bid5Val}M)`;
+
+            const disabledAll = auc.sold || alreadyHasPos || isWinning;
+            btn1.disabled = disabledAll || bid1Val > maxAllowed;
+            btn3.disabled = disabledAll || bid3Val > maxAllowed;
+            btn5.disabled = disabledAll || bid5Val > maxAllowed;
+            btnPass.disabled = auc.sold || alreadyHasPos || isWinning || auc.userPassed;
+
+            if (alreadyHasPos) {
+                hintEl.textContent = `✅ Você já contratou seu ${p.pos} (${userTeam.roster[p.pos].name}).`;
+            } else if (isWinning) {
+                hintEl.textContent = '🔥 Você está vencendo este leilão! Aguarde o martelo...';
+            } else if (bid1Val > maxAllowed) {
+                hintEl.textContent = `⚠️ Saldo insuficiente (seu lance máximo é $${maxAllowed}M).`;
+            } else if (auc.userPassed) {
+                hintEl.textContent = '⏭️ Você passou a vez neste jogador.';
+            } else {
+                hintEl.textContent = `Seu lance máximo disponível: $${maxAllowed}M`;
+            }
+        }
+
+        function renderAllAuctionPanels() {
+            const hideOvr = gameState.settings.hideOvr;
+            const userTeam = getMyTeam();
+            if (!userTeam) return;
+
+            document.getElementById('user-budget-display').textContent = `$${userTeam.budget}M`;
+            document.getElementById('user-max-bid-display').textContent = `$${getMaxAllowedBid(userTeam)}M`;
+            document.getElementById('user-panel-team-name').textContent = `${userTeam.emoji} ${userTeam.name}`;
+
+            const avgOvr = calculateTeamOverall(userTeam);
+            document.getElementById('user-team-ovr-display').textContent = hideOvr ? '??' : (avgOvr || '--');
+
+            const userPanel = document.getElementById('user-roster-panel');
+            userPanel.innerHTML = POSITIONS.map(pos => {
+                const p = userTeam.roster[pos];
+                if (p) {
+                    return `
+                        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-orange-500/20 border border-orange-500/40 text-orange-300 font-black text-xs flex items-center justify-center shrink-0">${pos}</span>
+                                <div class="truncate">
+                                    <div class="font-bold text-sm text-white truncate">${p.name}</div>
+                                    <div class="text-[11px] text-slate-400">${p.league} • Pago: <span class="text-emerald-400 font-bold">$${p.paid}M</span></div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-900 font-display text-xl font-bold ${hideOvr ? 'text-purple-400' : 'text-amber-400'}">
+                                ${hideOvr ? '??' : p.ovr}
+                            </span>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-950/40 border border-dashed border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-slate-900 text-slate-500 font-bold text-xs flex items-center justify-center">${pos}</span>
+                            <span class="text-xs text-slate-500 font-medium">Vaga aberta ($1M reservado)</span>
+                        </div>
+                        <span class="text-xs text-slate-600">--</span>
+                    </div>
+                `;
+            }).join('');
+
+            const rivalsPanel = document.getElementById('rival-rosters-panel');
+            const rivals = gameState.teams.filter(t => t.id !== userTeam.id);
+            rivalsPanel.innerHTML = rivals.map(r => {
+                const rAvg = calculateTeamOverall(r);
+                return `
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <div class="font-bold text-xs text-white truncate">${r.emoji} ${r.name}</div>
+                            <div class="flex items-center gap-2 text-[11px]">
+                                <span class="text-emerald-400 font-bold">$${r.budget}M</span>
+                                <span class="px-1.5 py-0.5 rounded bg-slate-950 text-amber-400 font-bold">OVR ${hideOvr ? '??' : (rAvg || '--')}</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            ${POSITIONS.map(pos => {
+                                const rp = r.roster[pos];
+                                return `
+                                    <div class="flex items-center justify-between text-[11px] px-2 py-1 rounded-lg bg-slate-950/70">
+                                        <span class="font-bold text-slate-500 w-7">${pos}</span>
+                                        <span class="truncate flex-1 ${rp ? 'text-slate-200 font-medium' : 'text-slate-600'}">${rp ? rp.name : 'Vazio'}</span>
+                                        <span class="text-slate-400 font-bold ml-1">${rp ? (hideOvr ? '??' : rp.ovr) : ''}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 9. TRADE WINDOW LOGIC
+        // =========================================================================
+        function transitionToTrades() {
+            setScreen('trades');
+            initTradeScreen();
+            showToast('Leilão encerrado! Janela de Trocas aberta.', 'success');
+        }
+
+        function initTradeScreen() {
+            const userTeam = getMyTeam();
+            if (!userTeam) return;
+
+            document.getElementById('trade-user-budget').textContent = `$${userTeam.budget}M`;
+
+            const slider = document.getElementById('trade-cash-slider');
+            slider.max = userTeam.budget;
+            slider.value = 0;
+
+            const mySelect = document.getElementById('trade-select-my-player');
+            const hideOvr = gameState.settings.hideOvr;
+            mySelect.innerHTML = POSITIONS.map(pos => {
+                const p = userTeam.roster[pos];
+                return `<option value="${pos}">[${pos}] ${p.name} (${p.league} • OVR ${hideOvr ? '??' : p.ovr})</option>`;
+            }).join('');
+
+            const teamSelect = document.getElementById('trade-select-target-team');
+            const rivals = gameState.teams.filter(t => t.id !== userTeam.id);
+            teamSelect.innerHTML = rivals.map(r => {
+                return `<option value="${r.id}">${r.emoji} ${r.name} (Caixa: $${r.budget}M)</option>`;
+            }).join('');
+
+            populateTargetTeamPlayers();
+            renderTradeRosters();
+            renderIncomingOnlineTrades();
+        }
+
+        function populateTargetTeamPlayers() {
+            const targetTeamId = parseInt(document.getElementById('trade-select-target-team').value, 10);
+            const targetTeam = gameState.teams.find(t => t.id === targetTeamId);
+            const theirSelect = document.getElementById('trade-select-their-player');
+            const hideOvr = gameState.settings.hideOvr;
+
+            if (!targetTeam) return;
+            theirSelect.innerHTML = POSITIONS.map(pos => {
+                const p = targetTeam.roster[pos];
+                return `<option value="${pos}">[${pos}] ${p.name} (${p.league} • OVR ${hideOvr ? '??' : p.ovr})</option>`;
+            }).join('');
+
+            updateTradePreview();
+        }
+
+        function canSwapPositions(slotA, playerA, slotB, playerB) {
+            if (slotA === slotB) return true;
+            const aFitsB = (playerA.pos === slotB || playerA.secPos === slotB);
+            const bFitsA = (playerB.pos === slotA || playerB.secPos === slotA);
+            return aFitsB && bFitsA;
+        }
+
+        function updateTradePreview() {
+            const userTeam = getMyTeam();
+            const mySlot = document.getElementById('trade-select-my-player').value;
+            const targetTeamId = parseInt(document.getElementById('trade-select-target-team').value, 10);
+            const theirSlot = document.getElementById('trade-select-their-player').value;
+            const cash = parseInt(document.getElementById('trade-cash-slider').value, 10) || 0;
+
+            document.getElementById('trade-cash-label').textContent = `$${cash}M`;
+
+            const targetTeam = gameState.teams.find(t => t.id === targetTeamId);
+            if (!userTeam || !targetTeam) return;
+
+            const myPlayer = userTeam.roster[mySlot];
+            const theirPlayer = targetTeam.roster[theirSlot];
+            const compatible = canSwapPositions(mySlot, myPlayer, theirSlot, theirPlayer);
+
+            const msgEl = document.getElementById('trade-compatibility-msg');
+            const btn = document.getElementById('btn-propose-trade');
+
+            if (!compatible) {
+                msgEl.className = 'p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200';
+                msgEl.innerHTML = `❌ <strong>Posições incompatíveis:</strong> ${myPlayer.name} (${myPlayer.pos}/${myPlayer.secPos}) e ${theirPlayer.name} (${theirPlayer.pos}/${theirPlayer.secPos}) não cobrem os mesmos setores.`;
+                btn.disabled = true;
+            } else {
+                msgEl.className = 'p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/40 text-xs text-emerald-200';
+                msgEl.innerHTML = `✅ <strong>Encaixe Tático Válido!</strong> Você envia <strong>${myPlayer.name}</strong> + <strong>$${cash}M</strong> por <strong>${theirPlayer.name}</strong>.`;
+                btn.disabled = false;
+            }
+        }
+
+        async function submitTradeProposal() {
+            const userTeam = getMyTeam();
+            const mySlot = document.getElementById('trade-select-my-player').value;
+            const targetTeamId = parseInt(document.getElementById('trade-select-target-team').value, 10);
+            const theirSlot = document.getElementById('trade-select-their-player').value;
+            const cash = parseInt(document.getElementById('trade-cash-slider').value, 10) || 0;
+
+            const targetTeam = gameState.teams.find(t => t.id === targetTeamId);
+            if (!userTeam || !targetTeam || cash > userTeam.budget) return;
+
+            const myPlayer = userTeam.roster[mySlot];
+            const theirPlayer = targetTeam.roster[theirSlot];
+            if (!canSwapPositions(mySlot, myPlayer, theirSlot, theirPlayer)) return;
+
+            if (gameState.mode === 'online' && targetTeam.uid && db && gameState.roomCode) {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', gameState.roomCode);
+                const proposal = {
+                    id: `tr_${Date.now()}`,
+                    fromTeamId: userTeam.id,
+                    toTeamId: targetTeam.id,
+                    fromSlot: mySlot,
+                    toSlot: theirSlot,
+                    cash,
+                    status: 'pending'
+                };
+                const updatedProposals = [...(gameState.tradeProposals || []), proposal];
+                await updateDoc(roomDocRef, { tradeProposals: updatedProposals });
+                showToast(`Proposta enviada ao vivo para ${targetTeam.name}!`, 'info');
+                return;
+            }
+
+            const ovrDiff = theirPlayer.ovr - myPlayer.ovr;
+            const cashValueInOvr = cash * 0.42;
+            const effectiveGainForAi = -ovrDiff + cashValueInOvr;
+            const threshold = targetTeam.style === 'value' ? -0.5 : -1.2;
+
+            if (effectiveGainForAi >= threshold) {
+                userTeam.budget -= cash;
+                targetTeam.budget += cash;
+
+                userTeam.roster[mySlot] = { ...theirPlayer };
+                targetTeam.roster[theirSlot] = { ...myPlayer };
+
+                playSound('sold');
+                showToast(`🤝 Troca ACEITA por ${targetTeam.name}! ${theirPlayer.name} agora é seu!`, 'success');
+
+                if (gameState.mode === 'online' && db && gameState.roomCode) {
+                    const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', gameState.roomCode);
+                    await updateDoc(roomDocRef, { teams: gameState.teams });
+                }
+
+                initTradeScreen();
+            } else {
+                const hint = gameState.settings.hideOvr
+                    ? `${targetTeam.name} recusou a oferta. Tente incluir mais saldo em dinheiro!`
+                    : `${targetTeam.name} recusou! Eles pedem mais compensação financeira pelo nível de ${theirPlayer.name}.`;
+                showToast(`❌ ${hint}`, 'warning');
+            }
+        }
+
+        function renderIncomingOnlineTrades() {
+            const container = document.getElementById('incoming-trades-container');
+            if (!container) return;
+            const userTeam = getMyTeam();
+            if (!userTeam || gameState.mode !== 'online') {
+                container.classList.add('hidden');
+                return;
+            }
+
+            const incoming = (gameState.tradeProposals || []).filter(p => p.toTeamId === userTeam.id && p.status === 'pending');
+            if (incoming.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            container.innerHTML = incoming.map(prop => {
+                const fromTeam = gameState.teams[prop.fromTeamId];
+                const offeredPlayer = fromTeam.roster[prop.fromSlot];
+                const requestedPlayer = userTeam.roster[prop.toSlot];
+                return `
+                    <div class="p-4 rounded-2xl bg-sky-950/80 border-2 border-sky-500/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="text-xs sm:text-sm">
+                            <span class="font-bold text-sky-300">📩 Proposta de ${fromTeam.emoji} ${fromTeam.name}:</span>
+                            Oferece <strong>${offeredPlayer.name}</strong> + <strong class="text-emerald-400">$${prop.cash}M</strong> pelo seu <strong>${requestedPlayer.name}</strong>.
+                        </div>
+                        <div class="flex gap-2 shrink-0">
+                            <button onclick="respondOnlineTrade('${prop.id}', true)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">Aceitar</button>
+                            <button onclick="respondOnlineTrade('${prop.id}', false)" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-xs cursor-pointer">Recusar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function respondOnlineTrade(propId, accept) {
+            if (!db || !gameState.roomCode) return;
+            const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', gameState.roomCode);
+            const proposals = [...(gameState.tradeProposals || [])];
+            const idx = proposals.findIndex(p => p.id === propId);
+            if (idx === -1) return;
+
+            const prop = proposals[idx];
+            prop.status = accept ? 'accepted' : 'rejected';
+
+            const updatedTeams = JSON.parse(JSON.stringify(gameState.teams));
+            if (accept) {
+                const fromT = updatedTeams[prop.fromTeamId];
+                const toT = updatedTeams[prop.toTeamId];
+                if (fromT.budget >= prop.cash) {
+                    const pFrom = fromT.roster[prop.fromSlot];
+                    const pTo = toT.roster[prop.toSlot];
+                    fromT.budget -= prop.cash;
+                    toT.budget += prop.cash;
+                    fromT.roster[prop.fromSlot] = pTo;
+                    toT.roster[prop.toSlot] = pFrom;
+                }
+            }
+
+            await updateDoc(roomDocRef, {
+                teams: updatedTeams,
+                tradeProposals: proposals
+            });
+            showToast(accept ? 'Troca concluída!' : 'Proposta recusada.', accept ? 'success' : 'info');
+        }
+
+        function renderTradeRosters() {
+            const grid = document.getElementById('trade-rosters-grid');
+            const hideOvr = gameState.settings.hideOvr;
+            if (!grid) return;
+
+            grid.innerHTML = gameState.teams.map(t => {
+                const mine = isMe(t);
+                const avg = calculateTeamOverall(t);
+                return `
+                    <div class="bg-slate-900 border ${mine ? 'border-orange-500/50' : 'border-slate-800'} rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <div class="font-bold text-sm text-white">${t.emoji} ${t.name} ${mine ? '<span class="text-[10px] text-orange-400">(Você)</span>' : ''}</div>
+                            <div class="text-xs font-bold">
+                                <span class="text-emerald-400 mr-2">$${t.budget}M</span>
+                                <span class="text-amber-400">OVR ${hideOvr ? '??' : avg}</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${POSITIONS.map(pos => {
+                                const p = t.roster[pos];
+                                return `
+                                    <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-xl bg-slate-950">
+                                        <span class="font-black text-slate-400 w-7">${pos}</span>
+                                        <span class="truncate flex-1 text-slate-200 font-medium">${p.name}</span>
+                                        <span class="text-[10px] text-slate-500 mr-2">${p.league}</span>
+                                        <span class="font-bold ${hideOvr ? 'text-purple-400' : 'text-amber-400'}">${hideOvr ? '??' : p.ovr}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function finishTradePhase() {
+            if (gameState.mode === 'online' && db && gameState.roomCode) {
+                const userTeam = getMyTeam();
+                const updatedTeams = gameState.teams.map(t => t.id === userTeam.id ? { ...t, readyNext: true } : t);
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', gameState.roomCode);
+
+                const allHumansReady = updatedTeams.filter(t => t.uid).every(t => t.readyNext);
+                if (allHumansReady) {
+                    const resetTeams = updatedTeams.map(t => ({ ...t, readyNext: !t.uid }));
+                    await updateDoc(roomDocRef, { phase: 'waiver', teams: resetTeams });
+                } else {
+                    await updateDoc(roomDocRef, { teams: updatedTeams });
+                    showToast('Você está pronto! Aguardando os outros jogadores...', 'info');
+                }
+                return;
+            }
+
+            setScreen('waiver');
+            renderWaiverScreen();
+        }
+
+        async function hostForceAdvanceToWaiver() {
+            if (!db || !gameState.roomCode) return;
+            const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', gameState.roomCode);
+            const resetTeams = gameState.teams.map(t => ({ ...t, readyNext: !t.uid }));
+            await updateDoc(roomDocRef, { phase: 'waiver', teams: resetTeams });
+        }
+
+        // =========================================================================
+        // 10. WAIVER / HIDDEN PLAYERS PHASE
+        // =========================================================================
+        function renderWaiverScreen() {
+            const hideOvr = gameState.settings.hideOvr;
+            const userTeam = getMyTeam();
+            if (!userTeam) return;
+
+            document.getElementById('waiver-user-budget').textContent = `$${userTeam.budget}M`;
+            document.getElementById('waiver-swaps-left').textContent = `Substituições restantes: ${gameState.waiverSwapsRemaining}`;
+
+            const grid = document.getElementById('waiver-players-grid');
+            grid.innerHTML = gameState.waiverPool.map((p, idx) => {
+                const claimed = p.claimedBy !== null && p.claimedBy !== undefined;
+                const canAfford = userTeam.budget >= p.waiverCost && gameState.waiverSwapsRemaining > 0 && !claimed;
+
+                return `
+                    <div class="p-4 rounded-2xl border-2 ${claimed ? 'border-slate-800 bg-slate-950/40 opacity-55' : 'border-purple-500/40 bg-gradient-to-b from-slate-900 to-purple-950/20'} flex flex-col justify-between space-y-3">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2 py-0.5 rounded bg-orange-500 text-slate-950 font-black text-xs">${p.pos}</span>
+                                <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${getLeagueBadgeStyle(p.league)}">${p.league}</span>
+                            </div>
+                            <h4 class="font-display text-2xl font-bold text-white leading-tight pt-1">${p.name}</h4>
+                            <p class="text-xs text-slate-400">${p.team}</p>
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+                                <span class="text-slate-400">OVR: <strong class="${hideOvr ? 'text-purple-400' : 'text-amber-400'}">${hideOvr ? '??' : p.ovr}</strong></span>
+                                <span class="text-emerald-400 font-extrabold">Custo: $${p.waiverCost}M</span>
+                            </div>
+                        </div>
+                        <button onclick="signWaiverPlayer(${idx})" ${canAfford ? '' : 'disabled'}
+                            class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+                            ${claimed ? 'Contratado' : (userTeam.budget < p.waiverCost ? 'Saldo Insuficiente' : `Contratar ($${p.waiverCost}M)`)}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const rosterEl = document.getElementById('waiver-user-roster');
+            rosterEl.innerHTML = POSITIONS.map(pos => {
+                const p = userTeam.roster[pos];
+                return `
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="font-black text-orange-400 w-6">${pos}</span>
+                            <span class="text-white font-semibold truncate">${p.name}</span>
+                        </div>
+                        <span class="font-bold ${hideOvr ? 'text-purple-400' : 'text-amber-400'}">${hideOvr ? '??' : p.ovr}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function signWaiverPlayer(index) {
+            const p = gameState.waiverPool[index];
+            const userTeam = getMyTeam();
+            if (!p || p.claimedBy !== null || !userTeam) return;
+
+            if (gameState.waiverSwapsRemaining <= 0) {
+                showToast('Você já usou suas 2 substituições na repescagem!', 'warning');
+                return;
+            }
+            if (userTeam.budget < p.waiverCost) {
+                showToast('Saldo insuficiente para contratar este astro!', 'warning');
+                return;
+            }
+
+            userTeam.budget -= p.waiverCost;
+            userTeam.roster[p.pos] = { ...p, paid: p.waiverCost };
+            p.claimedBy = userTeam.id;
+            gameState.waiverSwapsRemaining--;
+
+            playSound('sold');
+            showToast(`🌟 ${p.name} contratado para titular na posição ${p.pos}!`, 'success');
+
+            if (gameState.mode === 'online' && db && gameState.roomCode) {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', gameState.roomCode);
+                await updateDoc(roomDocRef, {
+                    teams: gameState.teams,
+                    waiverPool: gameState.waiverPool
+                });
+            }
+
+            renderWaiverScreen();
+        }
+
+        function simulateAiWaiverSignings() {
+            const bots = gameState.teams.filter(t => !t.uid);
+            bots.forEach(bot => {
+                let swaps = 0;
+                for (let i = 0; i < gameState.waiverPool.length; i++) {
+                    if (swaps >= 2) break;
+                    const wp = gameState.waiverPool[i];
+                    if (wp.claimedBy === null && bot.budget >= wp.waiverCost) {
+                        const currentStarter = bot.roster[wp.pos];
+                        if (!currentStarter || wp.ovr > currentStarter.ovr) {
+                            bot.budget -= wp.waiverCost;
+                            bot.roster[wp.pos] = { ...wp, paid: wp.waiverCost };
+                            wp.claimedBy = bot.id;
+                            swaps++;
+                        }
+                    }
+                }
+            });
+        }
+
+        async function finishWaiverPhase() {
+            simulateAiWaiverSignings();
+            const results = computePlayoffResults();
+
+            if (gameState.mode === 'online' && db && gameState.roomCode) {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'draft100_rooms', gameState.roomCode);
+                await updateDoc(roomDocRef, {
+                    phase: 'playoffs',
+                    teams: gameState.teams,
+                    waiverPool: gameState.waiverPool,
+                    playoffResults: results
+                });
+                return;
+            }
+
+            gameState.playoffResults = results;
+            setScreen('playoffs');
+            renderPlayoffsScreen();
+        }
+
+        async function hostForceAdvanceToPlayoffs() {
+            await finishWaiverPhase();
+        }
+
+        // =========================================================================
+        // 11. PLAYOFFS SIMULATION & OVR REVEAL
+        // =========================================================================
+        function simulateSeriesMatch(teamA, teamB) {
+            const ovrA = calculateTeamOverall(teamA);
+            const ovrB = calculateTeamOverall(teamB);
+
+            const diff = (ovrA - ovrB) * 2.2;
+            const luckA = (Math.random() - 0.5) * 10;
+            const luckB = (Math.random() - 0.5) * 10;
+
+            let scoreA = Math.round(102 + diff / 2 + luckA);
+            let scoreB = Math.round(102 - diff / 2 + luckB);
+
+            if (scoreA === scoreB) {
+                if (ovrA >= ovrB) scoreA += 3;
+                else scoreB += 3;
+            }
+
+            const winner = scoreA > scoreB ? teamA : teamB;
+            return {
+                teamAId: teamA.id,
+                teamBId: teamB.id,
+                scoreA,
+                scoreB,
+                winnerId: winner.id
+            };
+        }
+
+        function computePlayoffResults() {
+            const ranked = [...gameState.teams].sort((a, b) => calculateTeamOverall(b) - calculateTeamOverall(a));
+            const semi1 = simulateSeriesMatch(ranked[0], ranked[3]);
+            const semi2 = simulateSeriesMatch(ranked[1], ranked[2]);
+
+            const finalist1 = gameState.teams.find(t => t.id === semi1.winnerId);
+            const finalist2 = gameState.teams.find(t => t.id === semi2.winnerId);
+            const finalMatch = simulateSeriesMatch(finalist1, finalist2);
+
+            const champion = gameState.teams.find(t => t.id === finalMatch.winnerId);
+            let mvp = champion.roster.PG;
+            POSITIONS.forEach(pos => {
+                if (champion.roster[pos] && champion.roster[pos].ovr > mvp.ovr) {
+                    mvp = champion.roster[pos];
+                }
+            });
+
+            return {
+                semi1,
+                semi2,
+                finalMatch,
+                championId: champion.id,
+                mvp
+            };
+        }
+
+        function renderPlayoffsScreen() {
+            const res = gameState.playoffResults;
+            if (!res) return;
+
+            playSound('win');
+            const champion = gameState.teams.find(t => t.id === res.championId);
+            const userWon = isMe(champion);
+
+            const champBanner = document.getElementById('champion-banner');
+            champBanner.innerHTML = `
+                <div class="text-5xl">🏆</div>
+                <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">
+                    ${userWon ? 'PARABÉNS! VOCÊ É O GRANDE CAMPEÃO!' : 'CAMPEÃO DA TEMPORADA'}
+                </div>
+                <h3 class="font-display text-4xl sm:text-6xl font-bold uppercase text-white leading-none">
+                    ${champion.emoji} ${champion.name}
+                </h3>
+                <p class="text-sm text-slate-200">
+                    MVP das Finais: <strong class="text-amber-400">${res.mvp.name}</strong> (${res.mvp.pos} • OVR ${res.mvp.ovr} • ${res.mvp.league})
+                </p>
+            `;
+
+            const renderMatchCard = (title, match) => {
+                const tA = gameState.teams.find(t => t.id === match.teamAId);
+                const tB = gameState.teams.find(t => t.id === match.teamBId);
+                const winA = match.winnerId === tA.id;
+                return `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-orange-400">${title}</div>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between p-3 rounded-xl ${winA ? 'bg-emerald-500/15 border border-emerald-500/40' : 'bg-slate-950'}">
+                                <span class="font-bold text-sm text-white">${tA.emoji} ${tA.name}</span>
+                                <span class="font-display text-2xl font-bold ${winA ? 'text-emerald-400' : 'text-slate-400'}">${match.scoreA}</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded-xl ${!winA ? 'bg-emerald-500/15 border border-emerald-500/40' : 'bg-slate-950'}">
+                                <span class="font-bold text-sm text-white">${tB.emoji} ${tB.name}</span>
+                                <span class="font-display text-2xl font-bold ${!winA ? 'text-emerald-400' : 'text-slate-400'}">${match.scoreB}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            document.getElementById('playoffs-bracket-grid').innerHTML =
+                renderMatchCard('Semifinal 1', res.semi1) +
+                renderMatchCard('Semifinal 2', res.semi2) +
+                renderMatchCard('🔥 Grande Final', res.finalMatch);
+
+            document.getElementById('playoffs-final-rosters').innerHTML = gameState.teams.map(t => {
+                const avg = calculateTeamOverall(t);
+                const isChamp = t.id === champion.id;
+                return `
+                    <div class="bg-slate-900 border ${isChamp ? 'border-amber-400/70' : 'border-slate-800'} rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <div class="font-bold text-sm text-white truncate">${t.emoji} ${t.name}</div>
+                            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-xs">OVR ${avg}</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${POSITIONS.map(pos => {
+                                const p = t.roster[pos];
+                                return `
+                                    <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-xl bg-slate-950">
+                                        <span class="font-black text-slate-400 w-6">${pos}</span>
+                                        <span class="truncate flex-1 text-slate-200">${p.name}</span>
+                                        <span class="text-[10px] text-slate-500 mr-1.5">${p.league}</span>
+                                        <span class="font-bold text-amber-400">${p.ovr}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 12. EXPOSE FUNCTIONS TO WINDOW & INIT
+        // =========================================================================
+        window.toggleTheme = toggleTheme;
+        window.toggleSound = toggleSound;
+        window.openRulesModal = openRulesModal;
+        window.closeRulesModal = closeRulesModal;
+        window.selectLeague = selectLeague;
+        window.switchLobbyMode = switchLobbyMode;
+        window.startSoloGame = startSoloGame;
+        window.createOnlineRoom = createOnlineRoom;
+        window.joinOnlineRoom = joinOnlineRoom;
+        window.joinOnlineRoomByInput = joinOnlineRoomByInput;
+        window.copyRoomCode = copyRoomCode;
+        window.hostStartOnlineMatch = hostStartOnlineMatch;
+        window.confirmReturnLobby = confirmReturnLobby;
+        window.resetToLobby = resetToLobby;
+        window.placeUserBid = placeUserBid;
+        window.passCurrentAuction = passCurrentAuction;
+        window.populateTargetTeamPlayers = populateTargetTeamPlayers;
+        window.updateTradePreview = updateTradePreview;
+        window.submitTradeProposal = submitTradeProposal;
+        window.respondOnlineTrade = respondOnlineTrade;
+        window.finishTradePhase = finishTradePhase;
+        window.hostForceAdvanceToWaiver = hostForceAdvanceToWaiver;
+        window.signWaiverPlayer = signWaiverPlayer;
+        window.finishWaiverPhase = finishWaiverPhase;
+        window.hostForceAdvanceToPlayoffs = hostForceAdvanceToPlayoffs;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+                applyTheme(true);
+            }
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
