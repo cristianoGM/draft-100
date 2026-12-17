@@ -340,6 +340,7 @@
               <div class="flex items-center gap-2">
                 <span class="text-xs text-slate-400 font-bold">Tempo:</span>
                 <span id="auctionTimer" class="font-display text-4xl leading-none text-amber-400 w-10 text-right">15</span>
+                <button onclick="resetToLobby()" class="ml-2 rounded-lg bg-rose-900/60 hover:bg-rose-800/80 border border-rose-700/60 px-3 py-1.5 text-xs font-extrabold text-rose-200 transition">Sair da Sala</button>
               </div>
             </div>
 
@@ -386,11 +387,6 @@
                 <div class="flex gap-2 items-center">
                   <input id="customBidInput" type="number" min="1" max="100" placeholder="Valor personalizado ($M)" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-bold text-white outline-none focus:border-emerald-500 disabled:opacity-40" onkeydown="if(event.key==='Enter') submitCustomBid()" />
                   <button id="customBidBtn" onclick="submitCustomBid()" class="rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2 text-xs font-black text-white">Dar Lance</button>
-                </div>
-
-                <div class="flex gap-2 items-center">
-                  <input id="customBidInput" type="number" min="1" max="100" placeholder="Valor personalizado ($M)" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-bold text-white outline-none focus:border-emerald-500" onkeydown="if(event.key==='Enter') submitCustomBid()" />
-                  <button onclick="submitCustomBid()" class="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-black text-white">Dar Lance</button>
                 </div>
                 <p id="bidHint" class="text-[11px] text-slate-400"></p>
               </div>
@@ -839,6 +835,7 @@
     let roomsListUnsub = null;
     let chatUnsub = null;
     let presenceRef = null;
+    let auctionTimerInt = null;
     let botBidTimeout = null;
     let matchAnimInt = null;
     let matchSpeed = 1;
@@ -1470,133 +1467,72 @@
       return state.teams.find(t => t.id === myId) || state.teams[0];
     }
 
-    function getMaxAllowedBid(team) {
-      if (!team) return 0;
-      const slotsLeft = Math.max(0, 5 - (team.roster?.length || 0));
-      if (slotsLeft <= 0) return 0;
-      const byCap = team.budget - (slotsLeft - 1);
-      return state.antiInflation ? Math.min(byCap, ANTI_MAX_BID) : byCap;
+    function subscribeToChat(code) {
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      if (!code) return;
+      const badge = document.getElementById('chatModeBadge');
+      if (badge) badge.textContent = 'Online';
+      chatUnsub = onValue(ref(db, `rooms/${code}/chat`), (snap) => {
+        const val = snap.val() || {};
+        state.chat = Object.values(val).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-80);
+        renderChat();
+      });
     }
 
-    function clearAuctionTimers() {
-      clearInterval(auctionTimerInt); auctionTimerInt = null;
-      clearTimeout(botBidTimeout); botBidTimeout = null;
-    }
-
-    function startAuctionTimer() {
-      clearInterval(auctionTimerInt);
-      auctionTimerInt = setInterval(() => {
-        if (state.phase !== 'auction') { clearAuctionTimers(); return; }
-        state.timer -= 1;
-        if (gameMode === 'online' && isHost && roomCode) {
-          update(ref(db, 'rooms/' + roomCode), { timer: state.timer });
-        } else {
-          document.getElementById('auctionTimer').textContent = Math.max(0, state.timer);
-        }
-        if (state.timer <= 0) {
-          resolveCurrentPlayer();
-        }
-      }, 1000);
-    }
-
-    function getActiveParticipantsCount() {
-      return state.teams.filter(t => (t.roster?.length || 0) < 5).length;
-    }
-
-    function scheduleBots() {
-      clearTimeout(botBidTimeout);
-      if (gameMode === 'online' && !isHost) return;
-      botBidTimeout = setTimeout(() => {
-        if (state.phase !== 'auction') return;
-        const p = state.pool[state.currentPlayerIndex];
-        if (!p) return;
-
-        const bots = state.teams.filter(t => t.isBot && (t.roster?.length || 0) < 5 && !state.passedIds.includes(t.id) && t.id !== state.currentBidderId);
-        let acted = false;
-        for (const bot of bots) {
-          const needsPos = !(bot.roster || []).some(rp => rp.pos === p.pos);
-          const maxB = getMaxAllowedBid(bot);
-          const target = Math.round(((p.ovr - 65) * 1.15) + (needsPos ? 4 : -4));
-          const capTarget = state.antiInflation ? Math.min(target, ANTI_MAX_BID) : target;
-          const nextBid = state.currentBidderId ? state.currentBid + 1 : 1;
-
-          if (nextBid <= capTarget && nextBid <= maxB) {
-            applyBid(bot.id, nextBid);
-            acted = true;
-            break;
-          } else {
-            applyPass(bot.id);
-          }
-        }
-        if (acted && state.phase === 'auction') scheduleBots();
-      }, 1100);
-    }
-
-    function applyBid(teamId, amount) {
-      const team = state.teams.find(t => t.id === teamId);
-      if (!team || (team.roster?.length || 0) >= 5) return false;
-      if (state.passedIds.includes(teamId)) {
-        if (!team.isBot) showToast('Você já passou neste jogador e está bloqueado até a próxima rodada.', 'error');
-        return false;
+    function renderChat() {
+      const el = document.getElementById('chatMessages');
+      if (!el) return;
+      const badge = document.getElementById('chatModeBadge');
+      if (badge) badge.textContent = (gameMode === 'online' && roomCode) ? 'Online' : 'Local';
+      const msgs = state.chat || [];
+      if (!msgs.length) {
+        el.innerHTML = '<div class="text-slate-500 text-center py-4">Nenhuma mensagem ainda. Dê um salve para os GMs!</div>';
+        return;
       }
-      if (state.currentBidderId === teamId) {
-        if (!team.isBot) showToast('Você já está com o maior lance! Aguarde outro GM cobrir.', 'error');
-        return false;
-      }
-      const minBid = state.currentBidderId ? state.currentBid + 1 : 1;
-      const maxBid = getMaxAllowedBid(team);
-      if (amount < minBid || amount > maxBid) return false;
-      if (state.antiInflation && state.currentBidderId && (amount - state.currentBid) > ANTI_MAX_JUMP) {
-        if (!team.isBot) showToast('Trava Anti-Inflação: salto máximo de +$' + ANTI_MAX_JUMP + 'M por lance!', 'error');
-        return false;
-      }
-
-      state.currentBid = amount;
-      state.currentBidderId = teamId;
-      state.timer = 12;
-      state.passedIds = state.passedIds.filter(id => id !== teamId);
-      state.log.unshift(`${team.emoji} ${team.name} deu lance de $${amount}M`);
-      if (state.log.length > 25) state.log.pop();
-
-      if (gameMode === 'online' && roomCode) {
-        update(ref(db, 'rooms/' + roomCode), {
-          currentBid: state.currentBid,
-          currentBidderId: state.currentBidderId,
-          timer: state.timer,
-          log: state.log
-        });
-      } else {
-        renderAuction();
-        scheduleBots();
-      }
-      return true;
+      el.innerHTML = msgs.map(m => {
+        const isSys = m.senderId === 'system';
+        if (isSys) {
+          return `<div class="rounded-lg bg-orange-500/10 border border-orange-500/20 px-2.5 py-1.5 text-[11px] text-orange-300 text-center">${escapeHtml(m.text)}</div>`;
+        }
+        return `
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-1.5">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span>${m.emoji || '💬'}</span>
+              <span class="font-extrabold text-[11px] text-white">${escapeHtml(m.senderName || 'GM')}</span>
+            </div>
+            <div class="text-slate-200 break-words">${escapeHtml(m.text)}</div>
+          </div>
+        `;
+      }).join('');
+      el.scrollTop = el.scrollHeight;
     }
 
-    function applyPass(teamId) {
-      if (state.passedIds.includes(teamId)) return;
-      state.passedIds.push(teamId);
-      const activeCount = getActiveParticipantsCount();
-      const allPassed = state.passedIds.length >= activeCount && !state.currentBidderId;
-
-      if (gameMode === 'online' && roomCode) {
-        update(ref(db, 'rooms/' + roomCode + '/passedIds'), { [teamId]: true });
-        if (isHost && allPassed) {
-          resolveCurrentPlayer(true);
-        }
-      } else {
-        renderAuction();
-        if (allPassed) {
-          resolveCurrentPlayer(true);
-        }
-      }
-    }
-
-    window.placeBidIncrement = (inc) => {
+    window.sendChatMessage = async () => {
+      const input = document.getElementById('chatInput');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
       const me = getMyTeam();
-      if (!me) return;
-      const base = state.currentBidderId ? state.currentBid : 0;
-      const target = Math.max(1, base + inc);
-      applyBid(me.id, target);
+      const msg = {
+        senderId: me ? me.id : (currentUser ? currentUser.uid : 'local-me'),
+        senderName: me ? me.name : (document.getElementById('gmName')?.value.trim() || 'GM'),
+        emoji: me ? me.emoji : (document.getElementById('gmEmoji')?.value || '🔥'),
+        text,
+        ts: Date.now()
+      };
+      input.value = '';
+      if (gameMode === 'online' && roomCode) {
+        try {
+          await push(ref(db, `rooms/${roomCode}/chat`), msg);
+        } catch (e) {
+          showToast('Erro ao enviar mensagem: ' + e.message, 'error');
+        }
+      } else {
+        state.chat = state.chat || [];
+        state.chat.push(msg);
+        if (state.chat.length > 80) state.chat.shift();
+        renderChat();
+      }
     };
 
     window.submitCustomBid = () => {
