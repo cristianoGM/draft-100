@@ -269,6 +269,22 @@
 
   <!-- MODAL REGRAS -->
   <div id="rulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-3xl text-orange-400">Regras do Draft 100</h3>
+        <button onclick="toggleRules(false)" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
+        <p>• <b>Orçamento:</b> Cada GM começa com <b>$100M</b> para montar um quinteto titular (<b>PG, SG, SF, PF e C</b>).</p>
+        <p>• <b>Trava de Posição:</b> Você só pode contratar 1 jogador de cada posição durante o leilão.</p>
+        <p>• <b>Trava Anti-Inflação:</b> Quando ativa, limita o lance máximo a $45M por atleta e o salto máximo a +$5M.</p>
+        <p>• <b>Trocas &amp; Repescagem:</b> Após o leilão, negocie atletas/dinheiro na Janela de Trocas e depois preencha vagas ou troque peças na Repescagem ($2M).</p>
+        <p>• <b>Liga &amp; Playoffs:</b> Todos se enfrentam em turno único. Os melhores avançam para as Semifinais e Grande Final!</p>
+      </div>
+      <button onclick="toggleRules(false)" class="w-full rounded-xl bg-orange-500 hover:bg-orange-400 py-2.5 text-sm font-black text-white keep-white transition">Entendi, bora jogar!</button>
+    </div>
+  </div>
+
   <!-- MODAL ADMIN -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
     <div class="glass-card w-full max-w-2xl rounded-2xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto thin-scroll space-y-4">
