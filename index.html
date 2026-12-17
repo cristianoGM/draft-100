@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Draft 100 v2.1 — Leilão de Basquete (NBA 2026-27, NBB, FIBA, EuroLeague, Lendas &amp; Mundial)</title>
+  <title>Draft 100 v2.2 — Leilão de Basquete (NBA 2026-27, NBB, FIBA, EuroLeague, Lendas &amp; Mundial)</title>
+
 
   <!-- Verificação Google AdSense -->
 
@@ -150,43 +151,29 @@
 
   <!-- CABEÇALHO PRINCIPAL FIXO -->
   <header class="sticky top-0 z-40 glass-card border-x-0 border-t-0 rounded-none">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <!-- Linha 1: Marca e Ações (sempre equilibrada e sem sobreposição) -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
       <!-- Marca -->
       <button type="button" onclick="handleBrandClick()" class="flex items-center gap-2.5 text-left group shrink-0">
         <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/30 text-xl shrink-0 group-hover:scale-105 transition">
           🏀
         </div>
         <div class="leading-tight">
-          <div class="font-display text-2xl sm:text-3xl leading-none tracking-wide text-white whitespace-nowrap">
-            DRAFT <span class="text-orange-400">100</span>
-            <span class="text-xs font-sans font-black px-1.5 py-0.5 ml-1 rounded bg-orange-500/20 text-orange-300 border border-orange-500/40 align-middle">v2.1</span>
+          <div class="font-display text-2xl sm:text-3xl leading-none tracking-wide text-white whitespace-nowrap flex items-center gap-1.5">
+            <span>DRAFT <span class="text-orange-400">100</span></span>
+            <span class="text-[11px] font-sans font-black px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/40">v2.2</span>
           </div>
-          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">2026-27 Edition</div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">2026-27 Edition</div>
         </div>
       </button>
 
-      <!-- Navegação das Fases -->
-      <div id="phaseNav" class="hidden xl:flex flex-1 min-w-0 items-center justify-center gap-1 text-xs font-bold whitespace-nowrap">
-        <span data-phase="lobby" class="px-2.5 py-1 rounded-lg bg-orange-500 text-white keep-white">1. Lobby</span>
-        <span class="text-slate-600">→</span>
-        <span data-phase="auction" class="px-2.5 py-1 rounded-lg text-slate-400">2. Leilão ($100M)</span>
-        <span class="text-slate-600">→</span>
-        <span data-phase="trade" class="px-2.5 py-1 rounded-lg text-slate-400">3. Trocas</span>
-        <span class="text-slate-600">→</span>
-        <span data-phase="waivers" class="px-2.5 py-1 rounded-lg text-slate-400">4. Repescagem</span>
-        <span class="text-slate-600">→</span>
-        <span data-phase="strategy" class="px-2.5 py-1 rounded-lg text-slate-400">5. Estratégia</span>
-        <span class="text-slate-600">→</span>
-        <span data-phase="league" class="px-2.5 py-1 rounded-lg text-slate-400">6. Liga &amp; Playoffs</span>
-      </div>
-
       <!-- Ações do Topo -->
-      <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0">
-        <span id="backendStatusPill" class="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+      <div class="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
+        <span id="backendStatusPill" class="hidden md:inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
           <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
           Local Multi-Aba
         </span>
-        <button type="button" onclick="openAdminPanel()" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/50 px-3 py-1.5 text-xs font-extrabold text-white keep-white shadow-lg shadow-indigo-600/20 transition">
+        <button type="button" onclick="openAdminPanel()" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/50 px-2.5 sm:px-3 py-1.5 text-xs font-extrabold text-white keep-white shadow-lg shadow-indigo-600/20 transition whitespace-nowrap">
           🛡️ Admin
         </button>
         <button type="button" onclick="toggleSound()" id="soundBtn" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 text-xs font-bold text-white transition" title="Ativar/desativar efeitos sonoros">
@@ -195,52 +182,69 @@
         <button type="button" onclick="toggleTheme()" id="themeBtn" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 text-xs font-bold text-white transition" title="Alternar tema">
           🌙
         </button>
-        <button type="button" onclick="toggleRules(true)" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 text-xs font-extrabold text-white transition">
+        <button type="button" onclick="toggleRules(true)" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 sm:px-3 py-1.5 text-xs font-extrabold text-white transition whitespace-nowrap">
           Regras
         </button>
       </div>
     </div>
-  </header>
 
-  <!-- BARRA STICKY DO ADMIN (EXIBIDA QUANDO OBSERVANDO OU INTERAGINDO EM UMA SALA) -->
-  <div id="adminStickyBar" class="hidden sticky top-[61px] z-30 border-b border-indigo-500/40 bg-indigo-950/95 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="adminModePill" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/40 font-black keep-white">
-          👁️ ADMIN OBSERVANDO
-        </span>
-        <span id="adminBarRoomInfo" class="font-bold text-slate-200 keep-white">Sala: ------</span>
-        <div id="adminActAsWrap" class="hidden flex items-center gap-1.5">
-          <span class="text-[11px] font-bold text-indigo-200 keep-white">Controlar:</span>
-          <select id="adminActAsSelect" onchange="adminSelectTeamToControl(this.value)" class="rounded-lg bg-slate-900 border border-indigo-400/50 px-2 py-1 text-[11px] font-bold text-white keep-white outline-none"></select>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button type="button" id="adminToggleModeBtn" onclick="adminToggleSpectateInteract()" class="rounded-lg bg-amber-500 hover:bg-amber-400 px-2.5 py-1 text-[11px] font-black text-slate-950 transition">
-          🎮 Interagir
-        </button>
-        <button type="button" id="adminFogXrayBtn" onclick="adminToggleXray()" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1 text-[11px] font-bold text-white keep-white transition" title="Revelar/ocultar OVR na Neblina de Guerra apenas para você">
-          🔍 Raio-X OVR
-        </button>
-        <button type="button" id="adminPauseBtn" onclick="adminTogglePause()" class="hidden rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1 text-[11px] font-bold text-white keep-white transition">
-          ⏸️ Pausar
-        </button>
-        <button type="button" id="adminAddTimeBtn" onclick="adminAddTime(15)" class="hidden rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1 text-[11px] font-bold text-white keep-white transition">
-          +15s
-        </button>
-        <button type="button" id="adminNextPhaseBtn" onclick="adminForceAdvancePhase()" class="hidden rounded-lg bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 text-[11px] font-black text-white keep-white transition">
-          ⏭️ Avançar Fase
-        </button>
-        <button type="button" onclick="openAdminPanel('current')" class="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 text-[11px] font-black text-white keep-white transition">
-          ⚙️ Moderação
-        </button>
-        <button type="button" onclick="exitAdminSession()" class="rounded-lg bg-rose-600 hover:bg-rose-500 px-2.5 py-1 text-[11px] font-black text-white keep-white transition">
-          Sair
-        </button>
+    <!-- Linha 2: Barra de Fases dedicada (nunca sobrepõe logo nem botões) -->
+    <div class="border-t border-slate-800 bg-slate-950/60 overflow-x-auto thin-scroll">
+      <div id="phaseNav" class="w-max mx-auto px-3 py-1.5 flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap">
+        <span data-phase="lobby" class="px-2.5 py-1 rounded-lg bg-orange-500 text-white keep-white whitespace-nowrap shrink-0">1. Lobby</span>
+        <span class="text-slate-600 shrink-0">→</span>
+        <span data-phase="auction" class="px-2.5 py-1 rounded-lg text-slate-400 whitespace-nowrap shrink-0">2. Leilão ($100M)</span>
+        <span class="text-slate-600 shrink-0">→</span>
+        <span data-phase="trade" class="px-2.5 py-1 rounded-lg text-slate-400 whitespace-nowrap shrink-0">3. Trocas</span>
+        <span class="text-slate-600 shrink-0">→</span>
+        <span data-phase="waivers" class="px-2.5 py-1 rounded-lg text-slate-400 whitespace-nowrap shrink-0">4. Repescagem</span>
+        <span class="text-slate-600 shrink-0">→</span>
+        <span data-phase="strategy" class="px-2.5 py-1 rounded-lg text-slate-400 whitespace-nowrap shrink-0">5. Estratégia</span>
+        <span class="text-slate-600 shrink-0">→</span>
+        <span data-phase="league" class="px-2.5 py-1 rounded-lg text-slate-400 whitespace-nowrap shrink-0">6. Liga &amp; Playoffs</span>
       </div>
     </div>
-  </div>
+
+    <!-- BARRA ADMIN INTEGRADA AO CABEÇALHO (EVITA SOBREPOSIÇÃO COM QUALQUER ALTURA) -->
+    <div id="adminStickyBar" class="hidden border-t border-indigo-500/40 bg-indigo-950/95 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="adminModePill" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/40 font-black keep-white">
+            👁️ ADMIN OBSERVANDO
+          </span>
+          <span id="adminBarRoomInfo" class="font-bold text-slate-200 keep-white">Sala: ------</span>
+          <div id="adminActAsWrap" class="hidden flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-indigo-200 keep-white">Controlar:</span>
+            <select id="adminActAsSelect" onchange="adminSelectTeamToControl(this.value)" class="rounded-lg bg-slate-900 border border-indigo-400/50 px-2 py-1 text-[11px] font-bold text-white keep-white outline-none"></select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="adminToggleModeBtn" onclick="adminToggleSpectateInteract()" class="rounded-lg bg-amber-500 hover:bg-amber-400 px-2.5 py-1 text-[11px] font-black text-slate-950 transition">
+            🎮 Interagir
+          </button>
+          <button type="button" id="adminFogXrayBtn" onclick="adminToggleXray()" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1 text-[11px] font-bold text-white keep-white transition" title="Revelar/ocultar OVR na Neblina de Guerra apenas para você">
+            🔍 Raio-X OVR
+          </button>
+          <button type="button" id="adminPauseBtn" onclick="adminTogglePause()" class="hidden rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1 text-[11px] font-bold text-white keep-white transition">
+            ⏸️ Pausar
+          </button>
+          <button type="button" id="adminAddTimeBtn" onclick="adminAddTime(15)" class="hidden rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1 text-[11px] font-bold text-white keep-white transition">
+            +15s
+          </button>
+          <button type="button" id="adminNextPhaseBtn" onclick="adminForceAdvancePhase()" class="hidden rounded-lg bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 text-[11px] font-black text-white keep-white transition">
+            ⏭️ Avançar Fase
+          </button>
+          <button type="button" onclick="openAdminPanel('current')" class="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 text-[11px] font-black text-white keep-white transition">
+            ⚙️ Moderação
+          </button>
+          <button type="button" onclick="exitAdminSession()" class="rounded-lg bg-rose-600 hover:bg-rose-500 px-2.5 py-1 text-[11px] font-black text-white keep-white transition">
+            Sair
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
 
   <!-- CONTEÚDO PRINCIPAL -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5 space-y-5">
@@ -318,33 +322,43 @@
           </div>
 
           <!-- Regras da Partida -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            <div>
-              <label for="teamCountSelect" class="block text-[11px] font-extrabold uppercase text-slate-400 mb-1">Qtd. de Times (Solo)</label>
-              <select id="teamCountSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-bold text-white outline-none focus:border-orange-500">
-                <option value="4">4 Times (Rápido)</option>
-                <option value="6" selected>6 Times (Clássico)</option>
-                <option value="8">8 Times (Intenso)</option>
-                <option value="10">10 Times (Liga)</option>
-                <option value="12">12 Times (Épico)</option>
-              </select>
+          <div class="space-y-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-4">
+                <label for="teamCountSelect" class="block text-[11px] font-extrabold uppercase text-slate-400 mb-1">Qtd. de Times (Solo)</label>
+                <select id="teamCountSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs font-bold text-white outline-none focus:border-orange-500">
+                  <option value="4">4 Times (Rápido)</option>
+                  <option value="6" selected>6 Times (Clássico)</option>
+                  <option value="8">8 Times (Intenso)</option>
+                  <option value="10">10 Times (Liga)</option>
+                  <option value="12">12 Times (Épico)</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-5">
+                <label for="optInflationMode" class="block text-[11px] font-extrabold uppercase text-orange-400 mb-1">Sistema Anti-Inflação</label>
+                <select id="optInflationMode" onchange="updateInflationHint()" class="w-full rounded-xl bg-slate-900 border border-orange-500/50 px-3 py-2.5 text-xs font-bold text-white outline-none focus:border-orange-500">
+                  <option value="lottery" selected>🎲 Teto $40M + Igualar/Sorteio</option>
+                  <option value="tax">💸 Taxa de Luxo ($35M+)</option>
+                  <option value="blind">✉️ Lance Secreto (Vickrey)</option>
+                  <option value="off">🔥 Livre (Sem trava)</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-3 flex items-end">
+                <label class="w-full flex items-center gap-2 rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2 cursor-pointer hover:border-sky-500/60 transition">
+                  <input id="optFogOfWar" type="checkbox" class="h-4 w-4 accent-sky-500 rounded shrink-0" />
+                  <div class="leading-tight">
+                    <div class="text-xs font-extrabold text-white">Neblina</div>
+                    <div class="text-[10px] text-slate-400">Oculta OVR</div>
+                  </div>
+                </label>
+              </div>
             </div>
 
-            <label class="flex items-center gap-2.5 rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2 cursor-pointer hover:border-orange-500/60 transition">
-              <input id="optAntiInflation" type="checkbox" checked class="h-4 w-4 accent-orange-500 rounded" />
-              <div class="leading-tight">
-                <div class="text-xs font-extrabold text-white">Anti-Inflação</div>
-                <div class="text-[10px] text-slate-400">Máx $45M / +$5M</div>
-              </div>
-            </label>
-
-            <label class="flex items-center gap-2.5 rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2 cursor-pointer hover:border-sky-500/60 transition">
-              <input id="optFogOfWar" type="checkbox" class="h-4 w-4 accent-sky-500 rounded" />
-              <div class="leading-tight">
-                <div class="text-xs font-extrabold text-white">Neblina OVR</div>
-                <div class="text-[10px] text-slate-400">Oculta notas no leilão</div>
-              </div>
-            </label>
+            <div id="optInflationHint" class="rounded-xl bg-orange-500/10 border border-orange-500/30 px-3 py-2 text-[11px] font-semibold text-orange-200 leading-snug">
+              🎲 Ao atingir $40M, ninguém trava o jogador: rivais podem igualar $40M e disputar no sorteio justo!
+            </div>
           </div>
 
           <button type="button" onclick="startSoloDraft()" class="w-full rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 py-3.5 text-base font-black text-white keep-white shadow-xl shadow-orange-500/25 transition active:scale-[0.99]">
@@ -506,20 +520,24 @@
             <!-- Painel de Lance Atual -->
             <div id="aucBidBox" class="rounded-2xl bg-slate-900/90 border border-slate-700 p-4 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div class="text-[11px] font-extrabold uppercase text-slate-400">Lance Atual</div>
+                <div id="aucBidTitleLabel" class="text-[11px] font-extrabold uppercase text-slate-400">Lance Atual</div>
                 <div id="aucCurrentBid" class="font-display text-5xl leading-none text-emerald-400 mt-0.5">$1M</div>
               </div>
               <div class="text-right min-w-0">
-                <div class="text-[11px] font-extrabold uppercase text-slate-400">Liderando</div>
+                <div id="aucLeaderTitleLabel" class="text-[11px] font-extrabold uppercase text-slate-400">Liderando</div>
                 <div id="aucCurrentBidder" class="text-lg sm:text-xl font-black text-amber-300 truncate mt-0.5">Sem lances</div>
                 <div id="aucPassedText" class="text-[11px] text-slate-400 mt-0.5">Passaram: nenhum</div>
               </div>
+              <div id="aucModeDetailLine" class="hidden w-full rounded-xl bg-slate-950/70 border border-slate-700/80 px-3 py-2 text-[11px] font-bold text-slate-200 leading-snug"></div>
             </div>
 
             <!-- Botões de Ação -->
             <div class="space-y-2.5">
               <div id="aucStatusNote" class="text-xs font-bold text-slate-300"></div>
-              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <button type="button" id="capMatchBtn" onclick="matchCapForLottery()" class="hidden w-full rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 py-3.5 text-sm font-black text-slate-950 shadow-xl shadow-amber-500/25 transition">
+                🎲 Igualar Teto ($40M) — Entrar no Sorteio
+              </button>
+              <div id="aucBidControlsGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 <button type="button" id="bidBtn1" onclick="bidIncrement(1)" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 py-3 text-sm font-black text-white keep-white transition">+$1M</button>
                 <button type="button" id="bidBtn2" onclick="bidIncrement(2)" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 py-3 text-sm font-black text-white keep-white transition">+$2M</button>
                 <button type="button" id="bidBtn5" onclick="bidIncrement(5)" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 py-3 text-sm font-black text-white keep-white transition">+$5M</button>
@@ -941,7 +959,7 @@
         <a href="https://instagram.com/cristiano_rocha08" target="_blank" rel="noopener noreferrer" class="font-extrabold text-orange-400 hover:text-orange-300 transition">
           @cristiano_rocha08
         </a>
-        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">v2.1</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">v2.2</span>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-[11px]">
         <span>Draft 100 • Leilão &amp; Simulador de Basquete</span>
@@ -955,16 +973,17 @@
   <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-lg w-full p-6 space-y-4 border-orange-500/40">
       <div class="flex items-center justify-between">
-        <h3 class="font-display text-3xl text-white leading-none">📖 REGRAS DA v2.1</h3>
+        <h3 class="font-display text-3xl text-white leading-none">📖 REGRAS DA v2.2</h3>
         <button type="button" onclick="toggleRules(false)" class="h-8 w-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
       </div>
       <div class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <p>• <b>Leilão ($100M):</b> Monte seu quinteto titular (<code>PG, SG, SF, PF, C</code>) disputando lances em tempo real.</p>
-        <p>• <b>Trava Anti-Inflação:</b> Quando ativa, limita o lance máximo a $45M por atleta e o salto máximo a +$5M.</p>
+        <p>• <b>Leilão ($100M):</b> Monte seu quinteto titular (<code>PG, SG, SF, PF, C</code>) disputando lances em tempo real (sempre reservando $1M por vaga aberta restante).</p>
+        <p>• <b>3 Formatos Anti-Inflação (sem trava injusta!):</b></p>
+        <p class="pl-3">🎲 <b>Teto $40M + Sorteio:</b> Chegar em $40M <u>não</u> garante o atleta! Rivais podem clicar em <b>Igualar Teto ($40M)</b> até o fim do tempo e o vencedor sai no sorteio justo (salto máx +$5M).</p>
+        <p class="pl-3">💸 <b>Taxa de Luxo ($35M+):</b> Sem teto fixo — acima de $35M você paga sobretaxa progressiva (até $45M: +50%; acima de $45M: +100% do excedente), travando a inflação pelo bolso.</p>
+        <p class="pl-3">✉️ <b>Lance Secreto (Vickrey):</b> Cada GM envia 1 envelope fechado; o maior leva pagando apenas o <b>2º maior lance + $1M</b> (ou $1M se não houver rival)!</p>
         <p>• <b>Auto-Completar:</b> Se um time terminar o leilão com menos de 5 jogadores, as vagas abertas são preenchidas aleatoriamente com atletas que passaram pelo leilão.</p>
-        <p>• <b>Trocas (90s):</b> Negocie atletas/dinheiro antes do tempo acabar.</p>
-        <p>• <b>Repescagem em 3 Rodadas (25s cada):</b> Poucos jogadores aparecem por rodada em formato de leilão aberto! Dê um valor e cubra os lances rivais até zerar o tempo.</p>
-        <p>• <b>Estratégia (40s) &amp; Liga:</b> Configure ritmo, ataque, defesa e capitão antes do todos contra todos e Playoffs!</p>
+        <p>• <b>Trocas (90s), Repescagem em 3 Rodadas (25s cada), Estratégia (40s) &amp; Liga/Playoffs!</b></p>
         <p>• <b>Painel Admin (🛡️):</b> Entre em qualquer sala ativa para <b>Observar</b> ao vivo ou <b>Interagir</b> (assumindo controle de times, chat admin, tempo e moderação).</p>
       </div>
       <button type="button" onclick="toggleRules(false)" class="w-full rounded-xl bg-orange-500 hover:bg-orange-400 py-2.5 text-sm font-black text-white keep-white transition">Entendi, bora jogar!</button>
@@ -1046,15 +1065,19 @@
                 <div class="flex flex-wrap gap-1.5">
                   <button type="button" onclick="adminTogglePause()" id="adminPanelPauseBtn" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 text-xs font-bold text-white transition">⏸️ Pausar</button>
                   <button type="button" onclick="adminAddTime(15)" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 text-xs font-bold text-white transition">+15s</button>
-                  <button type="button" onclick="adminForceSellAuction()" id="adminForceSellBtn" class="rounded-lg bg-orange-600 hover:bg-orange-500 px-3 py-1.5 text-xs font-black text-white keep-white transition">🔨 Finalizar Atleta</button>
-                  <button type="button" onclick="adminForceAdvancePhase()" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-black text-white keep-white transition">⏭️ Próxima Fase</button>
+                  <button type="button" onclick="adminForceSellAuction()" id="adminForceSellBtn" class="rounded-lg bg-amber-600 hover:bg-amber-500 px-3 py-1.5 text-xs font-black text-white keep-white transition">🔨 Encerrar Atleta</button>
+                  <button type="button" onclick="adminForceAdvancePhase()" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-black text-white keep-white transition">⏭️ Avançar Fase</button>
                 </div>
               </div>
-
-              <div class="flex flex-wrap gap-3 text-xs pt-1">
+              <div class="flex flex-wrap items-center gap-3 text-xs pt-1">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
-                  <input id="adminAntiInfToggle" type="checkbox" onchange="adminToggleFlag('antiInflation', this.checked)" class="accent-orange-500" />
-                  <span class="font-bold text-slate-200">Anti-Inflação</span>
+                  <span class="font-bold text-slate-200">Anti-Inflação:</span>
+                  <select id="adminInflationModeSelect" onchange="adminSetInflationMode(this.value)" class="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-[11px] font-bold text-white outline-none">
+                    <option value="lottery">🎲 Teto $40M + Sorteio</option>
+                    <option value="tax">💸 Taxa de Luxo ($35M+)</option>
+                    <option value="blind">✉️ Lance Secreto (Vickrey)</option>
+                    <option value="off">🔥 Livre</option>
+                  </select>
                 </label>
                 <label class="inline-flex items-center gap-2 cursor-pointer">
                   <input id="adminFogToggle" type="checkbox" onchange="adminToggleFlag('fogOfWar', this.checked)" class="accent-sky-500" />
@@ -1163,13 +1186,40 @@
 
   <script>
     // =========================================================================
-    // CONSTANTES E CONFIGURAÇÕES GLOBAIS (v2.1)
+    // CONSTANTES E CONFIGURAÇÕES GLOBAIS (v2.2)
     // =========================================================================
-    const APP_VERSION = '2.1';
+    const APP_VERSION = '2.2';
     const POSITIONS = ['PG', 'SG', 'SF', 'PF', 'C'];
     const INITIAL_BUDGET = 100;
-    const ANTI_MAX_BID = 45;
+    const ANTI_CAP_AMOUNT = 40;
+    const LUXURY_SOFT_CAP = 35;
     const ANTI_MAX_JUMP = 5;
+    const ANTI_MODES = {
+      lottery: {
+        id: 'lottery',
+        label: 'Teto $40M + Sorteio',
+        short: 'Teto $40M (Sorteio)',
+        hint: '🎲 Ao atingir $40M, ninguém trava o jogador: rivais podem igualar $40M e disputar no sorteio justo!'
+      },
+      tax: {
+        id: 'tax',
+        label: 'Taxa de Luxo ($35M+)',
+        short: 'Taxa de Luxo ($35M+)',
+        hint: '💸 Sem teto fixo: acima de $35M incide taxa progressiva ($36-$45: +50%; $46+: +100% do excedente) direto do orçamento.'
+      },
+      blind: {
+        id: 'blind',
+        label: 'Lance Secreto (Vickrey)',
+        short: 'Lance Secreto',
+        hint: '✉️ Todos enviam 1 envelope fechado; maior lance vence pagando apenas o 2º maior + $1M (empate no topo = sorteio).'
+      },
+      off: {
+        id: 'off',
+        label: 'Livre (Sem trava)',
+        short: 'Livre',
+        hint: '🔥 Leilão aberto tradicional sem teto nem sobretaxa (limite é o seu saldo total).'
+      }
+    };
     const PLAYERS_PER_TEAM = 12;
     const TRADE_PHASE_DURATION = 90;
     const WAIVER_ROUNDS = 3;
@@ -1543,6 +1593,7 @@
         hostId: null,
         paused: false,
         league: 'NBA',
+        inflationMode: 'lottery',
         antiInflation: true,
         fogOfWar: false,
         teams: [],
@@ -1560,6 +1611,8 @@
         currentPlayerIndex: 0,
         currentBid: 1,
         currentBidderId: null,
+        capContestIds: [],
+        blindBids: {},
         passedIds: [],
         timer: 15,
         log: [],
@@ -1572,105 +1625,42 @@
       };
     }
 
-    // =========================================================================
-    // UTILITÁRIOS SEGUROS & SOM SINTETIZADO (SEM ARQUIVOS EXTERNOS)
-    // =========================================================================
-    function toArray(val) {
-      if (!val) return [];
-      if (Array.isArray(val)) return val.filter(v => v !== undefined && v !== null);
-      if (typeof val === 'object') return Object.values(val).filter(v => v !== undefined && v !== null);
-      return [];
+    // Helpers dos formatos anti-inflação
+    function getInflationMode(src = state) {
+      if (src?.inflationMode && ANTI_MODES[src.inflationMode]) return src.inflationMode;
+      return src?.antiInflation ? 'lottery' : 'off';
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function getInflationModeLabel(src = state) {
+      const m = getInflationMode(src);
+      return ANTI_MODES[m]?.short || 'Livre';
     }
 
-    function shuffleCopy(arr) {
-      const copy = [...toArray(arr)];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
+    function getLuxuryTax(bid) {
+      if (!bid || bid <= LUXURY_SOFT_CAP) return 0;
+      if (bid <= 45) return Math.ceil((bid - LUXURY_SOFT_CAP) * 0.5);
+      return 5 + (bid - 45);
     }
 
-    function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      return code;
+    function getTotalCostForBid(bid, mode = getInflationMode()) {
+      return mode === 'tax' ? bid + getLuxuryTax(bid) : bid;
     }
 
-    function getPhaseLabel(phase) {
-      const map = {
-        waiting: 'Sala de Espera',
-        lobby: 'Lobby',
-        auction: 'Leilão ($100M)',
-        trade: 'Trocas',
-        waivers: 'Repescagem',
-        strategy: 'Estratégia',
-        league: 'Liga & Playoffs'
-      };
-      return map[phase] || phase || 'Lobby';
+    function getSpendableBudget(team) {
+      const budget = team?.budget || 0;
+      if (budget <= 0) return 0;
+      const mode = getInflationMode();
+      if (mode === 'off') return budget;
+      const slotsLeft = Math.max(0, 5 - toArray(team?.roster).length);
+      return Math.max(1, budget - Math.max(0, slotsLeft - 1));
     }
 
-    function shouldHideOvr() {
-      if (!state.fogOfWar) return false;
-      if (adminMode && adminXrayFog) return false;
-      if (adminXrayFog && !document.getElementById('adminModal')?.classList.contains('hidden')) return false;
-      return true;
-    }
-
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const colors = {
-        info: 'bg-slate-900/95 border-sky-500/50 text-sky-100',
-        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
-        error: 'bg-rose-950/95 border-rose-500/60 text-rose-100',
-        warn: 'bg-amber-950/95 border-amber-500/60 text-amber-100'
-      };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto max-w-sm rounded-2xl border px-4 py-2.5 text-xs font-extrabold shadow-2xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3300);
-    }
-
-    let audioCtx = null;
-    function playTone(freq = 520, duration = 0.08, type = 'triangle', gainVal = 0.05) {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {}
-    }
-
-    window.toggleSound = () => {
-      soundEnabled = !soundEnabled;
-      const btn = document.getElementById('soundBtn');
-      if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
-      if (soundEnabled) playTone(640, 0.08);
+    window.updateInflationHint = () => {
+      const sel = document.getElementById('optInflationMode');
+      const hint = document.getElementById('optInflationHint');
+      if (!sel || !hint) return;
+      const meta = ANTI_MODES[sel.value] || ANTI_MODES.lottery;
+      hint.textContent = meta.hint;
     };
 
     window.toggleTheme = () => {
@@ -1717,8 +1707,8 @@
       document.querySelectorAll('#phaseNav [data-phase]').forEach(el => {
         const active = el.dataset.phase === navPhase;
         el.className = active
-          ? 'px-2.5 py-1 rounded-lg bg-orange-500 text-white keep-white'
-          : 'px-2.5 py-1 rounded-lg text-slate-400';
+          ? 'px-2.5 py-1 rounded-lg bg-orange-500 text-white keep-white whitespace-nowrap shrink-0'
+          : 'px-2.5 py-1 rounded-lg text-slate-400 whitespace-nowrap shrink-0';
       });
       updateAdminStickyBar();
     }
@@ -1834,6 +1824,167 @@
       clearTimeout(waiverBotTimeout); waiverBotTimeout = null;
       clearInterval(strategyTimerInt); strategyTimerInt = null;
     }
+
+    // =========================================================================
+    // UTILITÁRIOS GERAIS, ÁUDIO, TOASTS & CHAT
+    // =========================================================================
+    function toArray(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.filter(v => v !== undefined && v !== null);
+      if (typeof val === 'object') return Object.values(val).filter(v => v !== undefined && v !== null);
+      return [];
+    }
+
+    function shuffleCopy(arr) {
+      const copy = toArray(arr).slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 6; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function getPhaseLabel(phase) {
+      const map = {
+        lobby: 'Lobby',
+        waiting: 'Sala de Espera',
+        auction: 'Leilão ($100M)',
+        trade: 'Trocas',
+        waivers: 'Repescagem',
+        strategy: 'Estratégia',
+        league: 'Liga & Playoffs'
+      };
+      return map[phase] || phase || 'Lobby';
+    }
+
+    function shouldHideOvr() {
+      return !!state.fogOfWar && !adminXrayFog;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-600/95 border-emerald-400/60 text-white',
+        error: 'bg-rose-600/95 border-rose-400/60 text-white',
+        warn: 'bg-amber-500/95 border-amber-300/70 text-slate-950',
+        info: 'bg-slate-800/95 border-slate-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl border px-4 py-2.5 text-xs font-extrabold shadow-xl backdrop-blur-md transition-all duration-300 max-w-sm ${colors[type] || colors.info}`;
+      el.textContent = String(message ?? '');
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    let audioCtx = null;
+    function playTone(freq = 520, duration = 0.08, type = 'sine', gainVal = 0.05) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    window.toggleSound = () => {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundBtn');
+      if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Efeitos sonoros ativados.' : 'Efeitos sonoros desativados.', 'info');
+    };
+
+    function renderChat() {
+      const msgs = toArray(state.chat).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      const modeLabel = gameMode === 'online'
+        ? (syncMode === 'firebase' ? 'Firebase Live' : 'Online Multi-Aba')
+        : 'Local';
+      ['waitingChatModeBadge', 'chatModeBadge', 'tradeChatModeBadge', 'waiverChatModeBadge'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.textContent = modeLabel;
+      });
+
+      const html = msgs.length
+        ? msgs.map(m => {
+            if (m.isSystem) {
+              return `
+                <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 leading-snug">
+                  <span>${escapeHtml(m.emoji || '📢')}</span> ${escapeHtml(m.text)}
+                </div>
+              `;
+            }
+            return `
+              <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 leading-snug">
+                <span class="font-black text-orange-400">${escapeHtml(m.emoji || '🏀')} ${escapeHtml(m.sender || 'GM')}:</span>
+                <span class="text-slate-200 break-words"> ${escapeHtml(m.text)}</span>
+              </div>
+            `;
+          }).join('')
+        : '<div class="text-center text-slate-500 py-8">Nenhuma mensagem ainda. Mande um alô!</div>';
+
+      ['waitingChatMessages', 'chatMessages', 'tradeChatMessages', 'waiverChatMessages'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = html;
+        el.scrollTop = el.scrollHeight;
+      });
+    }
+
+    window.sendChatMessage = async (inputId) => {
+      const input = document.getElementById(inputId);
+      const text = (input?.value || '').trim();
+      if (!text) return;
+      input.value = '';
+
+      const me = getMyTeam();
+      const sender = adminMode === 'spectate'
+        ? 'ADMIN (Observador)'
+        : adminMode === 'interact'
+          ? `ADMIN (${me?.name || 'GM'})`
+          : (me?.name || (document.getElementById('playerNameInput')?.value || '').trim() || 'GM');
+      const emoji = adminMode ? '🛡️' : (me?.emoji || '🏀');
+      const msgObj = { sender, emoji, text, isSystem: false, ts: Date.now() };
+
+      if (gameMode === 'online' && roomCode) {
+        await dbPushChat(roomCode, msgObj);
+      } else {
+        state.chat = [...toArray(state.chat), msgObj].slice(-80);
+        renderChat();
+      }
+    };
 
     // =========================================================================
     // CAMADA DE SINCRONIZAÇÃO (LOCAL MULTI-ABA + FIREBASE RTDB OPCIONAL)
@@ -2149,9 +2300,10 @@
       const name = (document.getElementById('playerNameInput')?.value || '').trim() || 'Meu Time';
       const emoji = document.getElementById('playerEmojiInput')?.value || '🔥';
       const teamCount = Math.max(4, Math.min(12, parseInt(document.getElementById('teamCountSelect')?.value, 10) || 6));
-      const antiInflation = !!document.getElementById('optAntiInflation')?.checked;
+      const inflationMode = document.getElementById('optInflationMode')?.value || 'lottery';
+      const antiInflation = inflationMode !== 'off';
       const fogOfWar = !!document.getElementById('optFogOfWar')?.checked;
-      return { name, emoji, teamCount, antiInflation, fogOfWar };
+      return { name, emoji, teamCount, inflationMode, antiInflation, fogOfWar };
     }
 
     window.startSoloDraft = () => {
@@ -2164,7 +2316,7 @@
       roomCode = null;
       isHost = true;
 
-      const { name, emoji, teamCount, antiInflation, fogOfWar } = getMyProfileFromLobby();
+      const { name, emoji, teamCount, inflationMode, antiInflation, fogOfWar } = getMyProfileFromLobby();
       const pool = buildDraftPool(selectedLeague, teamCount);
       const bots = shuffleCopy(BOT_PROFILES).slice(0, teamCount - 1);
       const teams = [
@@ -2191,12 +2343,15 @@
         phase: 'auction',
         hostId: myUid,
         league: selectedLeague,
+        inflationMode,
         antiInflation,
         fogOfWar,
         teams,
         pool,
-        log: [`Leilão iniciado com ${teams.length} times e ${pool.length} jogadores (${selectedLeague})!`],
-        chat: [{ sender: 'Sistema', emoji: '🏀', text: `Draft Solo v${APP_VERSION} iniciado na liga ${selectedLeague} com ${pool.length} jogadores! Bom leilão!`, isSystem: true, ts: Date.now() }]
+        capContestIds: [],
+        blindBids: {},
+        log: [`Leilão iniciado (${ANTI_MODES[inflationMode]?.short || 'Livre'}) com ${teams.length} times e ${pool.length} jogadores (${selectedLeague})!`],
+        chat: [{ sender: 'Sistema', emoji: '🏀', text: `Draft Solo v${APP_VERSION} iniciado na liga ${selectedLeague} — modo ${ANTI_MODES[inflationMode]?.short || 'Livre'}!`, isSystem: true, ts: Date.now() }]
       };
 
       showScreen('auction');
@@ -2208,7 +2363,7 @@
     };
 
     window.createOnlineRoom = async () => {
-      const { name, emoji, antiInflation, fogOfWar } = getMyProfileFromLobby();
+      const { name, emoji, inflationMode, antiInflation, fogOfWar } = getMyProfileFromLobby();
       const code = generateRoomCode();
       const roomObj = {
         code,
@@ -2216,14 +2371,17 @@
         hostId: myUid,
         paused: false,
         league: selectedLeague,
+        inflationMode,
         antiInflation,
         fogOfWar,
         teams: {
           [myUid]: { id: myUid, name, emoji, isBot: false, budget: INITIAL_BUDGET, roster: [] }
         },
         pool: [],
-        log: [`Sala ${code} criada por ${emoji} ${name}!`],
-        chat: [{ sender: 'Sistema', emoji: '🌐', text: `Sala ${code} aberta (${selectedLeague}). Compartilhe o código ou aguarde GMs!`, isSystem: true, ts: Date.now() }],
+        capContestIds: [],
+        blindBids: {},
+        log: [`Sala ${code} criada por ${emoji} ${name} (${ANTI_MODES[inflationMode]?.short || 'Livre'})!`],
+        chat: [{ sender: 'Sistema', emoji: '🌐', text: `Sala ${code} aberta (${selectedLeague} • ${ANTI_MODES[inflationMode]?.short || 'Livre'}). Compartilhe o código ou aguarde GMs!`, isSystem: true, ts: Date.now() }],
         createdAt: Date.now(),
         updatedAt: Date.now()
       };
@@ -2338,6 +2496,11 @@
       const passedIds = Array.isArray(r.passedIds)
         ? r.passedIds
         : (r.passedIds ? Object.keys(r.passedIds).filter(k => r.passedIds[k]) : []);
+      const capContestIds = Array.isArray(r.capContestIds)
+        ? r.capContestIds
+        : toArray(r.capContestIds);
+      const blindBids = r.blindBids && typeof r.blindBids === 'object' ? r.blindBids : {};
+      const resolvedInflationMode = getInflationMode(r);
 
       state = {
         ...state,
@@ -2345,7 +2508,8 @@
         hostId: effectiveHostId,
         paused: !!r.paused,
         league: r.league || state.league || 'NBA',
-        antiInflation: !!r.antiInflation,
+        inflationMode: resolvedInflationMode,
+        antiInflation: resolvedInflationMode !== 'off',
         fogOfWar: !!r.fogOfWar,
         teams: teamsArr,
         pool: toArray(r.pool),
@@ -2362,6 +2526,8 @@
         currentPlayerIndex: incomingPlayerIdx,
         currentBid: typeof r.currentBid === 'number' && !isNaN(r.currentBid) ? r.currentBid : 1,
         currentBidderId: r.currentBidderId || null,
+        capContestIds,
+        blindBids,
         passedIds,
         timer: typeof r.timer === 'number' && !isNaN(r.timer) ? r.timer : 15,
         log: toArray(r.log),
@@ -2398,9 +2564,9 @@
         if (isHost && !adminMode) {
           if (!auctionTimerInt) startAuctionTimer();
           if (shouldAutoResolveRound()) {
-            resolveCurrentPlayer(!state.currentBidderId);
+            resolveCurrentPlayer(getInflationMode() === 'blind' ? !Object.keys(state.blindBids || {}).length : !state.currentBidderId);
           } else {
-            const triggerKey = `${state.currentPlayerIndex}|${state.currentBidderId || 'none'}|${state.passedIds.slice().sort().join(',')}`;
+            const triggerKey = `${state.currentPlayerIndex}|${state.inflationMode}|${state.currentBidderId || 'none'}|c:${state.capContestIds.slice().sort().join(',')}|b:${Object.keys(state.blindBids || {}).sort().join(',')}|p:${state.passedIds.slice().sort().join(',')}`;
             if (triggerKey !== lastBotTriggerKey) {
               lastBotTriggerKey = triggerKey;
               scheduleBots();
@@ -2465,9 +2631,9 @@
     function renderWaitingRoom() {
       document.getElementById('waitingRoomCode').textContent = roomCode || '------';
       document.getElementById('waitingLeagueBadge').textContent = state.league;
-      const flags = [];
-      if (state.antiInflation) flags.push('Anti-Inflação');
+      const flags = [getInflationModeLabel(state)];
       if (state.fogOfWar) flags.push('Neblina OVR');
+      document.getElementById('waitingFlagsBadge').textContent = flags.join(' • ');
       document.getElementById('waitingFlagsBadge').textContent = flags.length ? flags.join(' • ') : 'Livre';
 
       const teams = toArray(state.teams);
@@ -2527,10 +2693,12 @@
         currentPlayerIndex: 0,
         currentBid: 1,
         currentBidderId: null,
+        capContestIds: null,
+        blindBids: null,
         passedIds: null,
         timer: 15,
         paused: false,
-        log: [`Leilão iniciado com ${teams.length} times e ${pool.length} jogadores (${state.league})!`]
+        log: [`Leilão iniciado (${getInflationModeLabel(state)}) com ${teams.length} times e ${pool.length} jogadores (${state.league})!`]
       });
       await dbPushChat(roomCode, {
         sender: 'Sistema', emoji: '🏀', text: `O leilão começou! Boa sorte a todos!`, isSystem: true, ts: Date.now()
@@ -2538,81 +2706,57 @@
     };
 
     // =========================================================================
-    // CHAT COMPARTILHADO (SALA DE ESPERA, LEILÃO, TROCAS, REPESCAGEM)
-    // =========================================================================
-    function renderChat() {
-      const modeText = gameMode === 'online'
-        ? (syncMode === 'firebase' ? `Firebase • ${roomCode}` : `Local • ${roomCode}`)
-        : 'Solo Local';
-      const modeCls = `text-[10px] font-bold px-2 py-0.5 rounded border ${
-        gameMode === 'online' ? 'bg-sky-500/15 text-sky-300 border-sky-500/30' : 'bg-slate-800 text-slate-300 border-slate-700'
-      }`;
-      const list = toArray(state.chat);
-      const html = list.length
-        ? list.map(m => {
-            if (m.isSystem) {
-              return `<div class="rounded-lg bg-slate-900/90 border border-slate-700/80 px-2.5 py-1.5 text-[11px] font-bold text-amber-300">${escapeHtml(m.emoji || '📢')} ${escapeHtml(m.text)}</div>`;
-            }
-            const isAdminMsg = !!m.isAdmin;
-            return `
-              <div class="rounded-xl px-2.5 py-1.5 ${isAdminMsg ? 'bg-indigo-950/60 border border-indigo-400/50' : 'bg-slate-900/60 border border-slate-800'}">
-                <span class="font-black ${isAdminMsg ? 'text-indigo-300' : 'text-orange-400'}">${escapeHtml(m.emoji || '💬')} ${escapeHtml(m.sender)}${isAdminMsg ? ' [ADMIN]' : ''}:</span>
-                <span class="text-slate-200 ml-1 break-words">${escapeHtml(m.text)}</span>
-              </div>
-            `;
-          }).join('')
-        : '<div class="text-center text-slate-500 py-8">Nenhuma mensagem ainda.</div>';
-
-      [
-        ['waitingChatMessages', 'waitingChatModeBadge'],
-        ['chatMessages', 'chatModeBadge'],
-        ['tradeChatMessages', 'tradeChatModeBadge'],
-        ['waiverChatMessages', 'waiverChatModeBadge']
-      ].forEach(([boxId, badgeId]) => {
-        const box = document.getElementById(boxId);
-        const badge = document.getElementById(badgeId);
-        if (badge) { badge.textContent = modeText; badge.className = modeCls; }
-        if (box) { box.innerHTML = html; box.scrollTop = box.scrollHeight; }
-      });
-    }
-
-    window.sendChatMessage = async (inputId = 'chatInput') => {
-      const input = document.getElementById(inputId);
-      const text = (input?.value || '').trim();
-      if (!text) return;
-      input.value = '';
-      const isAdm = !!adminMode;
-      const me = getMyTeam();
-      const msg = {
-        sender: isAdm ? (adminMode === 'spectate' ? 'Admin (Observador)' : `Admin (${me?.name || 'Staff'})`) : (me?.name || 'GM'),
-        emoji: isAdm ? '🛡️' : (me?.emoji || '🔥'),
-        text,
-        isAdmin: isAdm,
-        ts: Date.now()
-      };
-      if (gameMode === 'online' && roomCode) {
-        await dbPushChat(roomCode, msg);
-      } else {
-        state.chat = [...toArray(state.chat), msg].slice(-80);
-        renderChat();
-      }
-    };
-
-    // =========================================================================
-    // FASE 2: LEILÃO ($100M) + AUTO-COMPLETAR
+    // FASE 2: LEILÃO ($100M) + 3 FORMATOS JUSTOS ANTI-INFLAÇÃO + AUTO-COMPLETAR
     // =========================================================================
     function getMaxAllowedBidFor(team) {
-      const budget = team?.budget || 0;
-      return state.antiInflation ? Math.min(budget, ANTI_MAX_BID) : budget;
+      const spendable = getSpendableBudget(team);
+      const mode = getInflationMode();
+      if (spendable <= 0) return 0;
+      if (mode === 'lottery') return Math.min(spendable, ANTI_CAP_AMOUNT);
+      if (mode === 'tax') {
+        for (let b = spendable; b >= 1; b--) {
+          if (b + getLuxuryTax(b) <= spendable) return b;
+        }
+        return 0;
+      }
+      return spendable;
     }
 
     function getMinNextBid() {
+      if (getInflationMode() === 'blind') return 1;
       return state.currentBidderId ? (state.currentBid || 0) + 1 : 1;
     }
 
     function shouldAutoResolveRound() {
       const p = state.pool[state.currentPlayerIndex];
       if (!p) return false;
+      const mode = getInflationMode();
+      const capIds = toArray(state.capContestIds);
+      const blindBids = state.blindBids || {};
+
+      if (mode === 'blind') {
+        const undecided = state.teams.filter(t => {
+          if (t.roster.length >= 5) return false;
+          if (hasPosition(t, p.pos)) return false;
+          if (state.passedIds.includes(t.id)) return false;
+          if (blindBids[t.id] !== undefined) return false;
+          return getMaxAllowedBidFor(t) >= 1;
+        });
+        return undecided.length === 0;
+      }
+
+      if (mode === 'lottery' && state.currentBidderId && state.currentBid >= ANTI_CAP_AMOUNT) {
+        const activeCap = capIds.length ? capIds : [state.currentBidderId];
+        const undecidedCap = state.teams.filter(t => {
+          if (t.roster.length >= 5) return false;
+          if (hasPosition(t, p.pos)) return false;
+          if (state.passedIds.includes(t.id)) return false;
+          if (activeCap.includes(t.id)) return false;
+          return getMaxAllowedBidFor(t) >= ANTI_CAP_AMOUNT;
+        });
+        return undecidedCap.length === 0;
+      }
+
       const eligible = state.teams.filter(t => {
         if (t.roster.length >= 5) return false;
         if (hasPosition(t, p.pos)) return false;
@@ -2642,7 +2786,11 @@
           dbUpdateRoom(roomCode, { timer: state.timer }).catch(() => {});
         }
         if (state.timer <= 0) {
-          resolveCurrentPlayer(!state.currentBidderId);
+          const mode = getInflationMode();
+          const noBidder = mode === 'blind'
+            ? Object.keys(state.blindBids || {}).length === 0
+            : !state.currentBidderId;
+          resolveCurrentPlayer(noBidder);
         }
       }, 1000);
     }
@@ -2659,8 +2807,59 @@
         if (state.phase !== 'auction' || state.paused || isResolving || state.currentPlayerIndex !== idxSnap) return;
         if ((state.timer || 0) <= 1) return;
 
-        const minBid = getMinNextBid();
+        const mode = getInflationMode();
         const bots = shuffleCopy(state.teams.filter(t => t.isBot));
+        const valueBase = p.ovr >= 94 ? 38 : p.ovr >= 90 ? 28 : p.ovr >= 85 ? 19 : p.ovr >= 81 ? 11 : 5;
+
+        // MODO 1: Lance Secreto (Vickrey) — bots lacram envelope 1x
+        if (mode === 'blind') {
+          const blindBids = state.blindBids || {};
+          for (const bot of bots) {
+            if (bot.roster.length >= 5) continue;
+            if (hasPosition(bot, p.pos)) continue;
+            if (state.passedIds.includes(bot.id)) continue;
+            if (blindBids[bot.id] !== undefined) continue;
+            const maxAllow = getMaxAllowedBidFor(bot);
+            if (maxAllow < 1) { passInternal(bot.id); return; }
+            const slotsLeft = 5 - bot.roster.length;
+            const safeBudget = Math.max(1, bot.budget - Math.max(0, slotsLeft - 1));
+            const rawVal = Math.round(valueBase * (0.78 + Math.random() * 0.42));
+            const bidVal = Math.max(1, Math.min(maxAllow, safeBudget, rawVal));
+            if (bidVal >= 2 || slotsLeft >= 2 || Math.random() < 0.7) {
+              submitBlindBidInternal(bot.id, bidVal);
+            } else {
+              passInternal(bot.id);
+            }
+            return;
+          }
+          return;
+        }
+
+        // MODO 2: Teto $40M atingido — bots decidem igualar p/ sorteio ou passar
+        const capIds = toArray(state.capContestIds);
+        const atCap = mode === 'lottery' && state.currentBidderId && state.currentBid >= ANTI_CAP_AMOUNT;
+        if (atCap) {
+          const activeCap = capIds.length ? capIds : [state.currentBidderId];
+          for (const bot of bots) {
+            if (bot.roster.length >= 5) continue;
+            if (hasPosition(bot, p.pos)) continue;
+            if (state.passedIds.includes(bot.id)) continue;
+            if (activeCap.includes(bot.id)) continue;
+            const maxAllow = getMaxAllowedBidFor(bot);
+            if (maxAllow < ANTI_CAP_AMOUNT) { passInternal(bot.id); return; }
+            const wantsStar = p.ovr >= 92 || (p.ovr >= 88 && Math.random() < 0.35);
+            if (wantsStar && Math.random() < 0.72) {
+              joinCapContestInternal(bot.id);
+            } else {
+              passInternal(bot.id);
+            }
+            return;
+          }
+          return;
+        }
+
+        // Fluxo normal de lances abertos (lottery abaixo do teto / tax / off)
+        const minBid = getMinNextBid();
         for (const bot of bots) {
           if (bot.roster.length >= 5) continue;
           if (hasPosition(bot, p.pos)) continue;
@@ -2672,26 +2871,34 @@
 
           const slotsLeft = 5 - bot.roster.length;
           const safeBudget = Math.max(1, bot.budget - Math.max(0, slotsLeft - 1));
-          // Avaliação de valor do atleta baseada no OVR e orçamento do bot
-          const valueBase = p.ovr >= 94 ? 38 : p.ovr >= 90 ? 28 : p.ovr >= 85 ? 19 : p.ovr >= 81 ? 11 : 5;
-          const botCap = Math.min(maxAllow, safeBudget, Math.max(2, Math.round(valueBase * (0.85 + Math.random() * 0.35))));
+          const botBudgetCap = Math.max(2, Math.round(valueBase * (0.85 + Math.random() * 0.35)));
+          const botCap = Math.min(maxAllow, safeBudget, botBudgetCap);
 
-          if (minBid <= botCap && Math.random() < 0.78) {
-            const jump = (botCap - minBid >= 4 && Math.random() < 0.25) ? (state.antiInflation ? 2 : 3) : 1;
+          if (minBid <= botCap && getTotalCostForBid(minBid, mode) <= safeBudget && Math.random() < 0.78) {
+            const maxJump = mode === 'off' ? 6 : 2;
+            const jump = (botCap - minBid >= 4 && Math.random() < 0.25) ? Math.min(maxJump, 3) : 1;
             const nextBid = Math.min(botCap, state.currentBidderId ? state.currentBid + jump : Math.max(1, Math.min(jump, 3)));
-            placeBidInternal(bot.id, nextBid);
-            return;
+            if (getTotalCostForBid(nextBid, mode) <= safeBudget) {
+              placeBidInternal(bot.id, nextBid);
+              return;
+            }
           } else if (Math.random() < 0.45) {
             passInternal(bot.id);
             return;
           }
         }
         if (state.phase === 'auction' && (state.timer || 0) > 2) scheduleBots();
-      }, 1150 + Math.floor(Math.random() * 900));
+      }, 1050 + Math.floor(Math.random() * 850));
     }
 
     async function placeBidInternal(teamId, amount) {
       if (state.phase !== 'auction' || isResolving) return false;
+      const mode = getInflationMode();
+      if (mode === 'blind') return submitBlindBidInternal(teamId, amount);
+      if (mode === 'lottery' && state.currentBidderId && state.currentBid >= ANTI_CAP_AMOUNT) {
+        return joinCapContestInternal(teamId);
+      }
+
       const team = state.teams.find(t => t.id === teamId);
       const p = state.pool[state.currentPlayerIndex];
       if (!team || !p) return false;
@@ -2715,21 +2922,35 @@
         if (isHuman) showToast(`O lance mínimo agora é $${minBid}M.`, 'error');
         return false;
       }
-      if (state.antiInflation && state.currentBidderId && (amount - state.currentBid) > ANTI_MAX_JUMP) {
-        if (isHuman) showToast(`Trava Anti-Inflação: salto máximo de +$${ANTI_MAX_JUMP}M.`, 'error');
+      if (mode === 'lottery' && amount > ANTI_CAP_AMOUNT) {
+        if (isHuman) showToast(`Teto justo de $${ANTI_CAP_AMOUNT}M: chegue a $${ANTI_CAP_AMOUNT}M para disputar no sorteio!`, 'error');
+        return false;
+      }
+      if ((mode === 'lottery' || mode === 'tax') && state.currentBidderId && (amount - state.currentBid) > ANTI_MAX_JUMP) {
+        if (isHuman) showToast(`Anti-salto: aumento máximo de +$${ANTI_MAX_JUMP}M por vez.`, 'error');
         return false;
       }
       if (amount > maxAllow) {
-        if (isHuman) showToast(`Lance acima do permitido ($${maxAllow}M).`, 'error');
+        const extraMsg = mode === 'tax' ? ` (incluindo taxa de luxo e reserva de $1M/vaga)` : '';
+        if (isHuman) showToast(`Lance acima do permitido ($${maxAllow}M${extraMsg}).`, 'error');
         return false;
       }
 
-      const nextTimer = state.timer < 8 ? 10 : Math.max(state.timer, 12);
+      const hitLotteryCap = mode === 'lottery' && amount === ANTI_CAP_AMOUNT;
+      const nextCapIds = hitLotteryCap ? [teamId] : [];
+      const nextTimer = hitLotteryCap
+        ? Math.max(state.timer, 12)
+        : (state.timer < 8 ? 10 : Math.max(state.timer, 12));
       const nextPassed = state.passedIds.filter(id => id !== teamId);
-      const logLine = `${team.emoji} ${team.name} deu $${amount}M em ${p.name} (${p.pos})`;
+      const tax = mode === 'tax' ? getLuxuryTax(amount) : 0;
+      const logLine = hitLotteryCap
+        ? `🎲 ${team.emoji} ${team.name} chegou no TETO de $${ANTI_CAP_AMOUNT}M em ${p.name}! Rivais podem IGUALAR para ir ao sorteio!`
+        : (tax > 0
+          ? `${team.emoji} ${team.name} deu $${amount}M (+$${tax}M taxa) em ${p.name} (${p.pos})`
+          : `${team.emoji} ${team.name} deu $${amount}M em ${p.name} (${p.pos})`);
       const nextLog = [logLine, ...toArray(state.log)].slice(0, 35);
 
-      playTone(540 + Math.min(250, amount * 4), 0.08, 'triangle', 0.05);
+      playTone(hitLotteryCap ? 740 : 540 + Math.min(250, amount * 4), hitLotteryCap ? 0.14 : 0.08, 'triangle', 0.05);
 
       if (gameMode === 'online' && roomCode) {
         if (isHuman && isSubmittingBid) return false;
@@ -2738,6 +2959,7 @@
           await dbUpdateRoom(roomCode, {
             currentBid: amount,
             currentBidderId: teamId,
+            capContestIds: hitLotteryCap ? nextCapIds : null,
             timer: nextTimer,
             passedIds: nextPassed,
             log: nextLog
@@ -2750,18 +2972,148 @@
 
       state.currentBid = amount;
       state.currentBidderId = teamId;
+      state.capContestIds = nextCapIds;
       state.timer = nextTimer;
       state.passedIds = nextPassed;
       state.log = nextLog;
       renderAuction();
-      scheduleBots();
+      if (hitLotteryCap && shouldAutoResolveRound()) {
+        resolveCurrentPlayer(false);
+      } else {
+        scheduleBots();
+      }
+      return true;
+    }
+
+    async function joinCapContestInternal(teamId) {
+      if (state.phase !== 'auction' || isResolving) return false;
+      const p = state.pool[state.currentPlayerIndex];
+      const team = state.teams.find(t => t.id === teamId);
+      if (!team || !p) return false;
+      const isHuman = !team.isBot;
+
+      const curCapIds = toArray(state.capContestIds).length
+        ? toArray(state.capContestIds)
+        : (state.currentBidderId ? [state.currentBidderId] : []);
+      if (curCapIds.includes(teamId)) {
+        if (isHuman) showToast('Você já está dentro do sorteio deste jogador!', 'info');
+        return false;
+      }
+      if (team.roster.length >= 5) {
+        if (isHuman) showToast('Seu quinteto já está completo!', 'error');
+        return false;
+      }
+      if (hasPosition(team, p.pos)) {
+        if (isHuman) showToast(`Você já possui um atleta na posição ${p.pos}!`, 'error');
+        return false;
+      }
+      if (getMaxAllowedBidFor(team) < ANTI_CAP_AMOUNT) {
+        if (isHuman) showToast(`Saldo insuficiente para igualar $${ANTI_CAP_AMOUNT}M.`, 'error');
+        return false;
+      }
+
+      const nextCapIds = [...curCapIds, teamId];
+      const nextPassed = state.passedIds.filter(id => id !== teamId);
+      const nextTimer = state.timer < 6 ? 6 : state.timer;
+      const nextLog = [`🎲 ${team.emoji} ${team.name} igualou $${ANTI_CAP_AMOUNT}M e entrou no sorteio de ${p.name}! (${nextCapIds.length} na disputa)`, ...toArray(state.log)].slice(0, 35);
+      playTone(690, 0.1, 'sine', 0.05);
+
+      if (gameMode === 'online' && roomCode) {
+        if (isHuman && isSubmittingBid) return false;
+        if (isHuman) isSubmittingBid = true;
+        try {
+          await dbUpdateRoom(roomCode, {
+            capContestIds: nextCapIds,
+            passedIds: nextPassed,
+            timer: nextTimer,
+            log: nextLog
+          });
+          return true;
+        } finally {
+          if (isHuman) isSubmittingBid = false;
+        }
+      }
+
+      state.capContestIds = nextCapIds;
+      state.passedIds = nextPassed;
+      state.timer = nextTimer;
+      state.log = nextLog;
+      renderAuction();
+      if (shouldAutoResolveRound()) {
+        resolveCurrentPlayer(false);
+      } else {
+        scheduleBots();
+      }
+      return true;
+    }
+
+    async function submitBlindBidInternal(teamId, amount) {
+      if (state.phase !== 'auction' || isResolving) return false;
+      const p = state.pool[state.currentPlayerIndex];
+      const team = state.teams.find(t => t.id === teamId);
+      if (!team || !p) return false;
+      const isHuman = !team.isBot;
+
+      if (team.roster.length >= 5) {
+        if (isHuman) showToast('Seu quinteto já está completo!', 'error');
+        return false;
+      }
+      if (hasPosition(team, p.pos)) {
+        if (isHuman) showToast(`Você já possui um atleta na posição ${p.pos}!`, 'error');
+        return false;
+      }
+      const curBlind = state.blindBids || {};
+      if (curBlind[teamId] !== undefined) {
+        if (isHuman) showToast('Você já lacrou seu envelope para este jogador!', 'info');
+        return false;
+      }
+      const maxAllow = getMaxAllowedBidFor(team);
+      if (amount < 1 || amount > maxAllow) {
+        if (isHuman) showToast(`Envelope inválido: envie entre $1M e $${maxAllow}M.`, 'error');
+        return false;
+      }
+
+      const nextLog = [`✉️ ${team.emoji} ${team.name} lacrou seu envelope secreto!`, ...toArray(state.log)].slice(0, 35);
+      const nextPassed = state.passedIds.filter(id => id !== teamId);
+      playTone(580, 0.07, 'sine', 0.04);
+
+      if (gameMode === 'online' && roomCode) {
+        if (isHuman && isSubmittingBid) return false;
+        if (isHuman) isSubmittingBid = true;
+        try {
+          await dbUpdateRoom(roomCode, {
+            [`blindBids/${teamId}`]: amount,
+            passedIds: nextPassed,
+            log: nextLog
+          });
+          return true;
+        } finally {
+          if (isHuman) isSubmittingBid = false;
+        }
+      }
+
+      state.blindBids = { ...curBlind, [teamId]: amount };
+      state.passedIds = nextPassed;
+      state.log = nextLog;
+      renderAuction();
+      if (shouldAutoResolveRound()) {
+        resolveCurrentPlayer(false);
+      } else {
+        scheduleBots();
+      }
       return true;
     }
 
     async function passInternal(teamId) {
       if (state.phase !== 'auction' || isResolving) return;
-      if (state.currentBidderId === teamId) {
-        if (!state.teams.find(t => t.id === teamId)?.isBot) showToast('Você lidera o lance e não pode passar!', 'info');
+      const mode = getInflationMode();
+      const capIds = toArray(state.capContestIds);
+      const inCap = mode === 'lottery' && state.currentBid >= ANTI_CAP_AMOUNT && (capIds.includes(teamId) || state.currentBidderId === teamId);
+      const sentBlind = mode === 'blind' && (state.blindBids || {})[teamId] !== undefined;
+      if ((mode !== 'blind' && state.currentBidderId === teamId) || inCap || sentBlind) {
+        if (!state.teams.find(t => t.id === teamId)?.isBot) {
+          showToast(inCap ? 'Você já está no sorteio deste atleta!' : sentBlind ? 'Seu envelope já foi enviado!' : 'Você lidera o lance e não pode passar!', 'info');
+        }
         return;
       }
       if (state.passedIds.includes(teamId)) return;
@@ -2777,16 +3129,30 @@
         renderAuction();
       }
       if (shouldAutoResolveRound() && isHostOrAdminInteract()) {
-        resolveCurrentPlayer(!state.currentBidderId);
+        resolveCurrentPlayer(mode === 'blind' ? Object.keys(state.blindBids || {}).length === 0 : !state.currentBidderId);
       } else if (gameMode === 'solo') {
         scheduleBots();
       }
     }
 
+    window.matchCapForLottery = () => {
+      if (!canActInRoom()) { showToast('Modo Observador: clique em "Interagir" na barra Admin.', 'info'); return; }
+      const me = getMyTeam();
+      if (me) joinCapContestInternal(me.id);
+    };
+
     window.bidIncrement = (inc) => {
       if (!canActInRoom()) { showToast('Modo Observador: clique em "Interagir" na barra Admin para dar lances.', 'info'); return; }
       const me = getMyTeam();
       if (!me) return;
+      const mode = getInflationMode();
+      if (mode === 'blind') {
+        const preset = inc === 1 ? 10 : inc === 2 ? 20 : 30;
+        const maxAllow = getMaxAllowedBidFor(me);
+        const input = document.getElementById('customBidInput');
+        if (input) input.value = Math.max(1, Math.min(maxAllow, preset));
+        return;
+      }
       const target = state.currentBidderId ? state.currentBid + inc : Math.max(1, inc);
       placeBidInternal(me.id, target);
     };
@@ -2812,18 +3178,80 @@
       clearTimeout(botBidTimeout);
       botBidTimeout = null;
 
+      const mode = getInflationMode();
       const nextTeams = state.teams.map(t => ({ ...t, roster: toArray(t.roster).map(r => ({ ...r })) }));
       const nextLog = toArray(state.log);
       const p = state.pool[state.currentPlayerIndex];
+      let extraChatMsg = null;
 
       if (p) {
-        if (!noBidder && state.currentBidderId) {
-          const winner = nextTeams.find(t => t.id === state.currentBidderId);
+        if (mode === 'blind') {
+          const validEntries = Object.entries(state.blindBids || {})
+            .map(([teamId, amt]) => ({
+              teamId,
+              team: nextTeams.find(t => t.id === teamId),
+              amount: Math.max(1, Math.floor(Number(amt) || 0))
+            }))
+            .filter(e => e.team && e.team.roster.length < 5 && !hasPosition(e.team, p.pos) && e.amount <= (e.team.budget || 0))
+            .sort((a, b) => b.amount - a.amount);
+
+          if (!validEntries.length) {
+            nextLog.unshift(`⏭️ Sem envelopes para ${p.name} (${p.pos}).`);
+          } else {
+            const topAmount = validEntries[0].amount;
+            const tied = validEntries.filter(e => e.amount === topAmount);
+            const chosen = tied[Math.floor(Math.random() * tied.length)];
+            // Preço Vickrey: paga 2º maior + $1M (empate paga o topo; solitário paga $1M)
+            let paid = 1;
+            if (validEntries.length > 1) {
+              paid = tied.length > 1
+                ? Math.min(chosen.team.budget || 0, topAmount)
+                : Math.min(chosen.team.budget || 0, Math.min(topAmount, validEntries[1].amount + 1));
+            }
+            chosen.team.budget = Math.max(0, (chosen.team.budget || 0) - paid);
+            chosen.team.roster.push({ ...p, salary: paid });
+            const revealStr = validEntries.map(e => `${e.team.emoji} ${e.team.name} $${e.amount}M`).join(', ');
+            const tieTxt = tied.length > 1 ? ' (empate no topo sorteado!)' : '';
+            const line = `✉️ ${p.name}: [${revealStr}] → ${chosen.team.emoji} ${chosen.team.name} venceu pagando $${paid}M${tieTxt}!`;
+            nextLog.unshift(line);
+            extraChatMsg = { sender: 'Sistema', emoji: '✉️', text: line, isSystem: true, ts: Date.now() };
+            showToast(`✉️ ${chosen.team.name} venceu ${p.name} por $${paid}M!`, 'success');
+            playTone(760, 0.14, 'sine', 0.06);
+          }
+        } else if (!noBidder && state.currentBidderId) {
+          const curCap = toArray(state.capContestIds);
+          const capPool = (mode === 'lottery' && state.currentBid >= ANTI_CAP_AMOUNT && curCap.length > 1)
+            ? curCap.filter(id => nextTeams.some(t => t.id === id))
+            : [];
+
+          let winner = null;
+          let wasLotteryDraw = false;
+          if (capPool.length > 1) {
+            const winId = capPool[Math.floor(Math.random() * capPool.length)];
+            winner = nextTeams.find(t => t.id === winId);
+            wasLotteryDraw = true;
+          } else {
+            winner = nextTeams.find(t => t.id === (capPool[0] || state.currentBidderId));
+          }
+
           if (winner) {
-            const paid = Math.min(winner.budget || 0, Math.max(1, state.currentBid || 1));
-            winner.budget = Math.max(0, (winner.budget || 0) - paid);
-            winner.roster.push({ ...p, salary: paid });
-            nextLog.unshift(`🔨 VENDIDO: ${winner.emoji} ${winner.name} levou ${p.name} (${p.pos}) por $${paid}M!`);
+            const rawBid = Math.max(1, state.currentBid || 1);
+            const tax = mode === 'tax' ? getLuxuryTax(rawBid) : 0;
+            const totalCost = Math.min(winner.budget || 0, rawBid + tax);
+            winner.budget = Math.max(0, (winner.budget || 0) - totalCost);
+            winner.roster.push({ ...p, salary: rawBid, luxuryTax: tax });
+
+            if (wasLotteryDraw) {
+              const names = capPool.map(id => nextTeams.find(t => t.id === id)?.name).filter(Boolean).join(', ');
+              const drawLine = `🎲 SORTEIO $${rawBid}M (${names}): ${winner.emoji} ${winner.name} levou ${p.name} (${p.pos})!`;
+              nextLog.unshift(drawLine);
+              extraChatMsg = { sender: 'Sistema', emoji: '🎲', text: drawLine, isSystem: true, ts: Date.now() };
+              showToast(`🎲 Sorteio! ${winner.name} levou ${p.name} ($${rawBid}M)!`, 'success');
+            } else if (tax > 0) {
+              nextLog.unshift(`🔨 VENDIDO: ${winner.emoji} ${winner.name} levou ${p.name} (${p.pos}) por $${rawBid}M (+$${tax}M taxa = $${totalCost}M)!`);
+            } else {
+              nextLog.unshift(`🔨 VENDIDO: ${winner.emoji} ${winner.name} levou ${p.name} (${p.pos}) por $${totalCost}M!`);
+            }
             playTone(760, 0.14, 'sine', 0.06);
           }
         } else {
@@ -2866,7 +3294,11 @@
             tradeOffers: null,
             tradeLog: initTradeLog,
             tradeReady: null,
+            capContestIds: null,
+            blindBids: null,
             log: nextLog
+          }).then(() => {
+            if (extraChatMsg) return dbPushChat(roomCode, extraChatMsg);
           }).then(() => dbPushChat(roomCode, sysMsg)).catch(err => {
             isResolving = false;
             showToast('Erro ao abrir Janela de Trocas: ' + (err.message || err), 'error');
@@ -2874,13 +3306,16 @@
         } else {
           state.teams = nextTeams;
           state.log = nextLog;
+          state.capContestIds = [];
+          state.blindBids = {};
           state.phase = 'trade';
           state.waiverPool = remainingUndrafted.slice(0, 24);
           state.tradeTimer = TRADE_PHASE_DURATION;
           state.tradeOffers = [];
           state.tradeLog = initTradeLog;
           state.tradeReady = {};
-          state.chat = [...toArray(state.chat), sysMsg].slice(-80);
+          const extraArr = extraChatMsg ? [extraChatMsg, sysMsg] : [sysMsg];
+          state.chat = [...toArray(state.chat), ...extraArr].slice(-80);
           isResolving = false;
           tradeSelectedMyIdx = null;
           tradeSelectedTargetTeamId = null;
@@ -2902,20 +3337,29 @@
           currentPlayerIndex: nextIdx,
           currentBid: 1,
           currentBidderId: null,
+          capContestIds: null,
+          blindBids: null,
           passedIds: null,
           timer: 15,
           log: nextLog
-        }).then(() => { isResolving = false; }).catch(() => { isResolving = false; });
+        }).then(() => {
+          if (extraChatMsg) dbPushChat(roomCode, extraChatMsg).catch(() => {});
+          isResolving = false;
+        }).catch(() => { isResolving = false; });
       } else {
         state.teams = nextTeams;
         state.currentPlayerIndex = nextIdx;
         state.currentBid = 1;
         state.currentBidderId = null;
+        state.capContestIds = [];
+        state.blindBids = {};
         state.passedIds = [];
         state.timer = 15;
         state.log = nextLog;
+        if (extraChatMsg) state.chat = [...toArray(state.chat), extraChatMsg].slice(-80);
         isResolving = false;
         renderAuction();
+        renderChat();
         scheduleBots();
       }
     }
@@ -2961,6 +3405,7 @@
       const p = state.pool[state.currentPlayerIndex];
       const me = getMyTeam();
       const hideOvr = shouldHideOvr();
+      const mode = getInflationMode();
 
       document.getElementById('auctionLeagueBadge').textContent = state.league;
       const rcBadge = document.getElementById('auctionRoomCodeBadge');
@@ -2968,11 +3413,10 @@
         rcBadge.classList.toggle('hidden', !(gameMode === 'online' && roomCode));
         rcBadge.textContent = `Sala: ${roomCode || '------'}`;
       }
-      const flags = [];
-      if (state.antiInflation) flags.push('Anti-Inflação');
+      const flags = [getInflationModeLabel(state)];
       if (state.fogOfWar) flags.push(hideOvr ? 'Neblina OVR' : 'Neblina (Raio-X Admin)');
       if (state.paused) flags.push('PAUSADO');
-      document.getElementById('auctionFlagsBadge').textContent = flags.length ? flags.join(' • ') : 'Modo Livre';
+      document.getElementById('auctionFlagsBadge').textContent = flags.join(' • ');
       document.getElementById('auctionProgressText').textContent = `${Math.min(state.currentPlayerIndex + 1, Math.max(1, state.pool.length))} / ${Math.max(1, state.pool.length)}`;
 
       const tEl = document.getElementById('auctionTimer');
@@ -2989,9 +3433,65 @@
         document.getElementById('aucPlayerOvr').textContent = hideOvr ? '??' : p.ovr;
       }
 
+      const capIds = toArray(state.capContestIds);
+      const activeCapIds = (mode === 'lottery' && state.currentBidderId && state.currentBid >= ANTI_CAP_AMOUNT)
+        ? (capIds.length ? capIds : [state.currentBidderId])
+        : [];
+      const atLotteryCap = activeCapIds.length > 0;
+      const blindBids = state.blindBids || {};
+      const blindCount = Object.keys(blindBids).length;
       const bidder = state.teams.find(t => t.id === state.currentBidderId);
-      document.getElementById('aucCurrentBid').textContent = `$${state.currentBid || 1}M`;
-      document.getElementById('aucCurrentBidder').textContent = bidder ? `${bidder.emoji} ${bidder.name}` : 'Sem lances';
+
+      const bidTitleLbl = document.getElementById('aucBidTitleLabel');
+      const leaderTitleLbl = document.getElementById('aucLeaderTitleLabel');
+      const detailLine = document.getElementById('aucModeDetailLine');
+
+      if (mode === 'blind') {
+        if (bidTitleLbl) bidTitleLbl.textContent = 'Envelopes Lacrados';
+        if (leaderTitleLbl) leaderTitleLbl.textContent = 'Regra de Pagamento';
+        document.getElementById('aucCurrentBid').textContent = `✉️ ${blindCount}`;
+        const eligibleCount = state.teams.filter(t => t.roster.length < 5 && (!p || !hasPosition(t, p.pos))).length;
+        document.getElementById('aucCurrentBidder').textContent = '2º maior + $1M';
+        const senders = Object.keys(blindBids).map(id => state.teams.find(t => t.id === id)?.name).filter(Boolean);
+        if (detailLine) {
+          detailLine.classList.remove('hidden');
+          detailLine.textContent = senders.length
+            ? `🔒 Já enviaram (${blindCount}/${eligibleCount}): ${senders.join(', ')}. Os valores são revelados juntos ao encerrar!`
+            : `🔒 Cada GM envia 1 lance secreto. O maior vence pagando apenas o 2º maior lance + $1M (mín. $1M)!`;
+        }
+      } else if (atLotteryCap) {
+        if (bidTitleLbl) bidTitleLbl.textContent = 'Teto Alcançado';
+        if (leaderTitleLbl) leaderTitleLbl.textContent = 'No Sorteio Justo';
+        document.getElementById('aucCurrentBid').textContent = `$${ANTI_CAP_AMOUNT}M`;
+        document.getElementById('aucCurrentBidder').textContent = `${activeCapIds.length} time(s)`;
+        const capNames = activeCapIds.map(id => {
+          const ct = state.teams.find(t => t.id === id);
+          return ct ? `${ct.emoji} ${ct.name}` : '';
+        }).filter(Boolean).join(' • ');
+        if (detailLine) {
+          detailLine.classList.remove('hidden');
+          detailLine.textContent = `🎲 Disputa no Sorteio ($${ANTI_CAP_AMOUNT}M): ${capNames}. Só paga quem for sorteado!`;
+        }
+      } else {
+        if (bidTitleLbl) bidTitleLbl.textContent = 'Lance Atual';
+        if (leaderTitleLbl) leaderTitleLbl.textContent = 'Liderando';
+        document.getElementById('aucCurrentBid').textContent = `$${state.currentBid || 1}M`;
+        document.getElementById('aucCurrentBidder').textContent = bidder ? `${bidder.emoji} ${bidder.name}` : 'Sem lances';
+        if (detailLine) {
+          if (mode === 'tax') {
+            const curTax = state.currentBidderId ? getLuxuryTax(state.currentBid) : 0;
+            detailLine.classList.remove('hidden');
+            detailLine.textContent = curTax > 0
+              ? `💸 Taxa de Luxo ativa! Lance $${state.currentBid}M + $${curTax}M taxa = $${state.currentBid + curTax}M descontados do orçamento.`
+              : `💸 Soft Cap $${LUXURY_SOFT_CAP}M: até $${LUXURY_SOFT_CAP}M é livre de taxa; acima disso paga sobretaxa progressiva (sem teto fixo!).`;
+          } else if (mode === 'lottery') {
+            detailLine.classList.remove('hidden');
+            detailLine.textContent = `🎲 Teto Justo $${ANTI_CAP_AMOUNT}M (salto máx +$${ANTI_MAX_JUMP}M). Chegar em $${ANTI_CAP_AMOUNT}M abre sorteio para outros GMs igualarem!`;
+          } else {
+            detailLine.classList.add('hidden');
+          }
+        }
+      }
 
       if (state.currentBid !== lastRenderedBid) {
         lastRenderedBid = state.currentBid;
@@ -3015,36 +3515,74 @@
       const myFull = (me?.roster?.length || 0) >= 5;
       const myHasPos = p ? hasPosition(me, p.pos) : true;
       const isLeading = me && state.currentBidderId === me.id;
+      const myInCap = me && activeCapIds.includes(me.id);
+      const mySentBlind = me && mode === 'blind' && blindBids[me.id] !== undefined;
       const myPassed = me && state.passedIds.includes(me.id);
       const minBid = getMinNextBid();
       const maxAllow = getMaxAllowedBidFor(me);
-      const disabledAll = spectating || !me || !p || myFull || myHasPos || isLeading || myPassed || minBid > maxAllow;
+      const disabledAll = spectating || !me || !p || myFull || myHasPos || (mode !== 'blind' && isLeading) || mySentBlind || myPassed || minBid > maxAllow;
 
       document.getElementById('aucMyBudgetPill').textContent = spectating
         ? 'Modo Observador (somente leitura)'
-        : `${me ? me.emoji + ' ' + me.name : 'Saldo'}: $${myBudget}M`;
+        : `${me ? me.emoji + ' ' + me.name : 'Saldo'}: $${myBudget}M (máx lance: $${maxAllow}M)`;
 
       let note = '';
       if (spectating) note = '👁️ Você está observando ao vivo. Clique em "Interagir" na barra Admin para dar lances.';
       else if (state.paused) note = '⏸️ Leilão pausado pelo Administrador.';
       else if (myFull) note = '✅ Seu quinteto titular já está completo!';
       else if (myHasPos) note = `🔒 Você já tem um atleta na posição ${p?.pos}.`;
-      else if (isLeading) note = '🔥 Você está liderando este lance!';
+      else if (mySentBlind) note = `✉️ Envelope lacrado ($${blindBids[me.id]}M)! Aguardando demais GMs.`;
+      else if (atLotteryCap) {
+        if (myInCap) note = `🎲 Você está no sorteio de $${ANTI_CAP_AMOUNT}M! Aguardando encerramento.`;
+        else if (myPassed) note = '⏭️ Você passou este atleta.';
+        else if (maxAllow < ANTI_CAP_AMOUNT) note = `⚠️ Saldo livre insuficiente para igualar $${ANTI_CAP_AMOUNT}M (máx $${maxAllow}M).`;
+        else note = `🔥 Alguém chegou em $${ANTI_CAP_AMOUNT}M! Clique em "Igualar Teto" para entrar no sorteio!`;
+      } else if (isLeading) note = '🔥 Você está liderando este lance!';
       else if (myPassed) note = '⏭️ Você passou este atleta.';
-      else if (minBid > maxAllow) note = `⚠️ Orçamento/trava insuficiente (mín $${minBid}M, máx $${maxAllow}M).`;
+      else if (minBid > maxAllow) note = `⚠️ Orçamento insuficiente (mín $${minBid}M, máx $${maxAllow}M).`;
+      else if (mode === 'blind') note = `Digite seu lance secreto ($1M a $${maxAllow}M) e clique em Lacrar!`;
       else note = `Lance mínimo: $${minBid}M • Limite p/ você: $${maxAllow}M`;
       document.getElementById('aucStatusNote').textContent = note;
 
-      [1, 2, 5].forEach(inc => {
-        const btn = document.getElementById(`bidBtn${inc}`);
-        if (!btn) return;
-        const target = state.currentBidderId ? state.currentBid + inc : Math.max(1, inc);
-        btn.disabled = disabledAll || target > maxAllow || (state.antiInflation && state.currentBidderId && inc > ANTI_MAX_JUMP);
-        btn.textContent = state.currentBidderId ? `+$${inc}M` : `$${Math.max(1, inc)}M`;
-      });
+      // Botão especial de Igualar Teto (modo lottery)
+      const capBtn = document.getElementById('capMatchBtn');
+      const controlsGrid = document.getElementById('aucBidControlsGrid');
+      if (capBtn && controlsGrid) {
+        capBtn.classList.toggle('hidden', !atLotteryCap);
+        controlsGrid.classList.toggle('hidden', atLotteryCap);
+        capBtn.disabled = spectating || !me || myFull || myHasPos || myInCap || myPassed || maxAllow < ANTI_CAP_AMOUNT;
+        capBtn.textContent = myInCap
+          ? `✅ Você está no Sorteio ($${ANTI_CAP_AMOUNT}M)`
+          : `🎲 Igualar Teto ($${ANTI_CAP_AMOUNT}M) — Entrar no Sorteio`;
+      }
+
+      if (mode === 'blind') {
+        document.getElementById('bidBtn1').textContent = 'Set $10M';
+        document.getElementById('bidBtn2').textContent = 'Set $20M';
+        document.getElementById('bidBtn5').textContent = 'Set $30M';
+        document.getElementById('bidBtn1').disabled = disabledAll;
+        document.getElementById('bidBtn2').disabled = disabledAll;
+        document.getElementById('bidBtn5').disabled = disabledAll;
+        document.getElementById('customBidBtn').textContent = 'Lacrar';
+      } else {
+        [1, 2, 5].forEach(inc => {
+          const btn = document.getElementById(`bidBtn${inc}`);
+          if (!btn) return;
+          const target = state.currentBidderId ? state.currentBid + inc : Math.max(1, inc);
+          const exceedsCap = mode === 'lottery' && target > ANTI_CAP_AMOUNT;
+          const exceedsJump = (mode === 'lottery' || mode === 'tax') && state.currentBidderId && inc > ANTI_MAX_JUMP;
+          btn.disabled = disabledAll || target > maxAllow || exceedsCap || exceedsJump;
+          const extraTax = mode === 'tax' ? getLuxuryTax(target) : 0;
+          btn.textContent = state.currentBidderId
+            ? (extraTax > 0 ? `+$${inc}M (t+$${extraTax})` : `+$${inc}M`)
+            : `$${Math.max(1, inc)}M`;
+        });
+        document.getElementById('customBidBtn').textContent = 'Lance';
+      }
+
       document.getElementById('customBidInput').disabled = disabledAll;
       document.getElementById('customBidBtn').disabled = disabledAll;
-      document.getElementById('passBtn').disabled = spectating || !me || isLeading || myPassed || myFull || myHasPos;
+      document.getElementById('passBtn').disabled = spectating || !me || (mode !== 'blind' && isLeading) || myInCap || mySentBlind || myPassed || myFull || myHasPos;
 
       // Meu elenco
       if (me) {
@@ -4780,7 +5318,7 @@
                   </div>
                   <div class="text-[11px] text-slate-400">
                     ${teams.length} times (${humans} human${humans === 1 ? 'o' : 'os'} / ${bots} bot${bots === 1 ? '' : 's'})
-                    ${r.antiInflation ? ' • Anti-Inflação' : ''}
+                    • ${escapeHtml(getInflationModeLabel(r))}
                     ${r.fogOfWar ? ' • Neblina OVR' : ''}
                   </div>
                 </div>
@@ -4927,7 +5465,8 @@
       document.getElementById('adminCurMeta').textContent = `Fase: ${getPhaseLabel(state.phase)} • Liga: ${state.league} • ${state.teams.length} times`;
       document.getElementById('adminPanelPauseBtn').textContent = state.paused ? '▶️ Retomar' : '⏸️ Pausar';
       document.getElementById('adminForceSellBtn').classList.toggle('hidden', state.phase !== 'auction');
-      document.getElementById('adminAntiInfToggle').checked = !!state.antiInflation;
+      const infSel = document.getElementById('adminInflationModeSelect');
+      if (infSel) infSel.value = getInflationMode();
       document.getElementById('adminFogToggle').checked = !!state.fogOfWar;
       document.getElementById('adminXrayToggle').checked = !!adminXrayFog;
 
@@ -5034,9 +5573,28 @@
       rerenderActivePhase();
     };
 
+    window.adminSetInflationMode = async (mode) => {
+      if (!ANTI_MODES[mode]) return;
+      state.inflationMode = mode;
+      state.antiInflation = mode !== 'off';
+      state.capContestIds = [];
+      state.blindBids = {};
+      if (gameMode === 'online' && roomCode) {
+        await dbUpdateRoom(roomCode, {
+          inflationMode: mode,
+          antiInflation: mode !== 'off',
+          capContestIds: null,
+          blindBids: null
+        });
+      }
+      rerenderActivePhase();
+      showToast(`Modo anti-inflação alterado para: ${ANTI_MODES[mode].short}`, 'success');
+    };
+
     window.adminForceSellAuction = () => {
       if (state.phase !== 'auction') return;
-      resolveCurrentPlayer(!state.currentBidderId);
+      const mode = getInflationMode();
+      resolveCurrentPlayer(mode === 'blind' ? !Object.keys(state.blindBids || {}).length : !state.currentBidderId);
       showToast('Atleta encerrado pelo Admin.', 'info');
     };
 
@@ -5132,6 +5690,7 @@
         hostId: 'demo_h1',
         paused: false,
         league: 'NBA',
+        inflationMode: 'lottery',
         antiInflation: true,
         fogOfWar: false,
         teams: demoTeams,
@@ -5139,9 +5698,11 @@
         currentPlayerIndex: 0,
         currentBid: 1,
         currentBidderId: null,
+        capContestIds: [],
+        blindBids: {},
         passedIds: [],
         timer: 15,
-        log: [`✨ Sala Demo ${code} iniciada! Bots e GMs virtuais disputando lances ao vivo.`],
+        log: [`✨ Sala Demo ${code} iniciada (${ANTI_MODES.lottery.short})! Bots e GMs virtuais disputando lances ao vivo.`],
         chat: [{ sender: 'Sistema', emoji: '✨', text: `Sala Demo ${code} ativa! Use o Painel Admin para Observar ou Interagir.`, isSystem: true, ts: Date.now() }],
         createdAt: Date.now(),
         updatedAt: Date.now()
@@ -5158,18 +5719,27 @@
         if (r.paused) return;
         const p = toArray(r.pool)[r.currentPlayerIndex || 0];
         if (!p) return;
+        const demoMode = getInflationMode(r);
         const tArr = toArray(r.teams).map(t => ({ ...t, roster: toArray(t.roster) }));
         const nextTimer = Math.max(0, (typeof r.timer === 'number' ? r.timer : 15) - 1);
 
         if (nextTimer <= 0) {
           const nextLog = toArray(r.log);
           if (r.currentBidderId) {
-            const w = tArr.find(t => t.id === r.currentBidderId);
+            const curCap = toArray(r.capContestIds);
+            const winId = (demoMode === 'lottery' && r.currentBid >= ANTI_CAP_AMOUNT && curCap.length > 1)
+              ? curCap[Math.floor(Math.random() * curCap.length)]
+              : (curCap[0] || r.currentBidderId);
+            const w = tArr.find(t => t.id === winId);
             if (w) {
-              const paid = Math.min(w.budget || 0, Math.max(1, r.currentBid || 1));
+              const raw = Math.max(1, r.currentBid || 1);
+              const tax = demoMode === 'tax' ? getLuxuryTax(raw) : 0;
+              const paid = Math.min(w.budget || 0, raw + tax);
               w.budget = Math.max(0, (w.budget || 0) - paid);
-              w.roster.push({ ...p, salary: paid });
-              nextLog.unshift(`🔨 VENDIDO: ${w.emoji} ${w.name} levou ${p.name} por $${paid}M!`);
+              w.roster.push({ ...p, salary: raw, luxuryTax: tax });
+              nextLog.unshift(curCap.length > 1
+                ? `🎲 SORTEIO $${raw}M: ${w.emoji} ${w.name} levou ${p.name}!`
+                : `🔨 VENDIDO: ${w.emoji} ${w.name} levou ${p.name} por $${paid}M!`);
             }
           } else {
             nextLog.unshift(`⏭️ Sem lances para ${p.name}.`);
@@ -5187,6 +5757,8 @@
               waiverPool: remainingUndrafted.slice(0, 24),
               tradeTimer: TRADE_PHASE_DURATION,
               tradeLog: ['Janela de Trocas aberta!', ...filledLogs],
+              capContestIds: null,
+              blindBids: null,
               log: nextLog.slice(0, 30)
             });
             stopDemoRoomLoop(code);
@@ -5196,6 +5768,8 @@
               currentPlayerIndex: nextIdx,
               currentBid: 1,
               currentBidderId: null,
+              capContestIds: null,
+              blindBids: null,
               passedIds: [],
               timer: 15,
               log: nextLog.slice(0, 30)
@@ -5204,26 +5778,47 @@
           return;
         }
 
-        // 35% de chance de um participante da demo cobrir o lance
-        if (Math.random() < 0.35 && nextTimer > 2) {
-          const candidates = shuffleCopy(tArr.filter(t =>
-            t.roster.length < 5 &&
-            !t.roster.some(x => x.pos === p.pos) &&
-            t.id !== r.currentBidderId &&
-            (r.currentBid || 1) + 1 <= Math.min(t.budget || 0, r.antiInflation ? ANTI_MAX_BID : 100)
-          ));
-          const bidder = candidates[0];
-          const cap = p.ovr >= 94 ? 36 : p.ovr >= 90 ? 25 : p.ovr >= 85 ? 16 : 9;
-          if (bidder && (r.currentBid || 0) < cap) {
-            const nb = r.currentBidderId ? r.currentBid + 1 : 2;
-            const nLog = [`${bidder.emoji} ${bidder.name} deu $${nb}M em ${p.name} (${p.pos})`, ...toArray(r.log)].slice(0, 30);
-            await dbUpdateRoom(code, {
-              currentBid: nb,
-              currentBidderId: bidder.id,
-              timer: Math.max(nextTimer, 9),
-              log: nLog
-            });
-            return;
+        // 35% de chance de um participante da demo cobrir ou igualar o teto
+        if (Math.random() < 0.35 && nextTimer > 2 && demoMode !== 'blind') {
+          const curCap = toArray(r.capContestIds);
+          if (demoMode === 'lottery' && r.currentBid >= ANTI_CAP_AMOUNT && r.currentBidderId) {
+            const matcher = shuffleCopy(tArr.filter(t =>
+              t.roster.length < 5 &&
+              !t.roster.some(x => x.pos === p.pos) &&
+              !curCap.includes(t.id) &&
+              (t.budget || 0) >= ANTI_CAP_AMOUNT + Math.max(0, 4 - t.roster.length)
+            ))[0];
+            if (matcher && p.ovr >= 91) {
+              const nCap = [...(curCap.length ? curCap : [r.currentBidderId]), matcher.id];
+              const nLog = [`🎲 ${matcher.emoji} ${matcher.name} igualou $${ANTI_CAP_AMOUNT}M em ${p.name}!`, ...toArray(r.log)].slice(0, 30);
+              await dbUpdateRoom(code, { capContestIds: nCap, timer: Math.max(nextTimer, 6), log: nLog });
+              return;
+            }
+          } else {
+            const maxCap = demoMode === 'lottery' ? ANTI_CAP_AMOUNT : 100;
+            const candidates = shuffleCopy(tArr.filter(t =>
+              t.roster.length < 5 &&
+              !t.roster.some(x => x.pos === p.pos) &&
+              t.id !== r.currentBidderId &&
+              (r.currentBid || 1) + 1 <= Math.min(t.budget || 0, maxCap)
+            ));
+            const bidder = candidates[0];
+            const cap = p.ovr >= 94 ? Math.min(maxCap, 40) : p.ovr >= 90 ? 28 : p.ovr >= 85 ? 16 : 9;
+            if (bidder && (r.currentBid || 0) < cap) {
+              const nb = r.currentBidderId ? r.currentBid + 1 : 2;
+              const hitCap = demoMode === 'lottery' && nb === ANTI_CAP_AMOUNT;
+              const nLog = [hitCap
+                ? `🎲 ${bidder.emoji} ${bidder.name} chegou no TETO de $${nb}M em ${p.name}!`
+                : `${bidder.emoji} ${bidder.name} deu $${nb}M em ${p.name} (${p.pos})`, ...toArray(r.log)].slice(0, 30);
+              await dbUpdateRoom(code, {
+                currentBid: nb,
+                currentBidderId: bidder.id,
+                capContestIds: hitCap ? [bidder.id] : null,
+                timer: Math.max(nextTimer, hitCap ? 10 : 9),
+                log: nLog
+              });
+              return;
+            }
           }
         }
         await dbUpdateRoom(code, { timer: nextTimer });
@@ -5245,6 +5840,7 @@
     // =========================================================================
     window.onload = () => {
       renderLeagueSelector();
+      updateInflationHint();
       showScreen('lobby');
       initSyncBackend();
     };
