@@ -1861,457 +1861,48 @@
     let arenaRunBadgeTimer = null;
     let lastKnownLiveEventId = null;
 
-    let state = createEmptyState();
-// ... existing code ... -->
-      if (hadNewReveal) {
-        lastKnownRevealId = state.lastReveal.id;
-        showRevealModal(state.lastReveal);
-      }
-
-      // Propaga eventos de intervalo/timeout em tempo real para espectadores da Watch Party
-      const incomingLiveEvt = normalized.liveMatch?.eventId;
-      if (activeCourtState?.readOnlyWatch && incomingLiveEvt && incomingLiveEvt !== lastKnownLiveEventId) {
-        lastKnownLiveEventId = incomingLiveEvt;
-        const pbp = document.getElementById('arenaPlayByPlay');
-        if (pbp && normalized.liveMatch.eventText) pbp.textContent = normalized.liveMatch.eventText;
-        if (normalized.liveMatch.eventText) showToast(normalized.liveMatch.eventText, 'info');
-      }
-
-      if (state.waiverRound !== prevWaiverRound) {
-// ... existing code ... -->
-    function getPaceMultiplier(team) {
-      const pace = team?.tactic?.pace;
-      return pace === 'fast' ? 1.08 : pace === 'slow' ? 0.93 : 1.0;
-    }
-
-    function computeHalfSimulation(home, away, noiseHome, noiseAway) {
-      const hr = computeTeamRatings(home);
-      const ar = computeTeamRatings(away);
-      const hEdge = calcCounterEdge(home, away);
-      const aEdge = calcCounterEdge(away, home);
-      const paceMul = (getPaceMultiplier(home) + getPaceMultiplier(away)) / 2;
-
-      const rawH = (49 + (hr.rating - ar.rating) * 0.45 + hEdge * 0.55) * paceMul + noiseHome;
-      const rawA = (48 + (ar.rating - hr.rating) * 0.45 + aEdge * 0.55) * paceMul + noiseAway;
-
+    function createEmptyState() {
       return {
-        homePts: Math.max(36, Math.round(rawH)),
-        awayPts: Math.max(36, Math.round(rawA)),
-        hEdge,
-        aEdge,
-        hr,
-        ar
+        phase: 'lobby',
+        hostId: null,
+        paused: false,
+        league: 'NBA',
+        inflationMode: 'lottery',
+        antiInflation: true,
+        strictPosTrades: false,
+        bo3Finals: true,
+        fogOfWar: false,
+        teams: [],
+        pool: [],
+        currentPlayerIndex: 0,
+        currentBid: 1,
+        currentBidderId: null,
+        capContestIds: [],
+        blindBids: {},
+        passedIds: [],
+        timer: 15,
+        log: [],
+        chat: [],
+        lastReveal: null,
+        tradeTimer: TRADE_PHASE_DURATION,
+        tradeReadyIds: [],
+        tradeOffers: [],
+        tradeLogs: [],
+        waiverRound: 1,
+        waiverPool: [],
+        waiverBids: {},
+        waiverReadyIds: [],
+        waiverTimer: WAIVER_ROUND_DURATION,
+        waiverLogs: [],
+        strategyTimer: STRATEGY_PHASE_DURATION,
+        strategyReadyIds: [],
+        matches: [],
+        playoffs: { semis: [], final: null, finalSeries: [], champion: null, awards: null },
+        liveMatch: null
       };
     }
 
-    function buildTeamBoxScore(team, totalPts) {
-      const ros = toArray(team.roster);
-      const weights = ros.map((p, idx) => (idx === 5 ? 0.55 : 1.00) * (0.65 + (p.atk / 100) * 0.65));
-      const sumW = weights.reduce((a, b) => a + b, 0) || 1;
-      let rem = totalPts;
-      return ros.map((p, idx) => {
-        const pts = idx === ros.length - 1 ? Math.max(0, rem) : Math.max(2, Math.round((weights[idx] / sumW) * totalPts));
-        rem -= pts;
-        const isSixth = idx === 5;
-        const reb = Math.max(1, Math.round((isSixth ? 2.5 : 4.5) + (p.pos === 'C' || p.pos === 'PF' ? 4 : 0.8) + Math.random() * 3));
-        const ast = Math.max(0, Math.round((isSixth ? 1.5 : 3) + (p.pos === 'PG' ? 4.5 : 1) + Math.random() * 3));
-        const blk = Math.max(0, Math.round((p.def >= 88 ? 2 : 0.4) + (p.pos === 'C' ? 1.4 : 0) + Math.random() * 1.4));
-        return { playerId: p.id, name: p.name, pos: p.pos, isSixth, pts, reb, ast, blk };
-      });
-    }
-
-    function generateMatchSimulation(match) {
-      const teams = toArray(state.teams);
-      const home = teams.find(t => t.id === match.homeId);
-      const away = teams.find(t => t.id === match.awayId);
-      const h1 = computeHalfSimulation(home, away, Math.random() * 7 - 3.5, Math.random() * 7 - 3.5);
-      const h2 = computeHalfSimulation(home, away, Math.random() * 7 - 3.5, Math.random() * 7 - 3.5);
-
-      let homeScore = h1.homePts + h2.homePts;
-      let awayScore = h1.awayPts + h2.awayPts;
-      let ot = false;
-      if (homeScore === awayScore) {
-        ot = true;
-        if (Math.random() < 0.5 + (h2.hr.rating - h2.ar.rating) * 0.03) homeScore += 6 + Math.floor(Math.random() * 7);
-        else awayScore += 6 + Math.floor(Math.random() * 7);
-        if (homeScore === awayScore) homeScore += 2;
-      }
-
-      const boxScore = { home: buildTeamBoxScore(home, homeScore), away: buildTeamBoxScore(away, awayScore) };
-      return { homeScore, awayScore, ot, boxScore, hEdge: h2.hEdge, aEdge: h2.aEdge };
-    }
-
-    function computeStandings() {
-// ... existing code ... -->
-    function flashArenaBadge(text, colorCls = 'bg-rose-500/20 text-rose-300 border-rose-500/40') {
-      const badge = document.getElementById('arenaRunBadge');
-      if (!badge) return;
-      clearTimeout(arenaRunBadgeTimer);
-      badge.className = `text-[10px] font-black px-2 py-0.5 mt-1 rounded border ${colorCls}`;
-      badge.textContent = text;
-      arenaRunBadgeTimer = setTimeout(() => { badge.classList.add('hidden'); }, 3200);
-    }
-
-    function rebuildLiveFinalSim(cs) {
-      // Mantém o ruído do 2º tempo fixo para que ajustes táticos e timeouts gerem impacto real e justo
-      const h2 = computeHalfSimulation(cs.home, cs.away, cs.h2Noise.home, cs.h2Noise.away);
-      const minHomeReg = cs.step >= 8 ? cs.homeScore : cs.h1HomeTarget;
-      const minAwayReg = cs.step >= 8 ? cs.awayScore : cs.h1AwayTarget;
-
-      const regHome = Math.max(minHomeReg, cs.h1HomeTarget + Math.max(30, h2.homePts + cs.h2Timeout.home));
-      const regAway = Math.max(minAwayReg, cs.h1AwayTarget + Math.max(30, h2.awayPts + cs.h2Timeout.away));
-
-      let homeScore = regHome;
-      let awayScore = regAway;
-      let ot = false;
-      if (homeScore === awayScore) {
-        ot = true;
-        const homeWinsOt = cs.otRoll < 0.5 + (h2.hr.rating - h2.ar.rating) * 0.03;
-        if (homeWinsOt) homeScore += cs.otPts;
-        else awayScore += cs.otPts;
-      }
-
-      cs.regHomeTarget = regHome;
-      cs.regAwayTarget = regAway;
-      cs.sim = {
-        homeScore,
-        awayScore,
-        ot,
-        boxScore: {
-          home: buildTeamBoxScore(cs.home, homeScore),
-          away: buildTeamBoxScore(cs.away, awayScore)
-        },
-        hEdge: h2.hEdge,
-        aEdge: h2.aEdge
-      };
-    }
-
-    async function launchArenaMatch(match, onDone, options = {}) {
-      const foundHome = toArray(state.teams).find(t => t.id === match.homeId);
-      const foundAway = toArray(state.teams).find(t => t.id === match.awayId);
-      if (!foundHome || !foundAway) return;
-
-      const cloneTeam = (tm) => ({
-        ...tm,
-        roster: toArray(tm.roster),
-        tactic: { ...(tm.tactic || { pace: 'balanced', offense: 'balanced', defense: 'wall' }) }
-      });
-      const home = cloneTeam(foundHome);
-      const away = cloneTeam(foundAway);
-      const readOnlyWatch = !!options.readOnlyWatch;
-
-      const myTeam = getMyTeam();
-      const isHome = !!myTeam && myTeam.id === home.id;
-      const isAway = !!myTeam && myTeam.id === away.id;
-      const myTeamSide = (!readOnlyWatch && (isHome || isAway)) ? (isHome ? 'home' : 'away') : null;
-
-      matchSpeed = 1;
-      document.querySelectorAll('.spd-btn').forEach(b => {
-        const a = Number(b.dataset.spd) === 1;
-        b.className = `spd-btn rounded-lg px-2.5 py-1 text-xs font-black ${a ? 'bg-orange-500 text-white keep-white' : 'bg-slate-800 text-slate-300'}`;
-      });
-
-      const h1Noise = { home: Math.random() * 7 - 3.5, away: Math.random() * 7 - 3.5 };
-      const h1Base = computeHalfSimulation(home, away, h1Noise.home, h1Noise.away);
-      const h2Noise = { home: Math.random() * 7 - 3.5, away: Math.random() * 7 - 3.5 };
-
-      activeCourtState = {
-        match, home, away, onDone, readOnlyWatch, myTeamSide,
-        h1Noise, h1Base, h2Noise,
-        h1Timeout: { home: 0, away: 0 },
-        h2Timeout: { home: 0, away: 0 },
-        h1HomeTarget: h1Base.homePts,
-        h1AwayTarget: h1Base.awayPts,
-        regHomeTarget: h1Base.homePts,
-        regAwayTarget: h1Base.awayPts,
-        otRoll: Math.random(),
-        otPts: 6 + Math.floor(Math.random() * 7),
-        sim: null,
-        step: 0, totalSteps: 16,
-        homeScore: 0, awayScore: 0,
-        homeAttacking: true, ballX: 0.5, ballY: 0.5, phase: 0,
-        timeoutUsed: false, pausedAtHalftime: false, finished: false
-      };
-      rebuildLiveFinalSim(activeCourtState);
-
-      lastKnownLiveEventId = state.liveMatch?.eventId || null;
-      clearTimeout(arenaRunBadgeTimer);
-      document.getElementById('arenaRunBadge')?.classList.add('hidden');
-
-      document.getElementById('arenaHomeName').textContent = `${home.emoji} ${home.name}`;
-      document.getElementById('arenaAwayName').textContent = `${away.emoji} ${away.name}`;
-      document.getElementById('arenaHomeScore').textContent = '0';
-      document.getElementById('arenaAwayScore').textContent = '0';
-      document.getElementById('arenaStageLabel').textContent = match.stage || 'Liga';
-      document.getElementById('arenaClock').textContent = 'Q1 • 12:00';
-      document.getElementById('arenaPlayByPlay').textContent = myTeamSide
-        ? 'Salto inicial! A bola está em jogo!'
-        : `👁️ Assistindo ${home.name} vs ${away.name} (modo espectador)`;
-      document.getElementById('arenaHalftimeOverlay').classList.add('hidden');
-
-      // Exibe o botão Pedido de Tempo apenas quando o time do usuário está em quadra
-      const toBtn = document.getElementById('arenaTimeoutBtn');
-      if (myTeamSide) {
-        toBtn.classList.remove('hidden');
-        toBtn.disabled = false;
-        toBtn.textContent = `⏱️ Pedido de Tempo (${activeCourtState[myTeamSide].emoji} 1)`;
-      } else {
-        toBtn.classList.add('hidden');
-        toBtn.disabled = true;
-      }
-
-      document.getElementById('arenaModal').classList.remove('hidden');
-      resizeCourtCanvas();
-
-      if (!readOnlyWatch && gameMode === 'online' && roomCode) {
-        await dbUpdateRoom(roomCode, { liveMatch: { matchId: match.id, label: `${home.name} vs ${away.name}` } });
-      }
-
-      const loop = () => {
-        if (!activeCourtState || activeCourtState.finished) return;
-        activeCourtState.phase += 0.08 * matchSpeed;
-        drawCourtFrame(activeCourtState);
-        courtAnimRaf = requestAnimationFrame(loop);
-      };
-      cancelAnimationFrame(courtAnimRaf);
-      courtAnimRaf = requestAnimationFrame(loop);
-      scheduleNextPossessionTick();
-    }
-
-    function scheduleNextPossessionTick() {
-      clearTimeout(courtTickTimeout);
-      if (!activeCourtState || activeCourtState.finished || activeCourtState.pausedAtHalftime) return;
-      courtTickTimeout = setTimeout(() => {
-        const cs = activeCourtState;
-        if (!cs || cs.finished || cs.pausedAtHalftime) return;
-        cs.step++;
-        const q = Math.min(4, Math.ceil((cs.step / cs.totalSteps) * 4));
-        const remMins = Math.max(0, 12 - Math.round((((cs.step - 1) % 4) + 1) * 3));
-        document.getElementById('arenaClock').textContent = `Q${q} • ${String(remMins).padStart(2, '0')}:00`;
-
-        cs.homeAttacking = cs.step % 2 === 1;
-        if (cs.step < 8) {
-          const h1Frac = cs.step / 8;
-          cs.homeScore = Math.max(cs.homeScore, Math.min(cs.h1HomeTarget, Math.round(cs.h1HomeTarget * h1Frac + (Math.random() * 4 - 2))));
-          cs.awayScore = Math.max(cs.awayScore, Math.min(cs.h1AwayTarget, Math.round(cs.h1AwayTarget * h1Frac + (Math.random() * 4 - 2))));
-        } else if (cs.step === 8) {
-          cs.homeScore = cs.h1HomeTarget;
-          cs.awayScore = cs.h1AwayTarget;
-        } else if (cs.step < cs.totalSteps) {
-          const h2Frac = (cs.step - 8) / 8;
-          const h2HomeSpan = cs.regHomeTarget - cs.h1HomeTarget;
-          const h2AwaySpan = cs.regAwayTarget - cs.h1AwayTarget;
-          cs.homeScore = Math.max(cs.homeScore, Math.min(cs.regHomeTarget, Math.round(cs.h1HomeTarget + h2HomeSpan * h2Frac + (Math.random() * 4 - 2))));
-          cs.awayScore = Math.max(cs.awayScore, Math.min(cs.regAwayTarget, Math.round(cs.h1AwayTarget + h2AwaySpan * h2Frac + (Math.random() * 4 - 2))));
-        } else {
-          cs.homeScore = cs.sim.homeScore;
-          cs.awayScore = cs.sim.awayScore;
-        }
-
-        cs.ballX = cs.homeAttacking ? 0.85 : 0.15;
-        cs.ballY = 0.3 + Math.random() * 0.4;
-
-        document.getElementById('arenaHomeScore').textContent = String(cs.homeScore);
-        document.getElementById('arenaAwayScore').textContent = String(cs.awayScore);
-
-        const attTeam = cs.homeAttacking ? cs.home : cs.away;
-        const attBox = cs.homeAttacking ? cs.sim.boxScore.home : cs.sim.boxScore.away;
-        const scorer = attBox[Math.floor(Math.random() * attBox.length)];
-        const plays = ['crava bola de 3!', 'infiltra e bandeja!', 'converte no garrafão!', 'marca no mid-range!'];
-        document.getElementById('arenaPlayByPlay').textContent = `${attTeam.emoji} ${scorer?.name || attTeam.name} ${plays[Math.floor(Math.random() * plays.length)]}`;
-        playSfx('score');
-
-        if (cs.step === 8) {
-          if (cs.myTeamSide) {
-            cs.pausedAtHalftime = true;
-            const myTeam = cs[cs.myTeamSide];
-            const oppTeam = cs[cs.myTeamSide === 'home' ? 'away' : 'home'];
-            const tac = myTeam.tactic || { pace: 'balanced', offense: 'balanced', defense: 'wall' };
-            document.getElementById('htPace').value = tac.pace;
-            document.getElementById('htOffense').value = tac.offense;
-            document.getElementById('htDefense').value = tac.defense;
-            document.getElementById('halftimeTeamBadge').textContent = `Ajuste de: ${myTeam.emoji} ${myTeam.name} (vs ${oppTeam.emoji} ${oppTeam.name})`;
-            document.getElementById('halftimeScoreSummary').textContent = `${cs.home.name} ${cs.homeScore} x ${cs.awayScore} ${cs.away.name}`;
-            const toBtn = document.getElementById('arenaTimeoutBtn');
-            if (toBtn && !cs.timeoutUsed) toBtn.disabled = true;
-            document.getElementById('arenaPlayByPlay').textContent = `⏸️ Intervalo! Ajuste a tática de ${myTeam.emoji} ${myTeam.name} para o 2º tempo.`;
-            updateHalftimeCounterHint();
-            document.getElementById('arenaHalftimeOverlay').classList.remove('hidden');
-            return;
-          }
-          document.getElementById('arenaPlayByPlay').textContent = `⏸️ Intervalo! ${cs.home.name} ${cs.homeScore} x ${cs.awayScore} ${cs.away.name} — Iniciando 2º tempo...`;
-        }
-
-        if (cs.step >= cs.totalSteps) {
-          const toBtn = document.getElementById('arenaTimeoutBtn');
-          if (toBtn) toBtn.disabled = true;
-          document.getElementById('arenaClock').textContent = cs.sim.ot ? 'FINAL (OT)' : 'FINAL';
-          document.getElementById('arenaPlayByPlay').textContent = cs.sim.ot
-            ? `🔥 Empate no Q4 (${cs.regHomeTarget}x${cs.regAwayTarget})! Prorrogação: ${cs.home.name} ${cs.homeScore} x ${cs.awayScore} ${cs.away.name}!`
-            : `🏁 Fim de jogo: ${cs.home.name} ${cs.homeScore} x ${cs.awayScore} ${cs.away.name}!`;
-          return;
-        }
-        scheduleNextPossessionTick();
-      }, Math.round(950 / matchSpeed));
-    }
-
-    window.updateHalftimeCounterHint = () => {
-      const cs = activeCourtState;
-      if (!cs || !cs.myTeamSide) return;
-      const oppSide = cs.myTeamSide === 'home' ? 'away' : 'home';
-      const myBase = cs[cs.myTeamSide];
-      const oppTeam = cs[oppSide];
-      const tempTac = {
-        pace: document.getElementById('htPace').value,
-        offense: document.getElementById('htOffense').value,
-        defense: document.getElementById('htDefense').value
-      };
-      const tempMy = { ...myBase, tactic: tempTac };
-      const prevNet = (calcCounterEdge(myBase, oppTeam) - calcCounterEdge(oppTeam, myBase)) * 0.55 + computeTeamRatings(myBase).rating * 0.9;
-      const nextNet = (calcCounterEdge(tempMy, oppTeam) - calcCounterEdge(oppTeam, tempMy)) * 0.55 + computeTeamRatings(tempMy).rating * 0.9;
-      const deltaPts = Number((nextNet - prevNet).toFixed(1));
-      const myEdge = calcCounterEdge(tempMy, oppTeam);
-      const hintEl = document.getElementById('halftimeHint');
-      if (!hintEl) return;
-      hintEl.className = `text-[11px] font-bold max-w-md leading-snug ${deltaPts > 0 ? 'text-emerald-300' : (deltaPts < 0 ? 'text-rose-300' : 'text-slate-300')}`;
-      hintEl.textContent = `Counter ofensivo vs ${oppTeam.emoji} ${oppTeam.name}: ${myEdge >= 0 ? '+' : ''}${myEdge.toFixed(1)} • Variação estimada no 2º tempo: ${deltaPts >= 0 ? '+' : ''}${deltaPts.toFixed(1)} pts`;
-    };
-
-    window.resumeFromHalftime = async () => {
-      const cs = activeCourtState;
-      if (!cs || !cs.pausedAtHalftime || !cs.myTeamSide) return;
-
-      const side = cs.myTeamSide;
-      const oppSide = side === 'home' ? 'away' : 'home';
-      const prevTeam = cs[side];
-      const oppTeam = cs[oppSide];
-      const nextTac = {
-        pace: document.getElementById('htPace').value,
-        offense: document.getElementById('htOffense').value,
-        defense: document.getElementById('htDefense').value
-      };
-
-      const prevNet = (calcCounterEdge(prevTeam, oppTeam) - calcCounterEdge(oppTeam, prevTeam)) * 0.55 + computeTeamRatings(prevTeam).rating * 0.9;
-      const updatedTeam = { ...prevTeam, tactic: nextTac };
-      const nextNet = (calcCounterEdge(updatedTeam, oppTeam) - calcCounterEdge(oppTeam, updatedTeam)) * 0.55 + computeTeamRatings(updatedTeam).rating * 0.9;
-      const deltaPts = Number((nextNet - prevNet).toFixed(1));
-
-      // Atualiza o time da partida e o estado global, recalculando o 2º tempo e o Box Score
-      cs[side] = updatedTeam;
-      cs.pausedAtHalftime = false;
-      const nextTeams = toArray(state.teams).map(t => (t.id === updatedTeam.id ? { ...t, tactic: nextTac } : t));
-      state.teams = nextTeams;
-      rebuildLiveFinalSim(cs);
-
-      document.getElementById('arenaHalftimeOverlay').classList.add('hidden');
-      const toBtn = document.getElementById('arenaTimeoutBtn');
-      if (toBtn && !cs.timeoutUsed) toBtn.disabled = false;
-
-      const evtText = `📋 ${updatedTeam.emoji} ${updatedTeam.name} ajustou tática no intervalo (${deltaPts >= 0 ? '+' : ''}${deltaPts.toFixed(1)} pts est. no 2º tempo)!`;
-      document.getElementById('arenaPlayByPlay').textContent = evtText;
-      if (deltaPts !== 0) {
-        flashArenaBadge(
-          `AJUSTE ${deltaPts > 0 ? '+' : ''}${deltaPts.toFixed(1)}`,
-          deltaPts > 0 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-        );
-      }
-
-      if (!cs.readOnlyWatch && gameMode === 'online' && roomCode) {
-        try {
-          const map = {};
-          nextTeams.forEach(t => { map[t.id] = t; });
-          await dbUpdateRoom(roomCode, {
-            teams: map,
-            liveMatch: {
-              matchId: cs.match.id,
-              label: `${cs.home.name} vs ${cs.away.name}`,
-              eventId: Date.now(),
-              eventText: evtText
-            }
-          });
-        } catch (err) {
-          console.error('Erro ao sincronizar tática do intervalo:', err);
-          showToast('Falha ao sincronizar ajuste tático online.', 'warn');
-        }
-      }
-
-      if (activeCourtState === cs && !cs.finished) scheduleNextPossessionTick();
-    };
-
-    window.callCoachTimeout = async () => {
-      const cs = activeCourtState;
-      if (!cs || cs.finished || cs.pausedAtHalftime || !cs.myTeamSide || cs.timeoutUsed || cs.step >= cs.totalSteps) return;
-
-      cs.timeoutUsed = true;
-      const side = cs.myTeamSide;
-      const oppSide = side === 'home' ? 'away' : 'home';
-      const myTeam = cs[side];
-
-      // Aplica impacto real na metade atual (+3 ataque próprio / -1 stop defensivo no rival)
-      if (cs.step < 8) {
-        cs.h1Timeout[side] += 3;
-        cs.h1Timeout[oppSide] -= 1;
-        cs.h1HomeTarget = Math.max(cs.homeScore, cs.h1Base.homePts + cs.h1Timeout.home);
-        cs.h1AwayTarget = Math.max(cs.awayScore, cs.h1Base.awayPts + cs.h1Timeout.away);
-      } else {
-        cs.h2Timeout[side] += 3;
-        cs.h2Timeout[oppSide] -= 1;
-      }
-      rebuildLiveFinalSim(cs);
-
-      const btn = document.getElementById('arenaTimeoutBtn');
-      btn.disabled = true;
-      btn.textContent = '⏱️ Tempo usado';
-      const evtText = `⏸️ Pedido de tempo de ${myTeam.emoji} ${myTeam.name}! Jogada ensaiada (+3 ATQ / -1 DEF rival)!`;
-      document.getElementById('arenaPlayByPlay').textContent = evtText;
-      flashArenaBadge('TIMEOUT +4', 'bg-amber-500/20 text-amber-300 border-amber-500/40');
-      showToast(`Timeout de ${myTeam.name} aplicado! Bônus real de +3 ATQ e -1 DEF no rival.`, 'info');
-
-      if (!cs.readOnlyWatch && gameMode === 'online' && roomCode) {
-        try {
-          await dbUpdateRoom(roomCode, {
-            liveMatch: {
-              matchId: cs.match.id,
-              label: `${cs.home.name} vs ${cs.away.name}`,
-              eventId: Date.now(),
-              eventText: evtText
-            }
-          });
-        } catch (err) {
-          console.error('Erro ao sincronizar timeout:', err);
-        }
-      }
-    };
-
-    window.setMatchSpeed = (spd) => {
-      matchSpeed = spd;
-      document.querySelectorAll('.spd-btn').forEach(b => {
-        const a = Number(b.dataset.spd) === spd;
-        b.className = `spd-btn rounded-lg px-2.5 py-1 text-xs font-black ${a ? 'bg-orange-500 text-white keep-white' : 'bg-slate-800 text-slate-300'}`;
-      });
-    };
-
-    window.finishMatchAnimation = async () => {
-      const cs = activeCourtState;
-      clearTimeout(courtTickTimeout);
-      clearTimeout(arenaRunBadgeTimer);
-      cancelAnimationFrame(courtAnimRaf);
-      document.getElementById('arenaHalftimeOverlay')?.classList.add('hidden');
-      document.getElementById('arenaRunBadge')?.classList.add('hidden');
-      document.getElementById('arenaModal').classList.add('hidden');
-      if (cs && !cs.finished) {
-        cs.finished = true;
-        activeCourtState = null;
-        if (typeof cs.onDone === 'function') await cs.onDone(cs.sim);
-      }
-    };
-
-    window.joinWatchParty = () => {
-      if (!state.liveMatch) return;
-      const m = [...toArray(state.matches), ...toArray(state.playoffs?.finalSeries)].find(x => x.id === state.liveMatch.matchId);
-      if (m) launchArenaMatch(m, null, { readOnlyWatch: true });
-    };
-    }
+    let state = createEmptyState();
 
     // =========================================================================
     // UTILITÁRIOS GERAIS & SEGURANÇA
@@ -3186,6 +2777,15 @@
       if (hadNewReveal) {
         lastKnownRevealId = state.lastReveal.id;
         showRevealModal(state.lastReveal);
+      }
+
+      // Propaga eventos de intervalo/timeout em tempo real para espectadores da Watch Party
+      const incomingLiveEvt = normalized.liveMatch?.eventId;
+      if (activeCourtState?.readOnlyWatch && incomingLiveEvt && incomingLiveEvt !== lastKnownLiveEventId) {
+        lastKnownLiveEventId = incomingLiveEvt;
+        const pbp = document.getElementById('arenaPlayByPlay');
+        if (pbp && normalized.liveMatch.eventText) pbp.textContent = normalized.liveMatch.eventText;
+        if (normalized.liveMatch.eventText) showToast(normalized.liveMatch.eventText, 'info');
       }
 
       if (state.waiverRound !== prevWaiverRound) {
@@ -5419,49 +5019,66 @@
       return edge;
     }
 
-    function generateMatchSimulation(match) {
-      const teams = toArray(state.teams);
-      const home = teams.find(t => t.id === match.homeId);
-      const away = teams.find(t => t.id === match.awayId);
+    function getPaceMultiplier(team) {
+      const pace = team?.tactic?.pace;
+      return pace === 'fast' ? 1.08 : pace === 'slow' ? 0.93 : 1.0;
+    }
+
+    function computeHalfSimulation(home, away, noiseHome, noiseAway) {
       const hr = computeTeamRatings(home);
       const ar = computeTeamRatings(away);
       const hEdge = calcCounterEdge(home, away);
       const aEdge = calcCounterEdge(away, home);
+      const paceMul = (getPaceMultiplier(home) + getPaceMultiplier(away)) / 2;
 
-      const paceMul = ((home.tactic?.pace === 'fast' ? 1.08 : home.tactic?.pace === 'slow' ? 0.93 : 1.0) +
-                       (away.tactic?.pace === 'fast' ? 1.08 : away.tactic?.pace === 'slow' ? 0.93 : 1.0)) / 2;
+      const rawH = (49 + (hr.rating - ar.rating) * 0.45 + hEdge * 0.55) * paceMul + noiseHome;
+      const rawA = (48 + (ar.rating - hr.rating) * 0.45 + aEdge * 0.55) * paceMul + noiseAway;
 
-      const expHome = Math.round((98 + (hr.rating - ar.rating) * 0.9 + hEdge) * paceMul + (Math.random() * 14 - 7));
-      const expAway = Math.round((96 + (ar.rating - hr.rating) * 0.9 + aEdge) * paceMul + (Math.random() * 14 - 7));
+      return {
+        homePts: Math.max(36, Math.round(rawH)),
+        awayPts: Math.max(36, Math.round(rawA)),
+        hEdge,
+        aEdge,
+        hr,
+        ar
+      };
+    }
 
-      let homeScore = Math.max(76, expHome);
-      let awayScore = Math.max(76, expAway);
+    function buildTeamBoxScore(team, totalPts) {
+      const ros = toArray(team.roster);
+      const weights = ros.map((p, idx) => (idx === 5 ? 0.55 : 1.00) * (0.65 + (p.atk / 100) * 0.65));
+      const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+      let rem = totalPts;
+      return ros.map((p, idx) => {
+        const pts = idx === ros.length - 1 ? Math.max(0, rem) : Math.max(2, Math.round((weights[idx] / sumW) * totalPts));
+        rem -= pts;
+        const isSixth = idx === 5;
+        const reb = Math.max(1, Math.round((isSixth ? 2.5 : 4.5) + (p.pos === 'C' || p.pos === 'PF' ? 4 : 0.8) + Math.random() * 3));
+        const ast = Math.max(0, Math.round((isSixth ? 1.5 : 3) + (p.pos === 'PG' ? 4.5 : 1) + Math.random() * 3));
+        const blk = Math.max(0, Math.round((p.def >= 88 ? 2 : 0.4) + (p.pos === 'C' ? 1.4 : 0) + Math.random() * 1.4));
+        return { playerId: p.id, name: p.name, pos: p.pos, isSixth, pts, reb, ast, blk };
+      });
+    }
+
+    function generateMatchSimulation(match) {
+      const teams = toArray(state.teams);
+      const home = teams.find(t => t.id === match.homeId);
+      const away = teams.find(t => t.id === match.awayId);
+      const h1 = computeHalfSimulation(home, away, Math.random() * 7 - 3.5, Math.random() * 7 - 3.5);
+      const h2 = computeHalfSimulation(home, away, Math.random() * 7 - 3.5, Math.random() * 7 - 3.5);
+
+      let homeScore = h1.homePts + h2.homePts;
+      let awayScore = h1.awayPts + h2.awayPts;
       let ot = false;
       if (homeScore === awayScore) {
         ot = true;
-        if (Math.random() < 0.5 + (hr.rating - ar.rating) * 0.03) homeScore += 6 + Math.floor(Math.random() * 7);
+        if (Math.random() < 0.5 + (h2.hr.rating - h2.ar.rating) * 0.03) homeScore += 6 + Math.floor(Math.random() * 7);
         else awayScore += 6 + Math.floor(Math.random() * 7);
         if (homeScore === awayScore) homeScore += 2;
       }
 
-      const mkBox = (team, totalPts) => {
-        const ros = toArray(team.roster);
-        const weights = ros.map((p, idx) => (idx === 5 ? 0.55 : 1.00) * (0.65 + (p.atk / 100) * 0.65));
-        const sumW = weights.reduce((a, b) => a + b, 0) || 1;
-        let rem = totalPts;
-        return ros.map((p, idx) => {
-          const pts = idx === ros.length - 1 ? Math.max(0, rem) : Math.max(2, Math.round((weights[idx] / sumW) * totalPts));
-          rem -= pts;
-          const isSixth = idx === 5;
-          const reb = Math.max(1, Math.round((isSixth ? 2.5 : 4.5) + (p.pos === 'C' || p.pos === 'PF' ? 4 : 0.8) + Math.random() * 3));
-          const ast = Math.max(0, Math.round((isSixth ? 1.5 : 3) + (p.pos === 'PG' ? 4.5 : 1) + Math.random() * 3));
-          const blk = Math.max(0, Math.round((p.def >= 88 ? 2 : 0.4) + (p.pos === 'C' ? 1.4 : 0) + Math.random() * 1.4));
-          return { playerId: p.id, name: p.name, pos: p.pos, isSixth, pts, reb, ast, blk };
-        });
-      };
-
-      const boxScore = { home: mkBox(home, homeScore), away: mkBox(away, awayScore) };
-      return { homeScore, awayScore, ot, boxScore, hEdge, aEdge };
+      const boxScore = { home: buildTeamBoxScore(home, homeScore), away: buildTeamBoxScore(away, awayScore) };
+      return { homeScore, awayScore, ot, boxScore, hEdge: h2.hEdge, aEdge: h2.aEdge };
     }
 
     function computeStandings() {
@@ -5840,25 +5457,100 @@
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
     }
 
-    async function launchArenaMatch(match, onDone) {
-      const home = toArray(state.teams).find(t => t.id === match.homeId);
-      const away = toArray(state.teams).find(t => t.id === match.awayId);
-      if (!home || !away) return;
+    function flashArenaBadge(text, colorCls = 'bg-rose-500/20 text-rose-300 border-rose-500/40') {
+      const badge = document.getElementById('arenaRunBadge');
+      if (!badge) return;
+      clearTimeout(arenaRunBadgeTimer);
+      badge.className = `text-[10px] font-black px-2 py-0.5 mt-1 rounded border ${colorCls}`;
+      badge.textContent = text;
+      arenaRunBadgeTimer = setTimeout(() => { badge.classList.add('hidden'); }, 3200);
+    }
 
-      const sim = generateMatchSimulation(match);
+    function rebuildLiveFinalSim(cs) {
+      // Mantém o ruído do 2º tempo fixo para que ajustes táticos e timeouts gerem impacto real e justo
+      const h2 = computeHalfSimulation(cs.home, cs.away, cs.h2Noise.home, cs.h2Noise.away);
+      const minHomeReg = cs.step >= 8 ? cs.homeScore : cs.h1HomeTarget;
+      const minAwayReg = cs.step >= 8 ? cs.awayScore : cs.h1AwayTarget;
+
+      const regHome = Math.max(minHomeReg, cs.h1HomeTarget + Math.max(30, h2.homePts + cs.h2Timeout.home));
+      const regAway = Math.max(minAwayReg, cs.h1AwayTarget + Math.max(30, h2.awayPts + cs.h2Timeout.away));
+
+      let homeScore = regHome;
+      let awayScore = regAway;
+      let ot = false;
+      if (homeScore === awayScore) {
+        ot = true;
+        const homeWinsOt = cs.otRoll < 0.5 + (h2.hr.rating - h2.ar.rating) * 0.03;
+        if (homeWinsOt) homeScore += cs.otPts;
+        else awayScore += cs.otPts;
+      }
+
+      cs.regHomeTarget = regHome;
+      cs.regAwayTarget = regAway;
+      cs.sim = {
+        homeScore,
+        awayScore,
+        ot,
+        boxScore: {
+          home: buildTeamBoxScore(cs.home, homeScore),
+          away: buildTeamBoxScore(cs.away, awayScore)
+        },
+        hEdge: h2.hEdge,
+        aEdge: h2.aEdge
+      };
+    }
+
+    async function launchArenaMatch(match, onDone, options = {}) {
+      const foundHome = toArray(state.teams).find(t => t.id === match.homeId);
+      const foundAway = toArray(state.teams).find(t => t.id === match.awayId);
+      if (!foundHome || !foundAway) return;
+
+      const cloneTeam = (tm) => ({
+        ...tm,
+        roster: toArray(tm.roster),
+        tactic: { ...(tm.tactic || { pace: 'balanced', offense: 'balanced', defense: 'wall' }) }
+      });
+      const home = cloneTeam(foundHome);
+      const away = cloneTeam(foundAway);
+      const readOnlyWatch = !!options.readOnlyWatch;
+
+      const myTeam = getMyTeam();
+      const isHome = !!myTeam && myTeam.id === home.id;
+      const isAway = !!myTeam && myTeam.id === away.id;
+      const myTeamSide = (!readOnlyWatch && (isHome || isAway)) ? (isHome ? 'home' : 'away') : null;
+
       matchSpeed = 1;
       document.querySelectorAll('.spd-btn').forEach(b => {
         const a = Number(b.dataset.spd) === 1;
         b.className = `spd-btn rounded-lg px-2.5 py-1 text-xs font-black ${a ? 'bg-orange-500 text-white keep-white' : 'bg-slate-800 text-slate-300'}`;
       });
 
+      const h1Noise = { home: Math.random() * 7 - 3.5, away: Math.random() * 7 - 3.5 };
+      const h1Base = computeHalfSimulation(home, away, h1Noise.home, h1Noise.away);
+      const h2Noise = { home: Math.random() * 7 - 3.5, away: Math.random() * 7 - 3.5 };
+
       activeCourtState = {
-        match, home, away, sim, onDone,
+        match, home, away, onDone, readOnlyWatch, myTeamSide,
+        h1Noise, h1Base, h2Noise,
+        h1Timeout: { home: 0, away: 0 },
+        h2Timeout: { home: 0, away: 0 },
+        h1HomeTarget: h1Base.homePts,
+        h1AwayTarget: h1Base.awayPts,
+        regHomeTarget: h1Base.homePts,
+        regAwayTarget: h1Base.awayPts,
+        otRoll: Math.random(),
+        otPts: 6 + Math.floor(Math.random() * 7),
+        sim: null,
         step: 0, totalSteps: 16,
         homeScore: 0, awayScore: 0,
         homeAttacking: true, ballX: 0.5, ballY: 0.5, phase: 0,
         timeoutUsed: false, pausedAtHalftime: false, finished: false
       };
+      rebuildLiveFinalSim(activeCourtState);
+
+      lastKnownLiveEventId = state.liveMatch?.eventId || null;
+      clearTimeout(arenaRunBadgeTimer);
+      document.getElementById('arenaRunBadge')?.classList.add('hidden');
 
       document.getElementById('arenaHomeName').textContent = `${home.emoji} ${home.name}`;
       document.getElementById('arenaAwayName').textContent = `${away.emoji} ${away.name}`;
@@ -5866,15 +5558,26 @@
       document.getElementById('arenaAwayScore').textContent = '0';
       document.getElementById('arenaStageLabel').textContent = match.stage || 'Liga';
       document.getElementById('arenaClock').textContent = 'Q1 • 12:00';
-      document.getElementById('arenaPlayByPlay').textContent = 'Salto inicial! A bola está em jogo!';
+      document.getElementById('arenaPlayByPlay').textContent = myTeamSide
+        ? 'Salto inicial! A bola está em jogo!'
+        : `👁️ Assistindo ${home.name} vs ${away.name} (modo espectador)`;
       document.getElementById('arenaHalftimeOverlay').classList.add('hidden');
+
+      // Exibe o botão Pedido de Tempo apenas quando o time do usuário está em quadra
       const toBtn = document.getElementById('arenaTimeoutBtn');
-      toBtn.disabled = false; toBtn.textContent = '⏱️ Pedido de Tempo (1)';
+      if (myTeamSide) {
+        toBtn.classList.remove('hidden');
+        toBtn.disabled = false;
+        toBtn.textContent = `⏱️ Pedido de Tempo (${activeCourtState[myTeamSide].emoji} 1)`;
+      } else {
+        toBtn.classList.add('hidden');
+        toBtn.disabled = true;
+      }
 
       document.getElementById('arenaModal').classList.remove('hidden');
       resizeCourtCanvas();
 
-      if (gameMode === 'online' && roomCode) {
+      if (!readOnlyWatch && gameMode === 'online' && roomCode) {
         await dbUpdateRoom(roomCode, { liveMatch: { matchId: match.id, label: `${home.name} vs ${away.name}` } });
       }
 
@@ -5900,14 +5603,25 @@
         const remMins = Math.max(0, 12 - Math.round((((cs.step - 1) % 4) + 1) * 3));
         document.getElementById('arenaClock').textContent = `Q${q} • ${String(remMins).padStart(2, '0')}:00`;
 
-        const frac = cs.step / cs.totalSteps;
         cs.homeAttacking = cs.step % 2 === 1;
-        cs.homeScore = Math.min(cs.sim.homeScore, Math.round(cs.sim.homeScore * frac + (Math.random() * 4 - 2)));
-        cs.awayScore = Math.min(cs.sim.awayScore, Math.round(cs.sim.awayScore * frac + (Math.random() * 4 - 2)));
-        if (cs.step >= cs.totalSteps) {
+        if (cs.step < 8) {
+          const h1Frac = cs.step / 8;
+          cs.homeScore = Math.max(cs.homeScore, Math.min(cs.h1HomeTarget, Math.round(cs.h1HomeTarget * h1Frac + (Math.random() * 4 - 2))));
+          cs.awayScore = Math.max(cs.awayScore, Math.min(cs.h1AwayTarget, Math.round(cs.h1AwayTarget * h1Frac + (Math.random() * 4 - 2))));
+        } else if (cs.step === 8) {
+          cs.homeScore = cs.h1HomeTarget;
+          cs.awayScore = cs.h1AwayTarget;
+        } else if (cs.step < cs.totalSteps) {
+          const h2Frac = (cs.step - 8) / 8;
+          const h2HomeSpan = cs.regHomeTarget - cs.h1HomeTarget;
+          const h2AwaySpan = cs.regAwayTarget - cs.h1AwayTarget;
+          cs.homeScore = Math.max(cs.homeScore, Math.min(cs.regHomeTarget, Math.round(cs.h1HomeTarget + h2HomeSpan * h2Frac + (Math.random() * 4 - 2))));
+          cs.awayScore = Math.max(cs.awayScore, Math.min(cs.regAwayTarget, Math.round(cs.h1AwayTarget + h2AwaySpan * h2Frac + (Math.random() * 4 - 2))));
+        } else {
           cs.homeScore = cs.sim.homeScore;
           cs.awayScore = cs.sim.awayScore;
         }
+
         cs.ballX = cs.homeAttacking ? 0.85 : 0.15;
         cs.ballY = 0.3 + Math.random() * 0.4;
 
@@ -5922,48 +5636,165 @@
         playSfx('score');
 
         if (cs.step === 8) {
-          cs.pausedAtHalftime = true;
-          const me = getMyTeam();
-          const tac = me?.tactic || { pace: 'balanced', offense: 'balanced', defense: 'wall' };
-          document.getElementById('htPace').value = tac.pace;
-          document.getElementById('htOffense').value = tac.offense;
-          document.getElementById('htDefense').value = tac.defense;
-          document.getElementById('halftimeScoreSummary').textContent = `${cs.home.name} ${cs.homeScore} x ${cs.awayScore} ${cs.away.name}`;
-          document.getElementById('arenaHalftimeOverlay').classList.remove('hidden');
-          return;
+          if (cs.myTeamSide) {
+            cs.pausedAtHalftime = true;
+            const myTeam = cs[cs.myTeamSide];
+            const oppTeam = cs[cs.myTeamSide === 'home' ? 'away' : 'home'];
+            const tac = myTeam.tactic || { pace: 'balanced', offense: 'balanced', defense: 'wall' };
+            document.getElementById('htPace').value = tac.pace;
+            document.getElementById('htOffense').value = tac.offense;
+            document.getElementById('htDefense').value = tac.defense;
+            document.getElementById('halftimeTeamBadge').textContent = `Ajuste de: ${myTeam.emoji} ${myTeam.name} (vs ${oppTeam.emoji} ${oppTeam.name})`;
+            document.getElementById('halftimeScoreSummary').textContent = `${cs.home.name} ${cs.homeScore} x ${cs.awayScore} ${cs.away.name}`;
+            const toBtn = document.getElementById('arenaTimeoutBtn');
+            if (toBtn && !cs.timeoutUsed) toBtn.disabled = true;
+            document.getElementById('arenaPlayByPlay').textContent = `⏸️ Intervalo! Ajuste a tática de ${myTeam.emoji} ${myTeam.name} para o 2º tempo.`;
+            updateHalftimeCounterHint();
+            document.getElementById('arenaHalftimeOverlay').classList.remove('hidden');
+            return;
+          }
+          document.getElementById('arenaPlayByPlay').textContent = `⏸️ Intervalo! ${cs.home.name} ${cs.homeScore} x ${cs.awayScore} ${cs.away.name} — Iniciando 2º tempo...`;
         }
 
         if (cs.step >= cs.totalSteps) {
+          const toBtn = document.getElementById('arenaTimeoutBtn');
+          if (toBtn) toBtn.disabled = true;
           document.getElementById('arenaClock').textContent = cs.sim.ot ? 'FINAL (OT)' : 'FINAL';
-          document.getElementById('arenaPlayByPlay').textContent = `🏁 Fim de jogo: ${cs.home.name} ${cs.homeScore} x ${cs.awayScore} ${cs.away.name}!`;
+          document.getElementById('arenaPlayByPlay').textContent = cs.sim.ot
+            ? `🔥 Empate no Q4 (${cs.regHomeTarget}x${cs.regAwayTarget})! Prorrogação: ${cs.home.name} ${cs.homeScore} x ${cs.awayScore} ${cs.away.name}!`
+            : `🏁 Fim de jogo: ${cs.home.name} ${cs.homeScore} x ${cs.awayScore} ${cs.away.name}!`;
           return;
         }
         scheduleNextPossessionTick();
       }, Math.round(950 / matchSpeed));
     }
 
-    window.resumeFromHalftime = () => {
-      if (!activeCourtState) return;
-      const me = getMyTeam();
-      if (me) {
-        me.tactic = {
-          pace: document.getElementById('htPace').value,
-          offense: document.getElementById('htOffense').value,
-          defense: document.getElementById('htDefense').value
-        };
-      }
-      document.getElementById('arenaHalftimeOverlay').classList.add('hidden');
-      activeCourtState.pausedAtHalftime = false;
-      scheduleNextPossessionTick();
+    window.updateHalftimeCounterHint = () => {
+      const cs = activeCourtState;
+      if (!cs || !cs.myTeamSide) return;
+      const oppSide = cs.myTeamSide === 'home' ? 'away' : 'home';
+      const myBase = cs[cs.myTeamSide];
+      const oppTeam = cs[oppSide];
+      const tempTac = {
+        pace: document.getElementById('htPace').value,
+        offense: document.getElementById('htOffense').value,
+        defense: document.getElementById('htDefense').value
+      };
+      const tempMy = { ...myBase, tactic: tempTac };
+      const prevNet = (calcCounterEdge(myBase, oppTeam) - calcCounterEdge(oppTeam, myBase)) * 0.55 + computeTeamRatings(myBase).rating * 0.9;
+      const nextNet = (calcCounterEdge(tempMy, oppTeam) - calcCounterEdge(oppTeam, tempMy)) * 0.55 + computeTeamRatings(tempMy).rating * 0.9;
+      const deltaPts = Number((nextNet - prevNet).toFixed(1));
+      const myEdge = calcCounterEdge(tempMy, oppTeam);
+      const hintEl = document.getElementById('halftimeHint');
+      if (!hintEl) return;
+      hintEl.className = `text-[11px] font-bold max-w-md leading-snug ${deltaPts > 0 ? 'text-emerald-300' : (deltaPts < 0 ? 'text-rose-300' : 'text-slate-300')}`;
+      hintEl.textContent = `Counter ofensivo vs ${oppTeam.emoji} ${oppTeam.name}: ${myEdge >= 0 ? '+' : ''}${myEdge.toFixed(1)} • Variação estimada no 2º tempo: ${deltaPts >= 0 ? '+' : ''}${deltaPts.toFixed(1)} pts`;
     };
 
-    window.callCoachTimeout = () => {
-      if (!activeCourtState || activeCourtState.timeoutUsed) return;
-      activeCourtState.timeoutUsed = true;
+    window.resumeFromHalftime = async () => {
+      const cs = activeCourtState;
+      if (!cs || !cs.pausedAtHalftime || !cs.myTeamSide) return;
+
+      const side = cs.myTeamSide;
+      const oppSide = side === 'home' ? 'away' : 'home';
+      const prevTeam = cs[side];
+      const oppTeam = cs[oppSide];
+      const nextTac = {
+        pace: document.getElementById('htPace').value,
+        offense: document.getElementById('htOffense').value,
+        defense: document.getElementById('htDefense').value
+      };
+
+      const prevNet = (calcCounterEdge(prevTeam, oppTeam) - calcCounterEdge(oppTeam, prevTeam)) * 0.55 + computeTeamRatings(prevTeam).rating * 0.9;
+      const updatedTeam = { ...prevTeam, tactic: nextTac };
+      const nextNet = (calcCounterEdge(updatedTeam, oppTeam) - calcCounterEdge(oppTeam, updatedTeam)) * 0.55 + computeTeamRatings(updatedTeam).rating * 0.9;
+      const deltaPts = Number((nextNet - prevNet).toFixed(1));
+
+      // Atualiza o time da partida e o estado global, recalculando o 2º tempo e o Box Score
+      cs[side] = updatedTeam;
+      cs.pausedAtHalftime = false;
+      const nextTeams = toArray(state.teams).map(t => (t.id === updatedTeam.id ? { ...t, tactic: nextTac } : t));
+      state.teams = nextTeams;
+      rebuildLiveFinalSim(cs);
+
+      document.getElementById('arenaHalftimeOverlay').classList.add('hidden');
+      const toBtn = document.getElementById('arenaTimeoutBtn');
+      if (toBtn && !cs.timeoutUsed) toBtn.disabled = false;
+
+      const evtText = `📋 ${updatedTeam.emoji} ${updatedTeam.name} ajustou tática no intervalo (${deltaPts >= 0 ? '+' : ''}${deltaPts.toFixed(1)} pts est. no 2º tempo)!`;
+      document.getElementById('arenaPlayByPlay').textContent = evtText;
+      if (deltaPts !== 0) {
+        flashArenaBadge(
+          `AJUSTE ${deltaPts > 0 ? '+' : ''}${deltaPts.toFixed(1)}`,
+          deltaPts > 0 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+        );
+      }
+
+      if (!cs.readOnlyWatch && gameMode === 'online' && roomCode) {
+        try {
+          const map = {};
+          nextTeams.forEach(t => { map[t.id] = t; });
+          await dbUpdateRoom(roomCode, {
+            teams: map,
+            liveMatch: {
+              matchId: cs.match.id,
+              label: `${cs.home.name} vs ${cs.away.name}`,
+              eventId: Date.now(),
+              eventText: evtText
+            }
+          });
+        } catch (err) {
+          console.error('Erro ao sincronizar tática do intervalo:', err);
+          showToast('Falha ao sincronizar ajuste tático online.', 'warn');
+        }
+      }
+
+      if (activeCourtState === cs && !cs.finished) scheduleNextPossessionTick();
+    };
+
+    window.callCoachTimeout = async () => {
+      const cs = activeCourtState;
+      if (!cs || cs.finished || cs.pausedAtHalftime || !cs.myTeamSide || cs.timeoutUsed || cs.step >= cs.totalSteps) return;
+
+      cs.timeoutUsed = true;
+      const side = cs.myTeamSide;
+      const oppSide = side === 'home' ? 'away' : 'home';
+      const myTeam = cs[side];
+
+      // Aplica impacto real na metade atual (+3 ataque próprio / -1 stop defensivo no rival)
+      if (cs.step < 8) {
+        cs.h1Timeout[side] += 3;
+        cs.h1Timeout[oppSide] -= 1;
+        cs.h1HomeTarget = Math.max(cs.homeScore, cs.h1Base.homePts + cs.h1Timeout.home);
+        cs.h1AwayTarget = Math.max(cs.awayScore, cs.h1Base.awayPts + cs.h1Timeout.away);
+      } else {
+        cs.h2Timeout[side] += 3;
+        cs.h2Timeout[oppSide] -= 1;
+      }
+      rebuildLiveFinalSim(cs);
+
       const btn = document.getElementById('arenaTimeoutBtn');
-      btn.disabled = true; btn.textContent = '⏱️ Tempo usado';
-      document.getElementById('arenaPlayByPlay').textContent = '⏸️ Pedido de tempo estratégico! Time volta com energia total!';
-      showToast('Timeout acionado! Reorganizando a defesa.', 'info');
+      btn.disabled = true;
+      btn.textContent = '⏱️ Tempo usado';
+      const evtText = `⏸️ Pedido de tempo de ${myTeam.emoji} ${myTeam.name}! Jogada ensaiada (+3 ATQ / -1 DEF rival)!`;
+      document.getElementById('arenaPlayByPlay').textContent = evtText;
+      flashArenaBadge('TIMEOUT +4', 'bg-amber-500/20 text-amber-300 border-amber-500/40');
+      showToast(`Timeout de ${myTeam.name} aplicado! Bônus real de +3 ATQ e -1 DEF no rival.`, 'info');
+
+      if (!cs.readOnlyWatch && gameMode === 'online' && roomCode) {
+        try {
+          await dbUpdateRoom(roomCode, {
+            liveMatch: {
+              matchId: cs.match.id,
+              label: `${cs.home.name} vs ${cs.away.name}`,
+              eventId: Date.now(),
+              eventText: evtText
+            }
+          });
+        } catch (err) {
+          console.error('Erro ao sincronizar timeout:', err);
+        }
+      }
     };
 
     window.setMatchSpeed = (spd) => {
@@ -5977,7 +5808,10 @@
     window.finishMatchAnimation = async () => {
       const cs = activeCourtState;
       clearTimeout(courtTickTimeout);
+      clearTimeout(arenaRunBadgeTimer);
       cancelAnimationFrame(courtAnimRaf);
+      document.getElementById('arenaHalftimeOverlay')?.classList.add('hidden');
+      document.getElementById('arenaRunBadge')?.classList.add('hidden');
       document.getElementById('arenaModal').classList.add('hidden');
       if (cs && !cs.finished) {
         cs.finished = true;
@@ -5989,7 +5823,7 @@
     window.joinWatchParty = () => {
       if (!state.liveMatch) return;
       const m = [...toArray(state.matches), ...toArray(state.playoffs?.finalSeries)].find(x => x.id === state.liveMatch.matchId);
-      if (m) launchArenaMatch(m, null);
+      if (m) launchArenaMatch(m, null, { readOnlyWatch: true });
     };
 
     window.dismissWatchPartyBanner = () => {
