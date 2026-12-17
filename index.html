@@ -313,80 +313,113 @@
     </section>
 
     <!-- 3. LEILÃO -->
-    <section id="screen-auction" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-8 space-y-4">
-        <div class="glass-card rounded-2xl p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-2">
-              <span id="auctionRoundBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300">Jogador 1</span>
-              <span id="auctionAntiBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300">🛡️ Teto $45M • Salto +$5M</span>
+    <section id="screen-auction" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-2">
+                <span id="auctionRoundBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300">Jogador 1</span>
+                <span id="auctionAntiBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300">🛡️ Teto $45M • Salto +$5M</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-400 font-bold">Tempo:</span>
+                <span id="auctionTimer" class="font-display text-4xl leading-none text-amber-400 w-10 text-right">15</span>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-400 font-bold">Tempo:</span>
-              <span id="auctionTimer" class="font-display text-4xl leading-none text-amber-400 w-10 text-right">15</span>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <div class="sm:col-span-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700 p-5 text-center">
+                <div class="flex items-center justify-between mb-2">
+                  <span id="cardPos" class="text-xs font-black px-2 py-0.5 rounded bg-orange-500 text-white">PG</span>
+                  <span id="cardLeague" class="text-[11px] font-bold text-slate-400">NBA</span>
+                </div>
+                <div id="cardName" class="font-display text-4xl text-white leading-tight mt-2">Jogador</div>
+                <div id="cardTeam" class="text-xs text-slate-400 mb-3">Time</div>
+                <div class="flex justify-center gap-3">
+                  <div class="rounded-xl bg-slate-950/70 px-4 py-2 border border-slate-700">
+                    <div class="text-[10px] font-bold text-slate-400">OVR</div>
+                    <div id="cardOvr" class="font-display text-4xl leading-none text-emerald-400">90</div>
+                  </div>
+                  <div class="rounded-xl bg-slate-950/70 px-3 py-2 border border-slate-700">
+                    <div class="text-[10px] font-bold text-slate-400">ATQ / DEF</div>
+                    <div id="cardAtkDef" class="font-display text-2xl leading-none text-slate-200 mt-1.5">88 / 82</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-7 space-y-3">
+                <div class="rounded-xl bg-slate-900/90 border border-slate-700 p-4 flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] font-bold uppercase text-slate-400">Lance Atual</div>
+                    <div id="currentBidVal" class="font-display text-5xl leading-none text-emerald-400">$1M</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[11px] font-bold uppercase text-slate-400">Maior Lance</div>
+                    <div id="currentBidderName" class="text-sm font-black text-white">Ninguém ainda</div>
+                    <div id="passCountText" class="text-[11px] text-slate-400 mt-0.5">Passaram: 0/4</div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button id="bidBtn1" onclick="placeBidIncrement(1)" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed py-2.5 text-sm font-black text-white">+$1M</button>
+                  <button id="bidBtn3" onclick="placeBidIncrement(3)" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed py-2.5 text-sm font-black text-white">+$3M</button>
+                  <button id="bidBtn5" onclick="placeBidIncrement(5)" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed py-2.5 text-sm font-black text-white">+$5M</button>
+                  <button id="passBtn" onclick="passCurrentPlayer()" class="rounded-xl bg-rose-700 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed px-5 py-2.5 text-sm font-black text-white">Passar</button>
+                </div>
+
+                <div class="flex gap-2 items-center">
+                  <input id="customBidInput" type="number" min="1" max="100" placeholder="Valor personalizado ($M)" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-bold text-white outline-none focus:border-emerald-500 disabled:opacity-40" onkeydown="if(event.key==='Enter') submitCustomBid()" />
+                  <button id="customBidBtn" onclick="submitCustomBid()" class="rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2 text-xs font-black text-white">Dar Lance</button>
+                </div>
+
+                <div class="flex gap-2 items-center">
+                  <input id="customBidInput" type="number" min="1" max="100" placeholder="Valor personalizado ($M)" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-bold text-white outline-none focus:border-emerald-500" onkeydown="if(event.key==='Enter') submitCustomBid()" />
+                  <button onclick="submitCustomBid()" class="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-black text-white">Dar Lance</button>
+                </div>
+                <p id="bidHint" class="text-[11px] text-slate-400"></p>
+              </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-            <div class="sm:col-span-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700 p-5 text-center">
-              <div class="flex items-center justify-between mb-2">
-                <span id="cardPos" class="text-xs font-black px-2 py-0.5 rounded bg-orange-500 text-white">PG</span>
-                <span id="cardLeague" class="text-[11px] font-bold text-slate-400">NBA</span>
-              </div>
-              <div id="cardName" class="font-display text-4xl text-white leading-tight mt-2">Jogador</div>
-              <div id="cardTeam" class="text-xs text-slate-400 mb-3">Time</div>
-              <div class="flex justify-center gap-3">
-                <div class="rounded-xl bg-slate-950/70 px-4 py-2 border border-slate-700">
-                  <div class="text-[10px] font-bold text-slate-400">OVR</div>
-                  <div id="cardOvr" class="font-display text-4xl leading-none text-emerald-400">90</div>
-                </div>
-                <div class="rounded-xl bg-slate-950/70 px-3 py-2 border border-slate-700">
-                  <div class="text-[10px] font-bold text-slate-400">ATQ / DEF</div>
-                  <div id="cardAtkDef" class="font-display text-2xl leading-none text-slate-200 mt-1.5">88 / 82</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="sm:col-span-7 space-y-3">
-              <div class="rounded-xl bg-slate-900/90 border border-slate-700 p-4 flex items-center justify-between">
-                <div>
-                  <div class="text-[11px] font-bold uppercase text-slate-400">Lance Atual</div>
-                  <div id="currentBidVal" class="font-display text-5xl leading-none text-emerald-400">$1M</div>
-                </div>
-                <div class="text-right">
-                  <div class="text-[11px] font-bold uppercase text-slate-400">Maior Lance</div>
-                  <div id="currentBidderName" class="text-sm font-black text-white">Ninguém ainda</div>
-                  <div id="passCountText" class="text-[11px] text-slate-400 mt-0.5">Passaram: 0/4</div>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap gap-2">
-                <button onclick="placeBidIncrement(1)" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-black text-white">+$1M</button>
-                <button onclick="placeBidIncrement(3)" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-black text-white">+$3M</button>
-                <button onclick="placeBidIncrement(5)" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-black text-white">+$5M</button>
-                <button id="passBtn" onclick="passCurrentPlayer()" class="rounded-xl bg-rose-700 hover:bg-rose-600 px-5 py-2.5 text-sm font-black text-white">Passar</button>
-              </div>
-
-              <div class="flex gap-2 items-center">
-                <input id="customBidInput" type="number" min="1" max="100" placeholder="Valor personalizado ($M)" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-bold text-white outline-none focus:border-emerald-500" onkeydown="if(event.key==='Enter') submitCustomBid()" />
-                <button onclick="submitCustomBid()" class="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-black text-white">Dar Lance</button>
-              </div>
-              <p id="bidHint" class="text-[11px] text-slate-400"></p>
-            </div>
+          <!-- LOG DO LEILÃO -->
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-extrabold uppercase text-slate-400 mb-2">Log do Leilão</div>
+            <div id="auctionLog" class="space-y-1 text-xs text-slate-300 max-h-36 overflow-y-auto"></div>
           </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4">
-          <div class="text-xs font-extrabold uppercase text-slate-400 mb-2">Log do Leilão</div>
-          <div id="auctionLog" class="space-y-1 text-xs text-slate-300 max-h-40 overflow-y-auto"></div>
+        <!-- COLUNA DIREITA: CHAT AO VIVO -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="glass-card rounded-2xl p-4 flex flex-col h-[390px]">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-extrabold uppercase text-slate-200">Chat ao Vivo</span>
+              </div>
+              <span id="chatModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">Local</span>
+            </div>
+            <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
+              <div class="text-slate-500 text-center py-4">Nenhuma mensagem ainda. Dê um salve para os GMs!</div>
+            </div>
+            <div class="mt-3 flex gap-2">
+              <input id="chatInput" type="text" maxlength="160" placeholder="Digite sua mensagem..." class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-medium text-white outline-none focus:border-orange-500" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+              <button onclick="sendChatMessage()" class="rounded-xl bg-orange-500 hover:bg-orange-400 px-3.5 py-2 text-xs font-black text-white transition">Enviar</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="lg:col-span-4 space-y-4">
-        <div class="glass-card rounded-2xl p-4">
-          <div class="text-xs font-extrabold uppercase text-slate-400 mb-3">Placar dos GMs</div>
-          <div id="teamsSidebar" class="space-y-2.5 max-h-[65vh] overflow-y-auto pr-1"></div>
+      <!-- PAINEL VISÍVEL: TIMES SE FORMANDO & SALDO DE TODOS -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <h3 class="font-display text-3xl text-white leading-none">TIMES SE FORMANDO &amp; SALDO DE TODOS</h3>
+            <span id="teamsCountBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-orange-500/20 text-orange-300">0 times</span>
+          </div>
+          <div class="text-[11px] text-slate-400">Acompanhe os elencos, vagas abertas e o orçamento restante em tempo real</div>
         </div>
+        <div id="teamsFormationGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
       </div>
     </section>
 
@@ -502,7 +535,7 @@
       onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
     import {
-      getDatabase, ref, set, get, update, onValue, remove
+      getDatabase, ref, set, get, update, onValue, push
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
     // =========================================================================
@@ -770,6 +803,7 @@
     let isHost = false;
     let roomUnsub = null;
     let roomsListUnsub = null;
+    let chatUnsub = null;
 
     let auctionTimerInt = null;
     let botBidTimeout = null;
@@ -787,6 +821,7 @@
       passedIds: [],
       timer: 15,
       log: [],
+      chat: [],
       matches: [],
       playoffs: { semis: [], final: null, champion: null }
     };
@@ -794,6 +829,15 @@
     // =========================================================================
     // HELPERS UI & TOAST
     // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function showToast(msg, type = 'info') {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -864,6 +908,82 @@
         ? 'px-3 py-1 rounded-lg text-xs font-extrabold bg-sky-500 text-white'
         : 'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-300';
       if (mode === 'online') listenOpenRooms();
+    };
+
+    // =========================================================================
+    // CHAT AO VIVO (LOCAL NO SOLO / FIREBASE RTDB NO ONLINE)
+    // =========================================================================
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      const badge = document.getElementById('chatModeBadge');
+      if (!box) return;
+      if (badge) {
+        badge.textContent = (gameMode === 'online' && roomCode) ? `Sala ${roomCode}` : 'Solo Local';
+      }
+      const msgs = state.chat || [];
+      if (!msgs.length) {
+        box.innerHTML = '<div class="text-slate-500 text-center py-6">Nenhuma mensagem ainda. Dê um salve para os GMs!</div>';
+        return;
+      }
+      const myId = currentUser ? currentUser.uid : 'local-me';
+      box.innerHTML = msgs.map(m => {
+        const isMe = m.senderId === myId;
+        const timeStr = m.ts ? new Date(m.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mb-0.5 px-1">
+              <span class="font-bold text-slate-300">${escapeHtml(m.emoji || '🏀')} ${escapeHtml(m.senderName || 'GM')}</span>
+              <span>${timeStr}</span>
+            </div>
+            <div class="max-w-[88%] rounded-xl px-3 py-1.5 text-xs leading-snug break-words ${
+              isMe
+                ? 'bg-orange-500 text-white rounded-tr-none'
+                : 'bg-slate-800 text-slate-100 border border-slate-700 rounded-tl-none'
+            }">${escapeHtml(m.text)}</div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function subscribeToChat(code) {
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      if (!code) return;
+      chatUnsub = onValue(ref(db, 'rooms/' + code + '/chat'), (snap) => {
+        const val = snap.val();
+        if (!val) {
+          state.chat = [];
+        } else {
+          state.chat = Object.values(val).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-80);
+        }
+        renderChat();
+      });
+    }
+
+    window.sendChatMessage = async () => {
+      const input = document.getElementById('chatInput');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      const me = getMyTeam();
+      const myName = me ? me.name : (document.getElementById('gmName')?.value.trim() || 'GM');
+      const myEmoji = me ? me.emoji : (document.getElementById('gmEmoji')?.value || '🏀');
+      const myId = currentUser ? currentUser.uid : 'local-me';
+      const msg = { senderId: myId, senderName: myName, emoji: myEmoji, text, ts: Date.now() };
+      input.value = '';
+
+      if (gameMode === 'online' && roomCode) {
+        try {
+          await push(ref(db, 'rooms/' + roomCode + '/chat'), msg);
+        } catch (e) {
+          showToast('Erro ao enviar mensagem: ' + e.message, 'error');
+        }
+      } else {
+        state.chat = state.chat || [];
+        state.chat.push(msg);
+        if (state.chat.length > 80) state.chat.shift();
+        renderChat();
+      }
     };
 
     // =========================================================================
@@ -952,14 +1072,15 @@
     // =========================================================================
     // CONSTRUÇÃO DE POOL (Lendas isoladas; Repescagem da própria liga)
     // =========================================================================
-    function buildPoolForLeague(leagueId) {
+    const PLAYERS_PER_TEAM = 7; // Quantidade fixa de jogadores no leilão por participante (5 titulares + 2 de margem)
+
+    function buildPoolForLeague(leagueId, teamCount = 4) {
       let list = [];
       if (leagueId === 'MUNDIAL') {
         list = [...PLAYER_DB.NBA, ...PLAYER_DB.EUROLEAGUE, ...PLAYER_DB.NBB, ...PLAYER_DB.FIBA];
       } else {
         list = [...(PLAYER_DB[leagueId] || PLAYER_DB.NBA)];
       }
-      // Remove duplicatas pelo nome
       const seen = new Set();
       const unique = [];
       for (const p of list) {
@@ -968,12 +1089,12 @@
           unique.push({ ...p, league: leagueId === 'MUNDIAL' ? 'MUNDIAL' : leagueId });
         }
       }
-      // Embaralha
       for (let i = unique.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [unique[i], unique[j]] = [unique[j], unique[i]];
       }
-      return unique;
+      const targetSize = Math.min(unique.length, Math.max(teamCount * 5, teamCount * PLAYERS_PER_TEAM));
+      return unique.slice(0, targetSize);
     }
 
     function makeTeam(id, name, emoji, isBot) {
@@ -1003,7 +1124,7 @@
         antiInflation,
         fogOfWar,
         teams,
-        pool: buildPoolForLeague(selectedLeague),
+        pool: buildPoolForLeague(selectedLeague, teams.length),
         waiverPool: [],
         currentPlayerIndex: 0,
         currentBid: 1,
@@ -1011,12 +1132,14 @@
         passedIds: [],
         timer: 15,
         log: ['Leilão iniciado com ' + teams.length + ' times na liga ' + selectedLeague + '!'],
+        chat: [{ senderId: 'system', senderName: 'Draft 100', emoji: '📢', text: 'Leilão iniciado! Use o chat ao vivo enquanto acompanha os times se formando.', ts: Date.now() }],
         matches: [],
         playoffs: { semis: [], final: null, champion: null }
       };
 
       showScreen('auction');
       renderAuction();
+      renderChat();
       startAuctionTimer();
       scheduleBots();
     };
@@ -1051,7 +1174,7 @@
                   <span class="font-display text-xl text-sky-400 tracking-wider">${code}</span>
                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300">${r.league || 'NBA'}</span>
                 </div>
-                <div class="text-[11px] text-slate-400">Host: ${r.hostName || 'GM'} • ${players.length}/${r.maxTeams || 4} jogadores</div>
+                <div class="text-[11px] text-slate-400">Host: ${escapeHtml(r.hostName || 'GM')} • ${players.length}/${r.maxTeams || 4} jogadores</div>
               </div>
               <button onclick="joinOnlineRoom('${code}')" class="rounded-lg bg-sky-500 hover:bg-sky-400 px-3 py-1.5 text-xs font-black text-white">Entrar</button>
             </div>
@@ -1088,6 +1211,7 @@
         roomCode = code;
         isHost = true;
         subscribeToRoom(code);
+        subscribeToChat(code);
         showScreen('waiting');
         showToast('Sala ' + code + ' criada!', 'success');
       } catch (e) {
@@ -1123,6 +1247,7 @@
         roomCode = code;
         isHost = room.hostId === currentUser.uid;
         subscribeToRoom(code);
+        subscribeToChat(code);
         showScreen(room.phase === 'waiting' ? 'waiting' : room.phase);
         showToast('Entrou na sala ' + code + '!', 'success');
       } catch (e) {
@@ -1151,7 +1276,7 @@
               <div class="rounded-xl bg-slate-900 border border-emerald-500/40 p-3 flex items-center gap-3">
                 <span class="text-2xl">${t.emoji}</span>
                 <div>
-                  <div class="text-sm font-black text-white">${t.name}</div>
+                  <div class="text-sm font-black text-white">${escapeHtml(t.name)}</div>
                   <div class="text-[10px] font-bold text-emerald-400">${t.id === r.hostId ? '👑 Anfitrião' : 'Conectado'}</div>
                 </div>
               </div>` : `
@@ -1187,6 +1312,7 @@
           if (r.phase === 'auction') {
             showScreen('auction');
             renderAuction();
+            renderChat();
             if (isHost && !auctionTimerInt) { startAuctionTimer(); scheduleBots(); }
           } else if (r.phase === 'waivers') {
             clearAuctionTimers();
@@ -1209,6 +1335,7 @@
 
     window.leaveOnlineRoom = () => {
       if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
       clearAuctionTimers();
       roomCode = null;
       isHost = false;
@@ -1226,7 +1353,8 @@
         const bid = 'bot-' + i;
         teams[bid] = makeTeam(bid, BOT_NAMES[(i - 1) % BOT_NAMES.length], BOT_EMOJIS[i % BOT_EMOJIS.length], true);
       }
-      const pool = buildPoolForLeague(r.league || 'NBA');
+      const totalTeamsCount = Object.keys(teams).length;
+      const pool = buildPoolForLeague(r.league || 'NBA', totalTeamsCount);
       await update(ref(db, 'rooms/' + roomCode), {
         teams,
         pool,
@@ -1236,7 +1364,7 @@
         currentBidderId: null,
         passedIds: null,
         timer: 15,
-        log: ['Leilão iniciado com ' + Object.keys(teams).length + ' times!']
+        log: ['Leilão iniciado com ' + totalTeamsCount + ' times e ' + pool.length + ' jogadores!']
       });
     };
 
@@ -1289,7 +1417,6 @@
         const p = state.pool[state.currentPlayerIndex];
         if (!p) return;
 
-        // Bots neutros: avaliam apenas OVR, necessidade da posição e teto anti-inflação
         const bots = state.teams.filter(t => t.isBot && (t.roster?.length || 0) < 5 && !state.passedIds.includes(t.id) && t.id !== state.currentBidderId);
         let acted = false;
         for (const bot of bots) {
@@ -1314,6 +1441,14 @@
     function applyBid(teamId, amount) {
       const team = state.teams.find(t => t.id === teamId);
       if (!team || (team.roster?.length || 0) >= 5) return false;
+      if (state.passedIds.includes(teamId)) {
+        if (!team.isBot) showToast('Você já passou neste jogador e está bloqueado até a próxima rodada.', 'error');
+        return false;
+      }
+      if (state.currentBidderId === teamId) {
+        if (!team.isBot) showToast('Você já está com o maior lance! Aguarde outro GM cobrir.', 'error');
+        return false;
+      }
       const minBid = state.currentBidderId ? state.currentBid + 1 : 1;
       const maxBid = getMaxAllowedBid(team);
       if (amount < minBid || amount > maxBid) return false;
@@ -1402,7 +1537,6 @@
       const nextIdx = state.currentPlayerIndex + 1;
 
       if (allFull || nextIdx >= state.pool.length) {
-        // Prepara Repescagem apenas com jogadores restantes da própria liga
         const draftedNames = new Set(state.teams.flatMap(t => (t.roster || []).map(x => x.name)));
         const waiverPool = state.pool.filter(x => !draftedNames.has(x.name)).slice(0, 12);
         state.phase = 'waivers';
@@ -1464,22 +1598,88 @@
       const me = getMyTeam();
       const maxB = getMaxAllowedBid(me);
       const minB = state.currentBidderId ? state.currentBid + 1 : 1;
-      document.getElementById('bidHint').textContent = me
-        ? `Seu teto para este lance: $${minB}M até $${maxB}M (Saldo: $${me.budget}M)`
-        : '';
+      const isMeLeading = me && state.currentBidderId === me.id;
+      const hasMePassed = me && state.passedIds.includes(me.id);
+      const isMyRosterFull = me && (me.roster?.length || 0) >= 5;
+      const disableBid = !me || isMeLeading || hasMePassed || isMyRosterFull || minB > maxB;
 
-      document.getElementById('auctionLog').innerHTML = (state.log || []).map(l => `<div>${l}</div>`).join('');
-      document.getElementById('teamsSidebar').innerHTML = state.teams.map(t => `
-        <div class="rounded-xl bg-slate-900/80 border border-slate-700/80 p-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-white">${t.emoji} ${t.name}</span>
-            <span class="text-xs font-extrabold text-emerald-400">$${t.budget}M</span>
-          </div>
-          <div class="mt-1.5 flex flex-wrap gap-1">
-            ${(t.roster || []).map(rp => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">${rp.pos} ${rp.name.split(' ')[0]} (${state.fogOfWar ? '??' : rp.ovr})</span>`).join('') || '<span class="text-[10px] text-slate-500">Elenco vazio</span>'}
-          </div>
-        </div>
-      `).join('');
+      ['bidBtn1', 'bidBtn3', 'bidBtn5', 'customBidBtn', 'customBidInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disableBid;
+      });
+      const passBtn = document.getElementById('passBtn');
+      if (passBtn) passBtn.disabled = !me || isMeLeading || hasMePassed || isMyRosterFull;
+
+      document.getElementById('bidHint').textContent = !me ? ''
+        : isMyRosterFull ? 'Seu elenco de 5 titulares já está completo!'
+        : hasMePassed ? '⏭️ Você passou neste jogador e não pode mais dar lances nesta rodada.'
+        : isMeLeading ? '✅ Você já está com o maior lance! Aguarde outro GM cobrir.'
+        : `Seu teto para este lance: $${minB}M até $${maxB}M (Saldo: $${me.budget}M)`;
+          const maxAllow = getMaxAllowedBid(t);
+          const usedIdx = new Set();
+
+          const slotsHtml = POSITIONS.map(pos => {
+            const foundIdx = roster.findIndex((rp, idx) => !usedIdx.has(idx) && rp.pos === pos);
+            if (foundIdx !== -1) {
+              usedIdx.add(foundIdx);
+              const rp = roster[foundIdx];
+              return `
+                <div class="flex items-center justify-between text-[11px] rounded-lg bg-slate-800/90 border border-slate-700/70 px-2 py-1">
+                  <div class="flex items-center gap-1.5 truncate">
+                    <span class="font-black text-orange-400 w-5">${pos}</span>
+                    <span class="font-semibold text-white truncate">${escapeHtml(rp.name)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0 ml-1">
+                    <span class="text-[10px] font-bold text-slate-400">${state.fogOfWar ? '??' : rp.ovr}</span>
+                    <span class="text-[10px] font-extrabold text-emerald-400">$${rp.salary || 1}M</span>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="flex items-center justify-between text-[11px] rounded-lg bg-slate-950/40 border border-dashed border-slate-700/80 px-2 py-1 text-slate-500">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-black w-5">${pos}</span>
+                  <span>Vaga aberta</span>
+                </div>
+                <span class="text-[10px]">—</span>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="rounded-2xl p-3.5 border transition ${
+              isLeading
+                ? 'bg-emerald-950/25 border-emerald-500 shadow-lg shadow-emerald-500/10'
+                : 'bg-slate-900/85 border-slate-700/80'
+            }">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-base">${t.emoji}</span>
+                    <span class="text-xs font-black text-white truncate">${escapeHtml(t.name)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="text-[10px] text-slate-400">${roster.length}/5 atletas</span>
+                    ${isLeading ? '<span class="text-[9px] font-black px-1.5 py-0.2 rounded bg-emerald-500 text-slate-950">MAIOR LANCE</span>' : ''}
+                    ${(!isLeading && hasPassed) ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">Passou</span>' : ''}
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="font-display text-2xl leading-none text-emerald-400">$${t.budget}M</div>
+                  <div class="text-[9px] text-slate-400">Teto: $${maxAllow}M</div>
+                </div>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mb-2.5">
+                <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width:${budgetPct}%"></div>
+              </div>
+              <div class="space-y-1">
+                ${slotsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     // =========================================================================
@@ -1494,8 +1694,8 @@
             <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-white">${p.pos}</span>
             <span class="text-xs font-extrabold text-emerald-400">OVR ${state.fogOfWar ? '??' : p.ovr}</span>
           </div>
-          <div class="text-sm font-black text-white">${p.name}</div>
-          <div class="text-[11px] text-slate-400">${p.team} • ${p.league}</div>
+          <div class="text-sm font-black text-white">${escapeHtml(p.name)}</div>
+          <div class="text-[11px] text-slate-400">${escapeHtml(p.team)} • ${p.league}</div>
           <button onclick="claimWaiver(${idx})" class="w-full rounded-lg bg-sky-600 hover:bg-sky-500 py-1.5 text-xs font-bold text-white" ${!me || me.budget < 2 ? 'disabled' : ''}>Trocar (-$2M)</button>
         </div>
       `).join('') || '<div class="text-sm text-slate-400">Nenhum jogador disponível na repescagem.</div>';
@@ -1515,7 +1715,6 @@
     };
 
     window.finishWaiversAndStartLeague = () => {
-      // Gera tabela todos contra todos
       const matches = [];
       for (let i = 0; i < state.teams.length; i++) {
         for (let j = i + 1; j < state.teams.length; j++) {
@@ -1564,7 +1763,7 @@
       document.getElementById('standingsBody').innerHTML = st.map((t, rank) => `
         <tr class="${rank < 4 && state.teams.length >= 4 ? 'bg-emerald-950/20' : rank < 2 ? 'bg-emerald-950/20' : ''}">
           <td class="py-2 pr-2 font-black text-slate-400">${rank + 1}º</td>
-          <td class="py-2 font-bold text-white">${t.emoji} ${t.name}</td>
+          <td class="py-2 font-bold text-white">${t.emoji} ${escapeHtml(t.name)}</td>
           <td class="py-2 text-center">${t.wins + t.losses}</td>
           <td class="py-2 text-center font-bold text-emerald-400">${t.wins}</td>
           <td class="py-2 text-center text-rose-400">${t.losses}</td>
@@ -1577,7 +1776,7 @@
       document.getElementById('matchesList').innerHTML = state.matches.map(m => {
         const h = state.teams[m.home], a = state.teams[m.away];
         return `<div class="rounded-lg bg-slate-900/70 border border-slate-800 px-3 py-1.5 flex justify-between">
-          <span>${h.emoji} ${h.name} vs ${a.emoji} ${a.name}</span>
+          <span>${h.emoji} ${escapeHtml(h.name)} vs ${a.emoji} ${escapeHtml(a.name)}</span>
           <span class="font-bold ${m.played ? 'text-emerald-400' : 'text-slate-500'}">${m.played ? `${m.hs} x ${m.as}` : 'Pendente'}</span>
         </div>`;
       }).join('');
@@ -1588,20 +1787,20 @@
         document.getElementById('leagueStageBadge').textContent = 'CAMPEÃO!';
         pBox.innerHTML = `<div class="rounded-xl bg-amber-500/20 border border-amber-400 p-3 text-center">
           <div class="text-xs font-bold text-amber-300">🏆 CAMPEÃO DO DRAFT 100</div>
-          <div class="font-display text-3xl text-white">${champ.emoji} ${champ.name}</div>
+          <div class="font-display text-3xl text-white">${champ.emoji} ${escapeHtml(champ.name)}</div>
         </div>`;
       } else if (state.playoffs.final) {
         document.getElementById('leagueStageBadge').textContent = 'Grande Final';
         const f = state.playoffs.final;
         pBox.innerHTML = `<div class="rounded-xl bg-orange-500/20 border border-orange-400 p-3">
           <div class="font-black text-orange-300 mb-1">GRANDE FINAL</div>
-          <div>${state.teams[f.home].name} vs ${state.teams[f.away].name}</div>
+          <div>${escapeHtml(state.teams[f.home].name)} vs ${escapeHtml(state.teams[f.away].name)}</div>
         </div>`;
       } else if (state.playoffs.semis.length) {
         document.getElementById('leagueStageBadge').textContent = 'Semifinais';
         pBox.innerHTML = state.playoffs.semis.map((s, i) => `
           <div class="rounded-lg bg-slate-900 border border-orange-500/40 px-3 py-1.5 flex justify-between">
-            <span><b>Semi ${i + 1}:</b> ${state.teams[s.home].name} vs ${state.teams[s.away].name}</span>
+            <span><b>Semi ${i + 1}:</b> ${escapeHtml(state.teams[s.home].name)} vs ${escapeHtml(state.teams[s.away].name)}</span>
             <span class="font-bold text-amber-400">${s.played ? `${s.hs} x ${s.as}` : 'A jogar'}</span>
           </div>`).join('');
       } else {
@@ -1663,7 +1862,6 @@
       startMatchAnimation(target, hs, as, isReg);
     };
 
-    // Animação da Quadra
     let pendingMatch = null;
     function startMatchAnimation(matchObj, finalHs, finalAs, isReg) {
       pendingMatch = { matchObj, finalHs, finalAs, isReg };
@@ -1730,6 +1928,7 @@
       clearAuctionTimers();
       clearInterval(matchAnimInt);
       if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
       roomCode = null;
       showScreen('lobby');
     };
