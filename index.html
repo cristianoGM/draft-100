@@ -563,7 +563,7 @@
     import {
       getAuth, signInAnonymously, signInWithEmailAndPassword,
       createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup,
-      onAuthStateChanged, signOut
+      signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
     import {
       getDatabase, ref, set, get, update, onValue, push, remove, onDisconnect
@@ -1001,15 +1001,44 @@
 
     window.loginWithGoogle = async () => {
       const msg = document.getElementById('authMsg');
-      msg.textContent = '';
+      msg.textContent = 'Abrindo login do Google...';
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
+        await signInWithPopup(auth, provider);
+        msg.textContent = '';
         closeAuthModal();
         showToast('Conectado com Google!', 'success');
       } catch (e) {
-        msg.textContent = 'Ative o provedor Google no Firebase Auth. (' + (e.code || '') + ')';
+        const code = e.code || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          msg.textContent = 'Pop-up bloqueado. Redirecionando para o Google...';
+          try {
+            await signInWithRedirect(auth, provider);
+          } catch (redirectErr) {
+            msg.textContent = 'Erro no redirecionamento: ' + (redirectErr.code || redirectErr.message);
+          }
+          return;
+        }
+        if (code === 'auth/unauthorized-domain') {
+          msg.textContent = 'Domínio não autorizado! Adicione "' + location.hostname + '" em Firebase Auth → Settings → Authorized domains.';
+        } else if (code === 'auth/operation-not-allowed') {
+          msg.textContent = 'Ative o provedor Google em Firebase Auth → Sign-in method.';
+        } else if (code === 'auth/popup-closed-by-user') {
+          msg.textContent = 'Login cancelado (janela fechada).';
+        } else {
+          msg.textContent = 'Erro ao entrar com Google: ' + (code || e.message);
+        }
       }
     };
+
+    getRedirectResult(auth).then((res) => {
+      if (res && res.user) {
+        showToast('Conectado com Google!', 'success');
+      }
+    }).catch((e) => {
+      console.warn('Erro no retorno do login Google:', e);
+    });
 
     window.loginAnonymously = async () => {
       try {
