@@ -260,6 +260,12 @@
             <span id="onlineStatus" class="font-extrabold text-amber-400">Conectando...</span>
           </div>
 
+          <div class="flex items-center gap-2 rounded-xl bg-slate-900/80 border border-slate-700 p-1.5">
+            <span class="text-[11px] font-bold text-slate-400 px-2">Visibilidade:</span>
+            <button id="visPublicBtn" type="button" onclick="setRoomVisibility('public')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 transition">🌐 Pública</button>
+            <button id="visPrivateBtn" type="button" onclick="setRoomVisibility('private')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition">🔒 Privada</button>
+          </div>
+
           <div class="flex gap-2">
             <button onclick="createOnlineRoom()" class="flex-1 rounded-xl bg-sky-500 hover:bg-sky-400 py-3 text-sm font-black text-white transition">+ CRIAR SALA</button>
             <input id="joinCodeInput" type="text" placeholder="CÓDIGO" maxlength="6" class="w-28 uppercase text-center rounded-xl bg-slate-900 border border-slate-700 px-2 text-sm font-extrabold tracking-widest text-white outline-none focus:border-sky-500" />
@@ -285,6 +291,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2 mb-1">
             <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">SALA MULTIPLAYER</span>
+            <span id="waitVisBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">🌐 PÚBLICA</span>
             <span id="waitLeagueBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-orange-500/20 text-orange-300">NBA</span>
             <span id="waitAntiBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">ANTI-INFLAÇÃO</span>
           </div>
@@ -535,7 +542,7 @@
       onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
     import {
-      getDatabase, ref, set, get, update, onValue, push
+      getDatabase, ref, set, get, update, onValue, push, remove, onDisconnect
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
     // =========================================================================
@@ -798,14 +805,14 @@
     let antiInflation = true;
     let fogOfWar = false;
     let maxTeams = 4;
+    let roomVisibility = 'public';
 
     let roomCode = null;
     let isHost = false;
     let roomUnsub = null;
     let roomsListUnsub = null;
     let chatUnsub = null;
-
-    let auctionTimerInt = null;
+    let presenceRef = null;
     let botBidTimeout = null;
     let matchAnimInt = null;
     let matchSpeed = 1;
@@ -910,79 +917,17 @@
       if (mode === 'online') listenOpenRooms();
     };
 
-    // =========================================================================
-    // CHAT AO VIVO (LOCAL NO SOLO / FIREBASE RTDB NO ONLINE)
-    // =========================================================================
-    function renderChat() {
-      const box = document.getElementById('chatMessages');
-      const badge = document.getElementById('chatModeBadge');
-      if (!box) return;
-      if (badge) {
-        badge.textContent = (gameMode === 'online' && roomCode) ? `Sala ${roomCode}` : 'Solo Local';
-      }
-      const msgs = state.chat || [];
-      if (!msgs.length) {
-        box.innerHTML = '<div class="text-slate-500 text-center py-6">Nenhuma mensagem ainda. Dê um salve para os GMs!</div>';
-        return;
-      }
-      const myId = currentUser ? currentUser.uid : 'local-me';
-      box.innerHTML = msgs.map(m => {
-        const isMe = m.senderId === myId;
-        const timeStr = m.ts ? new Date(m.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
-        return `
-          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-            <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mb-0.5 px-1">
-              <span class="font-bold text-slate-300">${escapeHtml(m.emoji || '🏀')} ${escapeHtml(m.senderName || 'GM')}</span>
-              <span>${timeStr}</span>
-            </div>
-            <div class="max-w-[88%] rounded-xl px-3 py-1.5 text-xs leading-snug break-words ${
-              isMe
-                ? 'bg-orange-500 text-white rounded-tr-none'
-                : 'bg-slate-800 text-slate-100 border border-slate-700 rounded-tl-none'
-            }">${escapeHtml(m.text)}</div>
-          </div>
-        `;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function subscribeToChat(code) {
-      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
-      if (!code) return;
-      chatUnsub = onValue(ref(db, 'rooms/' + code + '/chat'), (snap) => {
-        const val = snap.val();
-        if (!val) {
-          state.chat = [];
-        } else {
-          state.chat = Object.values(val).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-80);
-        }
-        renderChat();
-      });
-    }
-
-    window.sendChatMessage = async () => {
-      const input = document.getElementById('chatInput');
-      if (!input) return;
-      const text = input.value.trim();
-      if (!text) return;
-      const me = getMyTeam();
-      const myName = me ? me.name : (document.getElementById('gmName')?.value.trim() || 'GM');
-      const myEmoji = me ? me.emoji : (document.getElementById('gmEmoji')?.value || '🏀');
-      const myId = currentUser ? currentUser.uid : 'local-me';
-      const msg = { senderId: myId, senderName: myName, emoji: myEmoji, text, ts: Date.now() };
-      input.value = '';
-
-      if (gameMode === 'online' && roomCode) {
-        try {
-          await push(ref(db, 'rooms/' + roomCode + '/chat'), msg);
-        } catch (e) {
-          showToast('Erro ao enviar mensagem: ' + e.message, 'error');
-        }
-      } else {
-        state.chat = state.chat || [];
-        state.chat.push(msg);
-        if (state.chat.length > 80) state.chat.shift();
-        renderChat();
+    window.setRoomVisibility = (vis) => {
+      roomVisibility = vis === 'private' ? 'private' : 'public';
+      const pubBtn = document.getElementById('visPublicBtn');
+      const privBtn = document.getElementById('visPrivateBtn');
+      if (pubBtn && privBtn) {
+        pubBtn.className = roomVisibility === 'public'
+          ? 'flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 transition'
+          : 'flex-1 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition';
+        privBtn.className = roomVisibility === 'private'
+          ? 'flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 transition'
+          : 'flex-1 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition';
       }
     };
 
@@ -1158,11 +1103,19 @@
       if (roomsListUnsub) roomsListUnsub();
       roomsListUnsub = onValue(ref(db, 'rooms'), (snap) => {
         const val = snap.val() || {};
-        const open = Object.entries(val).filter(([, r]) => r && r.phase === 'waiting');
+        const open = Object.entries(val).filter(([, r]) => {
+          if (!r || r.phase !== 'waiting') return false;
+          // Oculta salas privadas da listagem pública
+          if (r.isPrivate || r.visibility === 'private') return false;
+          // Ignora salas sem nenhum jogador real (e remove automaticamente se for o caso)
+          const teamsList = r.teams ? Object.values(r.teams) : [];
+          const hasRealPlayers = teamsList.some(t => t && !t.isBot);
+          return hasRealPlayers;
+        });
         document.getElementById('openRoomsCount').textContent = open.length + ' sala(s)';
         const listEl = document.getElementById('openRoomsList');
         if (!open.length) {
-          listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">Nenhuma sala aberta no momento.</div>';
+          listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">Nenhuma sala pública aberta no momento.</div>';
           return;
         }
         listEl.innerHTML = open.map(([code, r]) => {
@@ -1183,6 +1136,54 @@
       });
     }
 
+    async function registerPresence(code) {
+      if (!code || !currentUser) return;
+      try {
+        if (presenceRef) {
+          onDisconnect(presenceRef).cancel().catch(() => {});
+        }
+        presenceRef = ref(db, `rooms/${code}/presence/${currentUser.uid}`);
+        await set(presenceRef, { online: true, joinedAt: Date.now() });
+        onDisconnect(presenceRef).remove();
+      } catch (e) {
+        console.warn('Falha ao registrar presença:', e);
+      }
+    }
+
+    async function cleanupRoomIfEmpty(code, leavingUid = null) {
+      if (!code) return;
+      try {
+        const snap = await get(ref(db, 'rooms/' + code));
+        if (!snap.exists()) return;
+        const r = snap.val();
+        const presence = r.presence ? { ...r.presence } : {};
+        if (leavingUid) delete presence[leavingUid];
+
+        const teams = r.teams ? { ...r.teams } : {};
+        if (leavingUid && r.phase === 'waiting') delete teams[leavingUid];
+
+        const activePresenceUids = Object.keys(presence);
+        const remainingHumansInTeams = Object.values(teams).filter(t => t && !t.isBot && (!leavingUid || t.id !== leavingUid));
+
+        if (activePresenceUids.length === 0 && remainingHumansInTeams.length === 0) {
+          await remove(ref(db, 'rooms/' + code));
+        } else if (leavingUid && r.phase === 'waiting') {
+          const updates = {};
+          updates[`rooms/${code}/teams/${leavingUid}`] = null;
+          updates[`rooms/${code}/presence/${leavingUid}`] = null;
+          if (r.hostId === leavingUid) {
+            const nextHost = activePresenceUids[0] || remainingHumansInTeams[0]?.id || null;
+            if (nextHost) updates[`rooms/${code}/hostId`] = nextHost;
+          }
+          await update(ref(db), updates);
+        } else if (leavingUid) {
+          await remove(ref(db, `rooms/${code}/presence/${leavingUid}`));
+        }
+      } catch (e) {
+        console.warn('Erro ao limpar sala:', e);
+      }
+    }
+
     window.createOnlineRoom = async () => {
       if (!currentUser) { showToast('Aguardando conexão com Firebase...', 'error'); return; }
       antiInflation = document.getElementById('antiInflationToggle').checked;
@@ -1191,29 +1192,34 @@
       const myName = document.getElementById('gmName').value.trim() || 'Brasil All-Stars';
       const myEmoji = document.getElementById('gmEmoji').value;
       const code = generateCode();
+      const isPriv = roomVisibility === 'private';
 
       const roomData = {
         code,
         hostId: currentUser.uid,
         hostName: myName,
         league: selectedLeague,
+        visibility: roomVisibility,
+        isPrivate: isPriv,
         antiInflation,
         fogOfWar,
         maxTeams,
         phase: 'waiting',
         createdAt: Date.now(),
         teams: { [currentUser.uid]: makeTeam(currentUser.uid, myName, myEmoji, false) },
-        log: ['Sala ' + code + ' criada.']
+        presence: { [currentUser.uid]: { online: true, joinedAt: Date.now() } },
+        log: ['Sala ' + (isPriv ? 'privada ' : 'pública ') + code + ' criada.']
       };
 
       try {
         await set(ref(db, 'rooms/' + code), roomData);
         roomCode = code;
         isHost = true;
+        await registerPresence(code);
         subscribeToRoom(code);
         subscribeToChat(code);
         showScreen('waiting');
-        showToast('Sala ' + code + ' criada!', 'success');
+        showToast(`Sala ${isPriv ? 'privada' : 'pública'} ${code} criada!`, 'success');
       } catch (e) {
         showToast('Erro ao criar sala: ' + e.message, 'error');
       }
@@ -1246,6 +1252,7 @@
         });
         roomCode = code;
         isHost = room.hostId === currentUser.uid;
+        await registerPresence(code);
         subscribeToRoom(code);
         subscribeToChat(code);
         showScreen(room.phase === 'waiting' ? 'waiting' : room.phase);
@@ -1258,14 +1265,37 @@
     function subscribeToRoom(code) {
       if (roomUnsub) roomUnsub();
       roomUnsub = onValue(ref(db, 'rooms/' + code), (snap) => {
-        if (!snap.exists()) return;
+        if (!snap.exists()) {
+          clearAuctionTimers();
+          if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+          if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+          roomCode = null;
+          isHost = false;
+          showToast('A sala foi fechada porque não há mais jogadores reais.', 'info');
+          showScreen('lobby');
+          return;
+        }
         const r = snap.val();
         isHost = currentUser && r.hostId === currentUser.uid;
         const teamsArr = r.teams ? Object.values(r.teams) : [];
+        const hasAnyRealPresence = r.presence ? Object.keys(r.presence).length > 0 : teamsArr.some(t => t && !t.isBot);
+
+        if (!hasAnyRealPresence) {
+          remove(ref(db, 'rooms/' + code)).catch(() => {});
+          return;
+        }
 
         if (r.phase === 'waiting') {
           document.getElementById('waitRoomCode').textContent = code;
           document.getElementById('waitLeagueBadge').textContent = r.league || 'NBA';
+          const visBadge = document.getElementById('waitVisBadge');
+          if (visBadge) {
+            const isPriv = !!(r.isPrivate || r.visibility === 'private');
+            visBadge.textContent = isPriv ? '🔒 PRIVADA' : '🌐 PÚBLICA';
+            visBadge.className = isPriv
+              ? 'text-[11px] font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300'
+              : 'text-[11px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+          }
           document.getElementById('waitAntiBadge').classList.toggle('hidden', !r.antiInflation);
           document.getElementById('hostStartBtn').classList.toggle('hidden', !isHost);
           const total = r.maxTeams || 4;
@@ -1333,12 +1363,21 @@
       showToast('Código ' + roomCode + ' copiado!', 'success');
     };
 
-    window.leaveOnlineRoom = () => {
+    window.leaveOnlineRoom = async () => {
+      const leavingCode = roomCode;
+      const leavingUid = currentUser ? currentUser.uid : null;
       if (roomUnsub) { roomUnsub(); roomUnsub = null; }
       if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      if (presenceRef) {
+        onDisconnect(presenceRef).cancel().catch(() => {});
+        presenceRef = null;
+      }
       clearAuctionTimers();
       roomCode = null;
       isHost = false;
+      if (leavingCode) {
+        await cleanupRoomIfEmpty(leavingCode, leavingUid);
+      }
       showScreen('lobby');
     };
 
@@ -1937,12 +1976,22 @@
       renderLeague();
     }
 
-    window.resetToLobby = () => {
+    window.resetToLobby = async () => {
+      const leavingCode = roomCode;
+      const leavingUid = currentUser ? currentUser.uid : null;
       clearAuctionTimers();
       clearInterval(matchAnimInt);
       if (roomUnsub) { roomUnsub(); roomUnsub = null; }
       if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      if (presenceRef) {
+        onDisconnect(presenceRef).cancel().catch(() => {});
+        presenceRef = null;
+      }
       roomCode = null;
+      isHost = false;
+      if (leavingCode) {
+        await cleanupRoomIfEmpty(leavingCode, leavingUid);
+      }
       showScreen('lobby');
     };
 
