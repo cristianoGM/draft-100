@@ -269,22 +269,23 @@
 
   <!-- MODAL REGRAS -->
   <div id="rulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="glass-card w-full max-w-lg rounded-2xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto thin-scroll">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="font-display text-3xl text-orange-400">Regras do Draft 100</h3>
-        <button onclick="toggleRules(false)" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+  <!-- MODAL ADMIN -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-2xl rounded-2xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto thin-scroll space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-3xl text-rose-400">🛡️ PAINEL DO ADMINISTRADOR</h3>
+          <p class="text-[11px] text-slate-400">Gerencie todas as salas (públicas e privadas) e remova jogadores ou partidas.</p>
+        </div>
+        <button onclick="toggleAdminModal(false)" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
-      <ul class="space-y-2.5 text-sm text-slate-300 list-disc pl-5 leading-relaxed">
-        <li><b>Orçamento:</b> Cada GM começa com <b>$100M</b> para montar <b>5 titulares</b> (PG, SG, SF, PF, C). Sempre reserve <b>$1M</b> por vaga aberta.</li>
-        <li><b>Trava Anti-Spam:</b> Você não pode dar lance sobre o seu próprio lance nem voltar a dar lances em um jogador no qual já clicou em <b>Passar</b>.</li>
-        <li><b>Trava Anti-Inflação:</b> Quando ativa, o lance máximo por atleta é <b>$45M</b> e cada salto de lance sobe no máximo <b>+$5M</b>.</li>
-        <li><b>Pool Ampliado (v6.7):</b> A quantidade de jogadores do leilão agora é muito maior: <b>12 atletas por participante</b> (limitado ao total da liga), gerando mais disputa e melhores agentes livres!</li>
-        <li><b>Salas Públicas e Privadas:</b> Salas privadas só podem ser acessadas pelo código. Quando não restar nenhum jogador real conectado, a sala fecha automaticamente.</li>
-        <li><b>Pulo e Arremate Automáticos:</b> Se todos passarem sem lance, o leilão avança na hora. Se todos os demais competidores passarem após um lance, o atleta é arrematado imediatamente.</li>
-        <li><b>Nova Fase de Trocas (Trades):</b> Entre o Leilão e a Repescagem, você pode propor trocas jogador-por-jogador (com ou sem <b>$M</b> envolvido) para outros GMs em tempo real ou para Bots (que avaliam o valor de forma justa).</li>
-        <li><b>Repescagem:</b> Usa apenas atletas restantes da <b>própria liga</b> escolhida (Lendas ficam isoladas). Você pode escolher qual jogador do seu elenco trocar por <b>$2M</b> (ou preencher vaga aberta).</li>
-        <li><b>Liga &amp; Playoffs (2 a 10 times):</b> Todos contra todos → <b>Semifinal (1º×4º e 2º×3º)</b> → <b>Grande Final</b>. (Com 2 ou 3 times, os 2 melhores vão direto para a Final.)</li>
-      </ul>
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span id="adminRoomsCount" class="font-bold text-slate-300">0 sala(s) encontrada(s)</span>
+        <button onclick="adminClearEmptyRooms()" class="rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 px-3 py-1.5 font-extrabold text-amber-300 transition">
+          Limpar salas vazias
+        </button>
+      </div>
+      <div id="adminRoomsList" class="space-y-2.5"></div>
     </div>
   </div>
 
@@ -315,6 +316,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="adminHeaderBtn" onclick="toggleAdminModal(true)" class="hidden text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/50 text-rose-300 transition">
+          🛡️ Admin
+        </button>
         <a href="https://instagram.com/cristiano_rocha08" target="_blank" rel="noopener noreferrer" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-orange-300 transition">
           @cristiano_rocha08
         </a>
@@ -929,6 +933,27 @@
     const app = initializeApp(CUSTOM_FIREBASE_CONFIG);
     const auth = getAuth(app);
     const db = getDatabase(app);
+
+    // =========================================================================
+    // CONTROLE DE ADMINISTRADOR (coloque seu e-mail ou UID do Firebase)
+    // =========================================================================
+    const ADMIN_EMAILS = [
+      'cristianofr28708@gmail.com'
+    ];
+    const ADMIN_UIDS = [
+      // 'cole-aqui-seu-uid-do-firebase-auth'
+    ];
+
+    function isAdmin() {
+      if (!currentUser || currentUser.isAnonymous) return false;
+      const email = (currentUser.email || '').toLowerCase();
+      return ADMIN_UIDS.includes(currentUser.uid) || ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email);
+    }
+
+    function updateAdminUI() {
+      const btn = document.getElementById('adminHeaderBtn');
+      if (btn) btn.classList.toggle('hidden', !isAdmin());
+    }
 
     // =========================================================================
     // LIGAS E BANCO DE JOGADORES (expandido para até 10 times)
@@ -1735,6 +1760,7 @@
           showToast('Erro de autenticação: ' + formatFirebaseError(err), 'error');
         });
       }
+      updateAdminUI();
     });
 
     // =========================================================================
@@ -1747,8 +1773,40 @@
         const j = Math.floor(Math.random() * (i + 1));
         [unique[i], unique[j]] = [unique[j], unique[i]];
       }
-      const targetSize = Math.min(unique.length, Math.max(5, (teamCount || 4) * PLAYERS_PER_TEAM));
-      return unique.slice(0, targetSize);
+      const count = Math.max(2, teamCount || 4);
+      const targetSize = Math.min(unique.length, Math.max(5, count * PLAYERS_PER_TEAM));
+
+      // Garante oferta equilibrada de todas as posições (PG, SG, SF, PF, C)
+      const byPos = { PG: [], SG: [], SF: [], PF: [], C: [] };
+      for (const p of unique) {
+        if (byPos[p.pos]) byPos[p.pos].push(p);
+      }
+      const minPerPos = Math.max(count + 1, Math.min(count + 2, Math.floor(targetSize / 5)));
+      const selected = [];
+      const chosenNames = new Set();
+
+      for (const pos of POSITIONS) {
+        const slice = (byPos[pos] || []).slice(0, minPerPos);
+        for (const p of slice) {
+          if (selected.length < targetSize) {
+            selected.push(p);
+            chosenNames.add(p.name);
+          }
+        }
+      }
+      for (const p of unique) {
+        if (selected.length >= targetSize) break;
+        if (!chosenNames.has(p.name)) {
+          selected.push(p);
+          chosenNames.add(p.name);
+        }
+      }
+      // Embaralha novamente a ordem final do leilão
+      for (let i = selected.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [selected[i], selected[j]] = [selected[j], selected[i]];
+      }
+      return selected;
     }
 
     function makeTeam(id, name, emoji, isBot) {
@@ -1764,6 +1822,20 @@
       return state.teams.find(t => t.id === myId) || state.teams.find(t => !t.isBot) || state.teams[0];
     }
 
+    function getPlayerByPos(team, pos) {
+      if (!team || !pos) return null;
+      return toArray(team.roster).find(rp => rp.pos === pos) || null;
+    }
+
+    function hasPosition(team, pos) {
+      return !!getPlayerByPos(team, pos);
+    }
+
+    function getEligibleTeamsForPlayer(player) {
+      if (!player) return [];
+      return state.teams.filter(t => toArray(t.roster).length < 5 && !hasPosition(t, player.pos));
+    }
+
     function getMaxAllowedBid(team) {
       if (!team) return 0;
       const slotsLeft = Math.max(0, 5 - toArray(team.roster).length);
@@ -1772,7 +1844,8 @@
       return state.antiInflation ? Math.min(byCap, ANTI_MAX_BID) : byCap;
     }
 
-    function getActiveParticipantsCount() {
+    function getActiveParticipantsCount(player = null) {
+      if (player) return getEligibleTeamsForPlayer(player).length;
       return state.teams.filter(t => toArray(t.roster).length < 5).length;
     }
 
@@ -1964,7 +2037,10 @@
                 </div>
                 <div class="text-[11px] text-slate-400 truncate">Host: ${escapeHtml(r.hostName || 'GM')} • ${players.length}/${r.maxTeams || 4} jogadores</div>
               </div>
-              <button onclick="joinOnlineRoom('${escapeHtml(code)}')" class="rounded-lg bg-sky-500 hover:bg-sky-400 px-3 py-1.5 text-xs font-black text-white keep-white transition shrink-0">Entrar</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isAdmin() ? `<button onclick="adminDeleteRoom('${escapeHtml(code)}')" class="rounded-lg bg-rose-700 hover:bg-rose-600 px-2.5 py-1.5 text-xs font-black text-white keep-white transition" title="Excluir sala">🗑️</button>` : ''}
+                <button onclick="joinOnlineRoom('${escapeHtml(code)}')" class="rounded-lg bg-sky-500 hover:bg-sky-400 px-3 py-1.5 text-xs font-black text-white keep-white transition">Entrar</button>
+              </div>
             </div>
           `;
         }).join('');
@@ -1972,6 +2048,118 @@
         showToast('Erro ao listar salas: ' + formatFirebaseError(err), 'error');
       });
     }
+
+    // =========================================================================
+    // FUNÇÕES DO PAINEL ADMIN (APAGAR PARTIDAS E EXPULSAR JOGADORES)
+    // =========================================================================
+    let adminRoomsUnsub = null;
+
+    window.toggleAdminModal = (show) => {
+      if (show && !isAdmin()) {
+        showToast('Acesso restrito ao administrador.', 'error');
+        return;
+      }
+      const m = document.getElementById('adminModal');
+      if (!m) return;
+      m.classList.toggle('hidden', !show);
+      m.classList.toggle('flex', show);
+      if (show) {
+        if (adminRoomsUnsub) adminRoomsUnsub();
+        adminRoomsUnsub = onValue(ref(db, 'rooms'), (snap) => {
+          const val = snap.val() || {};
+          const entries = Object.entries(val).filter(([, r]) => r);
+          const countEl = document.getElementById('adminRoomsCount');
+          if (countEl) countEl.textContent = `${entries.length} sala(s) no servidor`;
+          const listEl = document.getElementById('adminRoomsList');
+          if (!listEl) return;
+          if (!entries.length) {
+            listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-700 p-6 text-center text-xs text-slate-500">Nenhuma sala ativa no momento.</div>';
+            return;
+          }
+          listEl.innerHTML = entries.map(([code, r]) => {
+            const teams = toArray(r.teams);
+            const presenceIds = r.presence ? Object.keys(r.presence) : [];
+            const isPriv = !!(r.isPrivate || r.visibility === 'private');
+            return `
+              <div class="rounded-xl bg-slate-900/90 border border-slate-700 p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-display text-2xl leading-none text-sky-400 tracking-wider">${escapeHtml(code)}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-400">${escapeHtml(r.league || 'NBA')}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isPriv ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${isPriv ? '🔒 Privada' : '🌐 Pública'}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Fase: ${escapeHtml(r.phase || 'waiting')}</span>
+                    <span class="text-[10px] font-bold text-slate-400">${presenceIds.length} online</span>
+                  </div>
+                  <button onclick="adminDeleteRoom('${escapeHtml(code)}')" class="rounded-lg bg-rose-700 hover:bg-rose-600 px-3 py-1.5 text-[11px] font-black text-white keep-white transition">
+                    🗑️ Apagar Sala
+                  </button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${teams.map(t => `
+                    <div class="flex items-center gap-1.5 rounded-lg bg-slate-950/70 border border-slate-800 px-2 py-1 text-[11px]">
+                      <span>${escapeHtml(t.emoji || '🏀')}</span>
+                      <span class="font-bold text-white">${escapeHtml(t.name)}</span>
+                      <span class="text-[9px] text-slate-400">${t.isBot ? 'Bot' : 'GM'}</span>
+                      ${!t.isBot && t.id !== currentUser?.uid ? `<button onclick="adminKickPlayer('${escapeHtml(code)}', '${escapeHtml(t.id)}')" class="text-rose-400 hover:text-rose-300 font-black ml-1" title="Remover jogador">&times;</button>` : ''}
+                    </div>
+                  `).join('') || '<span class="text-[11px] text-slate-500">Sem jogadores</span>'}
+                </div>
+              </div>
+            `;
+          }).join('');
+        });
+      } else if (adminRoomsUnsub) {
+        adminRoomsUnsub();
+        adminRoomsUnsub = null;
+      }
+    };
+
+    window.adminDeleteRoom = async (code) => {
+      if (!isAdmin() || !code) return;
+      try {
+        await remove(ref(db, 'rooms/' + code));
+        showToast(`Sala ${code} apagada com sucesso!`, 'success');
+      } catch (e) {
+        showToast('Erro ao apagar sala: ' + formatFirebaseError(e), 'error');
+      }
+    };
+
+    window.adminKickPlayer = async (code, targetUid) => {
+      if (!isAdmin() || !code || !targetUid) return;
+      try {
+        const snap = await get(ref(db, 'rooms/' + code));
+        if (!snap.exists()) return;
+        const r = snap.val();
+        await remove(ref(db, `rooms/${code}/presence/${targetUid}`)).catch(() => {});
+        if (r.phase === 'waiting') {
+          await remove(ref(db, `rooms/${code}/teams/${targetUid}`));
+        } else if (r.teams && r.teams[targetUid]) {
+          await update(ref(db, `rooms/${code}/teams/${targetUid}`), { isBot: true });
+        }
+        showToast(`Jogador removido da sala ${code}.`, 'info');
+      } catch (e) {
+        showToast('Erro ao remover jogador: ' + formatFirebaseError(e), 'error');
+      }
+    };
+
+    window.adminClearEmptyRooms = async () => {
+      if (!isAdmin()) return;
+      try {
+        const snap = await get(ref(db, 'rooms'));
+        const val = snap.val() || {};
+        let removed = 0;
+        for (const [code, r] of Object.entries(val)) {
+          const presenceIds = r && r.presence ? Object.keys(r.presence) : [];
+          if (!presenceIds.length) {
+            await remove(ref(db, 'rooms/' + code));
+            removed++;
+          }
+        }
+        showToast(`${removed} sala(s) vazia(s) removida(s).`, 'success');
+      } catch (e) {
+        showToast('Erro ao limpar salas: ' + formatFirebaseError(e), 'error');
+      }
+    };
 
     window.createOnlineRoom = async () => {
       if (!currentUser) {
@@ -2136,13 +2324,17 @@
           let html = '';
           for (let i = 0; i < total; i++) {
             const t = teamsArr[i];
+            const canKick = t && (isAdmin() || isHost) && t.id !== currentUser?.uid && !t.isBot;
             html += t ? `
-              <div class="rounded-xl bg-slate-900 border border-emerald-500/40 p-3 flex items-center gap-3">
-                <span class="text-2xl">${t.emoji}</span>
-                <div class="min-w-0">
-                  <div class="text-sm font-black text-white truncate">${escapeHtml(t.name)}</div>
-                  <div class="text-[10px] font-bold text-emerald-400">${t.id === effectiveHostId ? '👑 Anfitrião' : 'Conectado'}</div>
+              <div class="rounded-xl bg-slate-900 border border-emerald-500/40 p-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="text-2xl">${t.emoji}</span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-black text-white truncate">${escapeHtml(t.name)}</div>
+                    <div class="text-[10px] font-bold text-emerald-400">${t.id === effectiveHostId ? '👑 Anfitrião' : 'Conectado'}</div>
+                  </div>
                 </div>
+                ${canKick ? `<button onclick="adminKickPlayer('${escapeHtml(code)}', '${escapeHtml(t.id)}')" class="rounded-lg bg-rose-700/80 hover:bg-rose-600 px-2 py-1 text-[10px] font-black text-white keep-white shrink-0">Expulsar</button>` : ''}
               </div>` : `
               <div class="rounded-xl bg-slate-900/40 border border-dashed border-slate-700 p-3 flex items-center gap-3 text-slate-500">
                 <span class="text-xl">🤖</span>
@@ -2396,7 +2588,8 @@
     }
 
     function shouldAutoResolveRound() {
-      const activeTeams = state.teams.filter(t => toArray(t.roster).length < 5);
+      const p = state.pool[state.currentPlayerIndex];
+      const activeTeams = getEligibleTeamsForPlayer(p);
       if (!activeTeams.length) return true;
       const passedSet = new Set(state.passedIds || []);
       if (!state.currentBidderId) {
@@ -2417,16 +2610,17 @@
         const p = state.pool[state.currentPlayerIndex];
         if (!p) return;
 
+        // Apenas bots que ainda não têm a posição do jogador atual podem dar lance
         const bots = state.teams.filter(t =>
           t.isBot &&
           toArray(t.roster).length < 5 &&
+          !hasPosition(t, p.pos) &&
           !state.passedIds.includes(t.id) &&
           t.id !== state.currentBidderId
         );
         for (const bot of bots) {
-          const needsPos = !toArray(bot.roster).some(rp => rp.pos === p.pos);
           const maxB = getMaxAllowedBid(bot);
-          const target = Math.round(((p.ovr - 65) * 1.15) + (needsPos ? 4 : -4));
+          const target = Math.round(((p.ovr - 65) * 1.15) + 4);
           const capTarget = state.antiInflation ? Math.min(target, ANTI_MAX_BID) : target;
           const nextBid = state.currentBidderId ? state.currentBid + 1 : 1;
 
@@ -2444,8 +2638,13 @@
     function applyBid(teamId, amount) {
       if (isResolving || state.phase !== 'auction') return false;
       const team = state.teams.find(t => t.id === teamId);
+      const p = state.pool[state.currentPlayerIndex];
       if (!team || toArray(team.roster).length >= 5) {
         if (team && !team.isBot) showToast('Seu elenco de 5 titulares já está completo!', 'error');
+        return false;
+      }
+      if (p && hasPosition(team, p.pos)) {
+        if (!team.isBot) showToast(`Trava de posição: você já tem um(a) ${p.pos} no elenco!`, 'error');
         return false;
       }
       if (state.passedIds.includes(teamId)) {
@@ -2505,10 +2704,12 @@
 
     function applyPass(teamId) {
       if (isResolving || state.phase !== 'auction') return;
+      const p = state.pool[state.currentPlayerIndex];
+      const team = state.teams.find(t => t.id === teamId);
+      if (p && team && hasPosition(team, p.pos)) return;
       if (state.passedIds.includes(teamId)) return;
       if (state.currentBidderId === teamId) return;
 
-      const team = state.teams.find(t => t.id === teamId);
       if (gameMode === 'online' && roomCode) {
         const nextPassed = [...state.passedIds, teamId];
         update(ref(db, `rooms/${roomCode}/passedIds`), { [teamId]: true }).catch((err) => {
@@ -2577,18 +2778,35 @@
 
       if (!skipped && state.currentBidderId) {
         const winner = nextTeams.find(t => t.id === state.currentBidderId);
-        if (winner) {
+        if (winner && !hasPosition(winner, p.pos)) {
           winner.budget = Math.max(0, (winner.budget || 0) - state.currentBid);
           winner.roster.push({ ...p, salary: state.currentBid });
           nextLog.unshift(`🔨 ${winner.emoji} ${winner.name} arrematou ${p.name} por $${state.currentBid}M!`);
+        } else {
+          nextLog.unshift(`⏭️ ${p.name} pulado automaticamente.`);
         }
       } else {
-        nextLog.unshift(`⏭️ Todos passaram em ${p.name}. Avançando automático!`);
+        const hadEligible = nextTeams.some(t => toArray(t.roster).length < 5 && !hasPosition(t, p.pos));
+        nextLog.unshift(hadEligible
+          ? `⏭️ Todos os elegíveis passaram em ${p.name}. Avançando automático!`
+          : `🔒 Todos os times já têm ${p.pos}. ${p.name} pulado automaticamente!`);
       }
       if (nextLog.length > 30) nextLog.length = 30;
 
       const allFull = nextTeams.every(t => toArray(t.roster).length >= 5);
-      const nextIdx = state.currentPlayerIndex + 1;
+      let nextIdx = state.currentPlayerIndex + 1;
+
+      // Pula automaticamente jogadores cuja posição já foi preenchida por todos os times incompletos
+      if (!allFull) {
+        while (nextIdx < state.pool.length) {
+          const cand = state.pool[nextIdx];
+          const anyNeeds = nextTeams.some(t => toArray(t.roster).length < 5 && !hasPosition(t, cand.pos));
+          if (anyNeeds) break;
+          nextLog.unshift(`🔒 Todos os times já têm ${cand.pos}. ${cand.name} pulado.`);
+          nextIdx++;
+        }
+        if (nextLog.length > 30) nextLog.length = 30;
+      }
 
       if (allFull || nextIdx >= state.pool.length) {
         const draftedNames = new Set(nextTeams.flatMap(t => toArray(t.roster).map(x => x.name)));
@@ -2715,7 +2933,10 @@
 
       const bidder = state.teams.find(t => t.id === state.currentBidderId);
       document.getElementById('currentBidderName').textContent = bidder ? `${bidder.emoji} ${bidder.name}` : 'Ninguém ainda';
-      document.getElementById('passCountText').textContent = `Passaram: ${state.passedIds.length}/${getActiveParticipantsCount()}`;
+
+      const eligibleTeams = getEligibleTeamsForPlayer(p);
+      const passedEligibleCount = eligibleTeams.filter(t => state.passedIds.includes(t.id)).length;
+      document.getElementById('passCountText').textContent = `Elegíveis (${p.pos}): ${eligibleTeams.length} • Passaram: ${passedEligibleCount}/${eligibleTeams.length}`;
 
       const me = getMyTeam();
       const maxB = getMaxAllowedBid(me);
@@ -2723,8 +2944,10 @@
       const base = state.currentBidderId ? state.currentBid : 0;
       const isMeLeading = !!(me && state.currentBidderId === me.id);
       const hasMePassed = !!(me && state.passedIds.includes(me.id));
+      const existingPosPlayer = me ? getPlayerByPos(me, p.pos) : null;
+      const hasMePos = !!existingPosPlayer;
       const isMyRosterFull = !!(me && toArray(me.roster).length >= 5);
-      const disableBid = !me || isMeLeading || hasMePassed || isMyRosterFull || minB > maxB;
+      const disableBid = !me || isMeLeading || hasMePassed || hasMePos || isMyRosterFull || minB > maxB;
 
       [1, 3, 5].forEach(inc => {
         const el = document.getElementById('bidBtn' + inc);
@@ -2740,10 +2963,11 @@
         if (el) el.disabled = disableBid;
       });
       const passBtn = document.getElementById('passBtn');
-      if (passBtn) passBtn.disabled = !me || isMeLeading || hasMePassed || isMyRosterFull;
+      if (passBtn) passBtn.disabled = !me || isMeLeading || hasMePassed || hasMePos || isMyRosterFull;
 
       document.getElementById('bidHint').textContent = !me ? ''
         : isMyRosterFull ? '✅ Seu elenco de 5 titulares já está completo!'
+        : hasMePos ? `🔒 Você já tem um(a) ${p.pos} no elenco (${existingPosPlayer.name})! Indisponível comprar outro.`
         : hasMePassed ? '⏭️ Você passou neste jogador e está bloqueado até o próximo.'
         : isMeLeading ? '🔥 Você está com o maior lance! Aguarde outro GM cobrir.'
         : minB > maxB ? `⚠️ Sem saldo suficiente para cobrir ($${minB}M > teto $${maxB}M). Clique em Passar.`
@@ -2764,6 +2988,7 @@
         const slots = mapRosterToSlots(roster);
         const isLeading = state.currentBidderId === t.id;
         const hasPassed = state.passedIds.includes(t.id);
+        const hasTeamPos = p ? hasPosition(t, p.pos) : false;
         const isFull = roster.length >= 5;
         const isMe = t.id === myId;
         const pct = Math.max(0, Math.min(100, Math.round(((t.budget || 0) / CAP) * 100)));
@@ -2773,9 +2998,11 @@
           ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">🔥 MAIOR LANCE</span>'
           : isFull
             ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400">✅ COMPLETO</span>'
-            : hasPassed
-              ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400">⏭️ PASSOU</span>'
-              : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Ativo</span>';
+            : hasTeamPos
+              ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">🔒 JÁ TEM ${escapeHtml(p.pos)}</span>`
+              : hasPassed
+                ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400">⏭️ PASSOU</span>'
+                : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Ativo</span>';
 
         const slotsHtml = POSITIONS.map(pos => {
           const rp = slots[pos];
@@ -2929,17 +3156,22 @@
 
       document.getElementById('tradeTargetBudget').textContent = `Saldo: $${targetTeam ? targetTeam.budget : 0}M`;
       document.getElementById('tradeCashInInput').max = String(targetTeam ? targetTeam.budget : 0);
+      const selectedMyPlayer = (tradeSelectedMyIdx !== null) ? myRoster[tradeSelectedMyIdx] : null;
       document.getElementById('tradeTargetRosterList').innerHTML = targetRoster.map((rp, i) => {
         const active = tradeSelectedTargetIdx === i;
+        const posConflict = selectedMyPlayer && targetTeam
+          ? !canSwapMaintainPositions(me, targetTeam, selectedMyPlayer, rp).ok
+          : false;
         return `
           <button type="button" onclick="selectTradeTargetPlayer(${i})" class="w-full text-left rounded-xl p-2.5 border transition flex items-center justify-between gap-2 ${
             active
-              ? 'bg-sky-500/20 border-sky-500 shadow-lg shadow-sky-500/10'
+              ? (posConflict ? 'bg-rose-500/20 border-rose-500' : 'bg-sky-500/20 border-sky-500 shadow-lg shadow-sky-500/10')
               : 'bg-slate-950/60 border-slate-700/80 hover:border-sky-500/50'
           }">
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-sky-600 text-white keep-white shrink-0">${escapeHtml(rp.pos)}</span>
               <span class="text-xs font-bold text-white truncate">${escapeHtml(rp.name)}</span>
+              ${posConflict ? '<span class="text-[10px] shrink-0" title="Duplicaria posição">🔒</span>' : ''}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-[11px] font-extrabold text-emerald-400">${state.fogOfWar ? '??' : rp.ovr}</span>
@@ -3017,6 +3249,17 @@
         return;
       }
 
+      const posCheck = canSwapMaintainPositions(me, targetTeam, myP, targetP);
+      if (!posCheck.ok) {
+        badge.textContent = '🔒 Posição Duplicada';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300';
+        bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
+        bar.style.width = '50%';
+        summary.textContent = `⚠️ ${posCheck.error} Troque atletas da mesma posição (${myP.pos} ⇄ ${myP.pos}) ou por vaga aberta.`;
+        btn.disabled = true;
+        return;
+      }
+
       btn.disabled = false;
       btn.textContent = targetTeam.isBot ? 'Propor ao Bot 🤖' : 'Enviar Proposta 🤝';
       const cashTxtOut = cashOut > 0 ? ` + $${cashOut}M` : '';
@@ -3060,21 +3303,41 @@
       if (countOfOfferedPos === 0) posBonus += 2.2;
       if (countOfReqPos <= 1 && offeredPlayer.pos !== requestedPlayer.pos) posBonus -= 1.5;
 
-      const valueReceivedByBot = offeredPlayer.ovr + (cashOut * 0.45) + posBonus;
-      const valueGivenByBot = requestedPlayer.ovr + (cashIn * 0.45);
-      const gap = valueGivenByBot - valueReceivedByBot;
+      const posCheck = canSwapMaintainPositions(fromTeam, toTeam, offeredPlayer, requestedPlayer);
+      if (!posCheck.ok) {
+        return { accepted: false, reason: `${toTeam.name} recusou: ${posCheck.error}` };
+      }
 
-      if (gap <= 0.8) {
-        return { accepted: true, reason: 'Troca aceita pelo Bot!' };
+      if ((toTeam.budget || 0) - cashIn + cashOut < 0) {
+        return { accepted: false, reason: `${toTeam.name} não tem saldo suficiente para essa compensação.` };
       }
-      if (state.fogOfWar) {
-        return { accepted: false, reason: 'Proposta recusada: o bot considerou o valor insuficiente.' };
+
+      const botReceives = offeredPlayer.ovr + cashOut * 0.45;
+      const botGives = requestedPlayer.ovr + cashIn * 0.45;
+      const score = (botReceives - botGives) + posBonus;
+
+      if (score >= -0.3) {
+        return { accepted: true };
       }
-      const neededCash = Math.max(1, Math.ceil((gap - 0.8) / 0.45));
+      const needMore = Math.ceil((Math.abs(score) + 0.3) / 0.45);
       return {
         accepted: false,
-        reason: `Proposta recusada! O bot pediu mais valor (cerca de +$${neededCash}M ou um jogador melhor).`
+        reason: `${toTeam.emoji} ${toTeam.name} recusou a troca! Tente oferecer um atleta melhor ou +$${Math.max(1, needMore)}M.`
       };
+    }
+
+    function canSwapMaintainPositions(fromTeam, toTeam, offeredPlayer, requestedPlayer) {
+      if (!offeredPlayer || !requestedPlayer) return { ok: false, error: 'Jogadores inválidos.' };
+      if (offeredPlayer.pos === requestedPlayer.pos) return { ok: true };
+      const fromHasReq = toArray(fromTeam.roster).some(p => p.name !== offeredPlayer.name && p.pos === requestedPlayer.pos);
+      if (fromHasReq) {
+        return { ok: false, error: `${fromTeam.name} já possui outro ${requestedPlayer.pos} no elenco!` };
+      }
+      const toHasOff = toArray(toTeam.roster).some(p => p.name !== requestedPlayer.name && p.pos === offeredPlayer.pos);
+      if (toHasOff) {
+        return { ok: false, error: `${toTeam.name} já possui outro ${offeredPlayer.pos} no elenco!` };
+      }
+      return { ok: true };
     }
 
     function performRosterSwap(teamsArr, fromId, toId, offeredName, requestedName, cashOut, cashIn) {
@@ -3088,6 +3351,10 @@
       const tIdx = toR.findIndex(p => p.name === requestedName);
       if (fIdx === -1 || tIdx === -1) {
         return { ok: false, error: 'Um dos jogadores envolvidos já foi trocado.' };
+      }
+      const posCheck = canSwapMaintainPositions(fromT, toT, fromR[fIdx], toR[tIdx]);
+      if (!posCheck.ok) {
+        return { ok: false, error: posCheck.error };
       }
       if ((fromT.budget || 0) - cashOut + cashIn < 0 || (toT.budget || 0) - cashIn + cashOut < 0) {
         return { ok: false, error: 'Saldo insuficiente para concluir a compensação em $M.' };
@@ -3116,6 +3383,12 @@
       const offeredPlayer = toArray(me.roster)[tradeSelectedMyIdx];
       const requestedPlayer = toArray(targetTeam.roster)[tradeSelectedTargetIdx];
       if (!offeredPlayer || !requestedPlayer) return;
+
+      const posCheck = canSwapMaintainPositions(me, targetTeam, offeredPlayer, requestedPlayer);
+      if (!posCheck.ok) {
+        showToast(posCheck.error, 'error');
+        return;
+      }
 
       const { cashOut, cashIn } = getTradeCashValues();
       if (cashOut > (me.budget || 0)) { showToast('Você não tem saldo suficiente para enviar esse valor.', 'error'); return; }
@@ -3439,6 +3712,24 @@
     // =========================================================================
     // REPESCAGEM
     // =========================================================================
+    function canClaimWaiverPlayer(team, waiverPlayer, dropIdx) {
+      if (!team || !waiverPlayer) return { ok: false, reason: 'Indisponível' };
+      const roster = toArray(team.roster);
+      if (roster.length < 5) {
+        if (hasPosition(team, waiverPlayer.pos)) {
+          return { ok: false, reason: `Já tem ${waiverPlayer.pos}` };
+        }
+        return { ok: true, reason: '' };
+      }
+      const removed = roster[dropIdx];
+      if (removed && waiverPlayer.pos === removed.pos) return { ok: true, reason: '' };
+      const hasOtherSamePos = roster.some((rp, i) => i !== dropIdx && rp.pos === waiverPlayer.pos);
+      if (hasOtherSamePos) {
+        return { ok: false, reason: `Já tem ${waiverPlayer.pos}` };
+      }
+      return { ok: true, reason: '' };
+    }
+
     function renderWaivers() {
       const me = getMyTeam();
       const myRoster = me ? toArray(me.roster) : [];
@@ -3480,19 +3771,28 @@
       const pool = toArray(state.waiverPool);
       const countEl = document.getElementById('waiverPoolCount');
       if (countEl) countEl.textContent = `${pool.length} disponíveis`;
-      grid.innerHTML = pool.map((p, idx) => `
-        <div class="rounded-xl bg-slate-900/90 border border-slate-700 p-3 space-y-2">
+      grid.innerHTML = pool.map((p, idx) => {
+        const dropIdx = waiverSelectedDropIdx !== null ? waiverSelectedDropIdx : 0;
+        const posCheck = canClaimWaiverPlayer(me, p, dropIdx);
+        const canAfford = !!(me && me.budget >= 2);
+        const btnDisabled = !canAfford || !posCheck.ok;
+        const btnLabel = !posCheck.ok
+          ? `🔒 ${posCheck.reason}`
+          : (myRoster.length < 5 ? `Preenche ${p.pos} (-$2M)` : `Trocar por ${p.pos} (-$2M)`);
+        return `
+        <div class="rounded-xl bg-slate-900/90 border ${posCheck.ok ? 'border-slate-700' : 'border-slate-800 opacity-75'} p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-white keep-white">${p.pos}</span>
             <span class="text-xs font-extrabold text-emerald-400">OVR ${state.fogOfWar ? '??' : p.ovr}</span>
           </div>
           <div class="text-sm font-black text-white truncate">${escapeHtml(p.name)}</div>
           <div class="text-[11px] text-slate-400">${escapeHtml(p.team)} • ${escapeHtml(p.league || state.league)}</div>
-          <button onclick="claimWaiver(${idx})" class="w-full rounded-lg bg-sky-600 hover:bg-sky-500 py-1.5 text-xs font-bold text-white keep-white transition" ${!me || me.budget < 2 ? 'disabled' : ''}>
-            ${myRoster.length < 5 ? 'Contratar (-$2M)' : 'Trocar Selecionado (-$2M)'}
+          <button onclick="claimWaiver(${idx})" class="w-full rounded-lg ${posCheck.ok ? 'bg-sky-600 hover:bg-sky-500' : 'bg-slate-800'} py-1.5 text-xs font-bold text-white keep-white transition" ${btnDisabled ? 'disabled' : ''}>
+            ${btnLabel}
           </button>
         </div>
-      `).join('') || '<div class="text-sm text-slate-400 col-span-full text-center py-6">Nenhum jogador disponível na repescagem.</div>';
+      `;
+      }).join('') || '<div class="text-sm text-slate-400 col-span-full text-center py-6">Nenhum jogador disponível na repescagem.</div>';
     }
 
     window.selectWaiverDrop = (idx) => {
@@ -3505,12 +3805,17 @@
       const p = state.waiverPool[idx];
       if (!me || !p || me.budget < 2) return;
       me.roster = toArray(me.roster);
+      const dropIdx = waiverSelectedDropIdx !== null && me.roster[waiverSelectedDropIdx] ? waiverSelectedDropIdx : 0;
+      const posCheck = canClaimWaiverPlayer(me, p, dropIdx);
+      if (!posCheck.ok) {
+        showToast(`Trava de posição: você já possui ${p.pos} no elenco!`, 'error');
+        return;
+      }
       let msg = '';
       if (me.roster.length < 5) {
         me.roster.push({ ...p, salary: 2 });
         msg = `Contratou ${p.name} por $2M!`;
       } else {
-        const dropIdx = waiverSelectedDropIdx !== null && me.roster[waiverSelectedDropIdx] ? waiverSelectedDropIdx : 0;
         const removed = me.roster.splice(dropIdx, 1)[0];
         me.roster.push({ ...p, salary: 2 });
         waiverSelectedDropIdx = null;
