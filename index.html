@@ -1533,7 +1533,7 @@
       { id: 'switch', icon: '🔁', label: 'Troca Tudo', desc: 'Marca perímetro; sofre p/ Garrafão.' }
     ];
 
-    // Banco de jogadores (p = pos, n = nome, t = time, o = ovr, a = atk, d = def, lg = liga, tr = trait)
+    // Banco de jogadores (p = pos, n = nome, t = time, o = ovr, a = atk, d = def, tr = trait)
     const RAW_PLAYERS = {
       NBA: [
         // PG
@@ -1834,12 +1834,15 @@
     let tradeSelectedMyIdx = null;
     let tradeSelectedTargetTeamId = null;
     let tradeSelectedTargetIdx = null;
+    let botTradeOffersSent = 0;
     let waiverModeChoice = {}; // { lotId: 'sixth' | 'replace' }
     let prevMyWaiverLots = {};
     let outbidWaiverLots = {};
     let dismissedWatchPartyMatchId = null;
     let suspenseAutoCloseTimer = null;
-    let lastMatchResultForBox = null;
+    let suspenseAnimInt = null;
+    let suspenseRevealSeq = 0;
+    let draftRevealDelayTimer = null;
 
     // Firebase optional
     let syncBackend = 'local'; // 'local' | 'firebase'
@@ -2419,13 +2422,11 @@
 
       shuffleCopy(base).forEach(p => { if (byPos[p.pos]) byPos[p.pos].push(p); });
 
-      // Garante atletas suficientes por posição (titulares + repescagem)
       const perPosNeed = Math.max(teamCount + 3, 6);
       const picked = [];
 
       POSITIONS.forEach(pos => {
         const list = shuffleCopy(byPos[pos]).sort((a, b) => b.ovr - a.ovr);
-        // Mistura estrelas e jogadores intermediários/comuns
         const top = list.slice(0, Math.ceil(perPosNeed * 0.6));
         const rest = shuffleCopy(list.slice(Math.ceil(perPosNeed * 0.6)));
         const chosen = [...top, ...rest].slice(0, perPosNeed);
@@ -2433,7 +2434,6 @@
           if (!usedIds.has(p.id)) { usedIds.add(p.id); picked.push(p); }
         });
 
-        // Se a liga menor precisar de mais atletas em 10-12 times, completa sem repetir
         let countHere = picked.filter(p => p.pos === pos).length;
         if (countHere < perPosNeed) {
           const extras = shuffleCopy(allFallback.filter(x => x.pos === pos && !usedIds.has(x.id)));
@@ -2454,7 +2454,6 @@
         picked.push(nxt);
       }
 
-      // Sorteio totalmente aleatório: o próximo atleta é sempre uma surpresa às escuras
       return shuffleCopy(picked);
     }
 
@@ -2466,6 +2465,7 @@
       clearInterval(waiverTimerInt); waiverTimerInt = null;
       clearTimeout(botWaiverTimeout); botWaiverTimeout = null;
       clearInterval(strategyTimerInt); strategyTimerInt = null;
+      clearTimeout(draftRevealDelayTimer); draftRevealDelayTimer = null;
     }
 
     function showScreen(phase) {
@@ -2565,6 +2565,7 @@
     function resetSessionUiState() {
       prevMyWaiverLots = {}; outbidWaiverLots = {}; waiverModeChoice = {};
       tradeSelectedMyIdx = null; tradeSelectedTargetTeamId = null; tradeSelectedTargetIdx = null;
+      botTradeOffersSent = 0;
       lastStructSig = ''; lastKnownAuctionIdx = -1; lastKnownRevealId = null;
       dismissedWatchPartyMatchId = null;
     }
@@ -2766,24 +2767,49 @@
         playoffs: raw.playoffs || { semis: [], final: null, finalSeries: [], champion: null, awards: null }
       };
       const prevPhase = state.phase;
+      const prevPlayerIdx = state.currentPlayerIndex;
+      const prevWaiverRound = state.waiverRound;
+      const prevAuctionActionSig = `${state.currentPlayerIndex}|${state.currentBidderId}|${state.currentBid}|${toArray(state.capContestIds).length}|${Object.keys(state.blindBids || {}).length}|${toArray(state.passedIds).length}`;
+      const hadNewReveal = !!(normalized.lastReveal && normalized.lastReveal.id && normalized.lastReveal.id !== lastKnownRevealId);
       state = normalized;
 
-      if (state.lastReveal && state.lastReveal.id && state.lastReveal.id !== lastKnownRevealId) {
+      if (hadNewReveal) {
         lastKnownRevealId = state.lastReveal.id;
         showRevealModal(state.lastReveal);
+      }
+
+      if (state.waiverRound !== prevWaiverRound) {
+        outbidWaiverLots = {};
+        prevMyWaiverLots = {};
+        waiverModeChoice = {};
       }
 
       const sig = computeStructSignature(state);
       const changed = sig !== lastStructSig || prevPhase !== state.phase;
       lastStructSig = sig;
+      const nextAuctionActionSig = `${state.currentPlayerIndex}|${state.currentBidderId}|${state.currentBid}|${toArray(state.capContestIds).length}|${Object.keys(state.blindBids || {}).length}|${toArray(state.passedIds).length}`;
 
       if (prevPhase !== state.phase) {
         clearAllTimers();
+        if (state.phase === 'waivers') {
+          outbidWaiverLots = {};
+          prevMyWaiverLots = {};
+          waiverModeChoice = {};
+        }
         showScreen(state.phase);
         if (state.phase === 'auction') { startAuctionTimer(); scheduleBots(); }
-        else if (state.phase === 'trade') { startTradeTimer(); scheduleBotTrades(); }
+        else if (state.phase === 'trade') { botTradeOffersSent = 0; startTradeTimer(); scheduleBotTrades(); }
         else if (state.phase === 'waivers') { startWaiverTimer(); scheduleBotWaivers(); }
         else if (state.phase === 'strategy') { startStrategyTimer(); }
+      } else if (isHostOrAdminInteract() && !state.paused) {
+        if (state.phase === 'auction' && !isResolving && nextAuctionActionSig !== prevAuctionActionSig) {
+          const revealDelay = (hadNewReveal && state.currentPlayerIndex !== prevPlayerIdx)
+            ? getRevealDelayMs(state.lastReveal)
+            : 0;
+          scheduleBots(revealDelay);
+        } else if (state.phase === 'waivers' && state.waiverRound !== prevWaiverRound) {
+          scheduleBotWaivers();
+        }
       }
 
       if (changed) {
@@ -3120,7 +3146,6 @@
       else if (mode !== 'blind' && iAmLeader) statusNote.textContent = '👑 Você está liderando este leilão!';
       else statusNote.textContent = `Máximo permitido agora: $${maxAff}M${mode === 'off' ? ' (Livre)' : ' (reservando $1M/vaga)'}.`;
 
-      // Mobile Quick Bar
       const mobAct = document.getElementById('mobileBarActions');
       if (mobAct) {
         mobAct.innerHTML = mode === 'lottery' && state.currentBidderId && curBid >= ANTI_CAP_AMOUNT
@@ -3130,7 +3155,6 @@
              <button type="button" onclick="passCurrentPlayer()" ${passBtn.disabled ? 'disabled' : ''} class="rounded-lg bg-slate-800 border border-slate-600 px-2.5 py-1.5 font-black text-white">P</button>`;
       }
 
-      // Meu Quinteto
       document.getElementById('aucMyTeamName').textContent = me ? `${me.emoji} ${me.name}` : 'Espectador';
       document.getElementById('aucMySlotsCount').textContent = me ? `${toArray(me.roster).length} / 5 vagas` : '—';
       document.getElementById('aucMyRosterGrid').innerHTML = POSITIONS.map(pos => {
@@ -3144,11 +3168,10 @@
         return `<div class="rounded-xl border border-emerald-500/35 bg-slate-900 p-2.5">
           <div class="flex items-center justify-between text-[10px] font-black"><span class="text-orange-400">${pos}</span><span class="text-emerald-400">$${pl.salary}M</span></div>
           <div class="text-xs font-extrabold text-white truncate mt-0.5">${escapeHtml(pl.name)}</div>
-          <div class="text-[10px] text-slate-400">OVR ${state.fogOfWar && !isAdminMode ? '?' : pl.ovr}</div>
+          <div class="text-[10px] text-slate-400">OVR ${isPlayerRevealedForMe(pl) ? pl.ovr : '?'}</div>
         </div>`;
       }).join('');
 
-      // Todos os Times
       document.getElementById('auctionTeamsGrid').innerHTML = teams.map(t => {
         const arch = t.isBot ? getBotArchetype(t) : null;
         const ros = toArray(t.roster);
@@ -3170,7 +3193,6 @@
         </div>`;
       }).join('');
 
-      // Log
       document.getElementById('auctionLog').innerHTML = toArray(state.log).map(l => `<div class="py-0.5 border-b border-slate-800/70">${escapeHtml(l)}</div>`).join('');
       document.getElementById('chatModeBadge').textContent = gameMode === 'online' ? 'Online' : 'Local';
       renderChatInto('chatMessages');
@@ -3218,7 +3240,7 @@
           state.capContestIds = nextCap; state.timer = nextTimer; state.log = logs;
           renderAuction();
         }
-        checkAllEligibleDecided();
+        if (!checkAllEligibleDecided() && gameMode === 'solo') scheduleBots();
       } finally { isSubmittingBid = false; }
     };
 
@@ -3244,7 +3266,7 @@
           showToast(`Envelope selado em $${amount}M!`, 'success');
           if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { blindBids: nextBlind, log: logs });
           else { state.blindBids = nextBlind; state.log = logs; renderAuction(); }
-          checkAllEligibleDecided();
+          if (!checkAllEligibleDecided() && gameMode === 'solo') scheduleBots();
         } finally { isSubmittingBid = false; }
         return;
       }
@@ -3287,113 +3309,361 @@
       const logs = [`⏭️ ${me.emoji} ${me.name} passou ${p.name}.`, ...toArray(state.log)].slice(0, 30);
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { passedIds: nextPassed, log: logs });
       else { state.passedIds = nextPassed; state.log = logs; renderAuction(); }
-      checkAllEligibleDecided();
+      if (!checkAllEligibleDecided() && !botAuctionTimeout) scheduleBots();
     };
 
-    function estimateBotValue(bot, player) {
-      const arch = bot.archetype || 'moneyball';
-      let base = Math.max(1, (player.ovr - 71) * 1.45);
-      if (arch === 'star') base = player.ovr >= 90 ? base * 1.28 : base * 0.85;
-      else if (arch === 'moneyball') base = player.ovr >= 90 ? base * 0.9 : base * 1.08;
-      else if (arch === 'defense') base *= 0.88 + (player.def / 100) * 0.25;
-      else if (arch === 'sniper') base *= 0.88 + (player.atk / 100) * 0.25;
-      const rosterLen = toArray(bot.roster).length;
-      const slotsLeft = Math.max(1, 5 - rosterLen);
-      const budgetRatio = (bot.budget || 0) / (slotsLeft * 20);
-      base *= Math.max(0.55, Math.min(1.25, budgetRatio));
-      return Math.round(Math.max(1, base + (Math.random() * 4 - 2)));
+    // Tempo de respiro para bots quando há animação de Roleta ou Vickrey
+    function getRevealDelayMs(rev) {
+      if (!rev) return 0;
+      if (rev.type === 'blind') return Math.min(3400, 700 + (rev.envelopes?.length || 2) * 380);
+      return 2300;
     }
 
-    function scheduleBots() {
+    // Ruído determinístico [-1, 1] para consistência sob Neblina
+    function seededBotNoise(seedStr) {
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return ((h >>> 0) / 4294967295) * 2 - 1;
+    }
+
+    function getBotPerceivedPlayer(bot, player) {
+      if (!state.fogOfWar || toArray(bot.scoutedPlayers).includes(player.id)) {
+        return { ovr: player.ovr, atk: player.atk, def: player.def, exact: true };
+      }
+      const low = Math.max(65, Math.floor((player.ovr - 2) / 3) * 3);
+      const high = Math.min(99, low + 6);
+      const noise = seededBotNoise(`${bot.id}_${player.id}`);
+      const estOvr = Math.max(low, Math.min(high, Math.round(player.ovr + noise * 3)));
+      const delta = estOvr - player.ovr;
+      return {
+        ovr: estOvr,
+        atk: Math.max(60, Math.min(99, Math.round(player.atk + delta))),
+        def: Math.max(60, Math.min(99, Math.round(player.def + delta))),
+        exact: false
+      };
+    }
+
+    function calcBotChemistryGain(bot, player) {
+      const starters = toArray(bot.roster).slice(0, 5);
+      let gain = 0;
+      if (player.team && player.team !== 'FA' && starters.some(r => r.team === player.team)) {
+        gain += 3.2;
+      }
+      const sameLgCount = starters.filter(r => r.league === player.league).length;
+      if (sameLgCount === 2) gain += 2.2;
+      return gain;
+    }
+
+    function getPoolScarcityFactor(pos) {
+      const remaining = toArray(state.pool).slice(state.currentPlayerIndex + 1).filter(x => x.pos === pos).length;
+      const demand = toArray(state.teams).filter(t => toArray(t.roster).length < 5 && !hasPosition(t, pos)).length;
+      if (demand <= 0) return 0;
+      const ratio = remaining / demand;
+      if (ratio <= 0.75) return 5.0;
+      if (ratio <= 1.2) return 2.8;
+      if (ratio <= 1.8) return 1.0;
+      if (ratio >= 3.2) return -1.2;
+      return 0;
+    }
+
+    function maxPreTaxBidForTotalValue(totalVal, capMax) {
+      let lo = 0;
+      let hi = Math.max(0, Math.floor(capMax));
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (calcTotalCost(mid, 'tax') <= totalVal) lo = mid;
+        else hi = mid - 1;
+      }
+      return lo;
+    }
+
+    function getBotTraitBonus(arch, trait) {
+      if (!trait) return 0;
+      if (arch === 'star' && ['Clutch', 'Dominante', 'Maestro'].includes(trait)) return 2.0;
+      if (arch === 'defense' && ['Muralha', 'Lockdown', 'Two-Way'].includes(trait)) return 3.2;
+      if (arch === 'sniper' && ['Sniper', 'Scorer', 'Clutch', 'Maestro'].includes(trait)) return 3.0;
+      if (arch === 'moneyball' && ['Two-Way', 'Versátil'].includes(trait)) return 2.0;
+      return 0.4;
+    }
+
+    function estimateBotValue(bot, player, mode = getInflationMode()) {
+      const arch = bot.archetype || 'moneyball';
+      const perceived = getBotPerceivedPlayer(bot, player);
+      const ovr = perceived.ovr;
+
+      const over70 = Math.max(0, ovr - 70);
+      let base = 1 + over70 * 0.78 + Math.pow(Math.max(0, ovr - 80), 1.48) * 0.56;
+
+      if (arch === 'star') {
+        base *= ovr >= 91 ? 1.24 : (ovr >= 88 ? 1.12 : (ovr <= 82 ? 0.78 : 0.94));
+      } else if (arch === 'moneyball') {
+        base *= ovr >= 92 ? 0.88 : (ovr >= 82 && ovr <= 89 ? 1.09 : 0.95);
+      } else if (arch === 'defense') {
+        const defRatio = (perceived.def * 0.65 + perceived.atk * 0.35) / Math.max(1, ovr);
+        base *= 0.86 + (defRatio - 0.86) * 1.15;
+      } else if (arch === 'sniper') {
+        const atkRatio = (perceived.atk * 0.68 + perceived.def * 0.32) / Math.max(1, ovr);
+        base *= 0.86 + (atkRatio - 0.86) * 1.15;
+      }
+
+      base += getBotTraitBonus(arch, player.trait);
+      base += calcBotChemistryGain(bot, player);
+      base += getPoolScarcityFactor(player.pos);
+
+      const rosterLen = toArray(bot.roster).length;
+      const slotsLeft = Math.max(1, 5 - rosterLen);
+      const spendable = getSpendableBudget(bot, mode);
+      const avgPerSlot = spendable / slotsLeft;
+      const budgetFactor = Math.max(0.5, Math.min(1.42, avgPerSlot / 20));
+      base *= budgetFactor;
+
+      if (slotsLeft === 1) {
+        const waiverReserve = ovr >= 89 ? 2 : Math.min(8, Math.floor(spendable * 0.2));
+        const pushTarget = Math.max(base, spendable - waiverReserve);
+        if (ovr >= 82) base = base * 0.55 + pushTarget * 0.45;
+      }
+
+      const personalTilt = seededBotNoise(`tilt_${bot.id}_${player.id}`) * 2.2;
+      const totalValue = Math.max(1, base + personalTilt);
+      const maxAff = getMaxAffordableBid(bot, mode);
+
+      if (mode === 'tax') {
+        return maxPreTaxBidForTotalValue(totalValue, maxAff);
+      }
+      if (mode === 'lottery') {
+        return Math.min(ANTI_CAP_AMOUNT, Math.min(maxAff, Math.round(totalValue)));
+      }
+      return Math.min(maxAff, Math.round(totalValue));
+    }
+
+    function evaluateBotAuctionMove(bot, player, mode) {
+      const maxAff = getMaxAffordableBid(bot, mode);
+      const perceived = getBotPerceivedPlayer(bot, player);
+      const maxBid = estimateBotValue(bot, player, mode);
+      const rosterLen = toArray(bot.roster).length;
+      const slotsLeft = Math.max(1, 5 - rosterLen);
+      const remainingSamePos = toArray(state.pool).slice(state.currentPlayerIndex + 1).filter(x => x.pos === player.pos).length;
+      const demandSamePos = toArray(state.teams).filter(t => toArray(t.roster).length < 5 && !hasPosition(t, player.pos)).length;
+
+      let shouldScout = false;
+      if (state.fogOfWar && !perceived.exact && Number(bot.scoutTokens || 0) > 0 && maxAff >= 12) {
+        if (perceived.ovr >= 84 || (slotsLeft <= 2 && perceived.ovr >= 80)) {
+          shouldScout = true;
+        }
+      }
+
+      const avoidWeakFinalSlot = (slotsLeft === 1 && perceived.ovr <= 77 && remainingSamePos > demandSamePos + 1 && maxAff >= 14);
+      const willOpen = maxAff >= 1 && maxBid >= 1 && !avoidWeakFinalSlot;
+      return { bot, perceived, maxAff, maxBid, willOpen, shouldScout };
+    }
+
+    function maybeBotChatQuip(bot, player, kind, amount) {
+      if (Math.random() > 0.22) return null;
+      const lines = kind === 'cap'
+        ? [`Não vou deixar ${player.name} escapar fácil! 🔥`, `Teto pago em ${player.name}! Boa sorte na roleta 🎲`, `${player.name} é nível MVP, vale cada centavo!`]
+        : [`$${amount}M em ${player.name}, excelente negócio!`, `Tô montando um esquadrão, respeitem! 😤`, `Segura esse lance em ${player.name}!`];
+      return { sender: bot.name, emoji: bot.emoji, text: lines[Math.floor(Math.random() * lines.length)], ts: Date.now() };
+    }
+
+    function scheduleBots(extraDelay = 0) {
       clearTimeout(botAuctionTimeout);
+      botAuctionTimeout = null;
       if (!isHostOrAdminInteract() || state.phase !== 'auction' || state.paused || isResolving) return;
       const p = getCurrentAuctionPlayer(); if (!p) return;
       const mode = getInflationMode();
+      const baseDelay = state.currentBidderId ? (950 + Math.random() * 1150) : (850 + Math.random() * 900);
 
       botAuctionTimeout = setTimeout(async () => {
-        if (state.phase !== 'auction' || state.paused || isResolving) return;
-        const curP = getCurrentAuctionPlayer(); if (!curP || curP.id !== p.id) return;
-        const teams = toArray(state.teams);
-        const passedIds = toArray(state.passedIds);
-        const blindBids = state.blindBids || {};
-        const capIds = toArray(state.capContestIds);
+        botAuctionTimeout = null;
+        try {
+          if (state.phase !== 'auction' || state.paused || isResolving) return;
+          const curP = getCurrentAuctionPlayer(); if (!curP || curP.id !== p.id) return;
+          const teams = toArray(state.teams).map(t => ({ ...t, roster: toArray(t.roster), scoutedPlayers: toArray(t.scoutedPlayers) }));
+          const passedIds = toArray(state.passedIds);
+          const blindBids = { ...(state.blindBids || {}) };
+          const capIds = toArray(state.capContestIds);
 
-        const eligibleBots = teams.filter(t => t.isBot && toArray(t.roster).length < 5 && !hasPosition(t, curP.pos) && !passedIds.includes(t.id));
+          const eligibleBots = teams.filter(t => t.isBot && t.roster.length < 5 && !hasPosition(t, curP.pos) && !passedIds.includes(t.id));
+          if (!eligibleBots.length) { checkAllEligibleDecided(); return; }
 
-        if (mode === 'blind') {
-          const pending = eligibleBots.filter(b => typeof blindBids[b.id] !== 'number');
-          if (!pending.length) { checkAllEligibleDecided(); return; }
-          const bot = pending[Math.floor(Math.random() * pending.length)];
-          const maxSpend = getSpendableBudget(bot, 'blind');
-          const val = Math.min(maxSpend, estimateBotValue(bot, curP));
-          if (val >= 1) {
-            const nextBlind = { ...blindBids, [bot.id]: val };
-            const logs = [`✉️ ${bot.emoji} ${bot.name} enviou um envelope secreto.`, ...toArray(state.log)].slice(0, 30);
-            if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { blindBids: nextBlind, log: logs });
-            else { state.blindBids = nextBlind; state.log = logs; renderAuction(); }
-          } else {
-            const nextPassed = [...passedIds, bot.id];
-            if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { passedIds: nextPassed });
-            else { state.passedIds = nextPassed; renderAuction(); }
+          const buildTeamsPatch = () => {
+            if (gameMode !== 'online') return teams;
+            const map = {}; teams.forEach(t => { map[t.id] = t; }); return map;
+          };
+
+          if (mode === 'blind') {
+            const pending = eligibleBots.filter(b => typeof blindBids[b.id] !== 'number');
+            if (!pending.length) { checkAllEligibleDecided(); return; }
+            const bot = pending[Math.floor(Math.random() * pending.length)];
+            let ev = evaluateBotAuctionMove(bot, curP, 'blind');
+            let scoutChanged = false;
+            if (ev.shouldScout) {
+              bot.scoutTokens = Math.max(0, Number(bot.scoutTokens || 0) - 1);
+              bot.scoutedPlayers = [...bot.scoutedPlayers, curP.id];
+              ev = evaluateBotAuctionMove(bot, curP, 'blind');
+              scoutChanged = true;
+            }
+            const spend = getSpendableBudget(bot, 'blind');
+            const val = Math.min(spend, ev.maxBid);
+            if (ev.willOpen && val >= 1) {
+              blindBids[bot.id] = val;
+              const logs = [`✉️ ${bot.emoji} ${bot.name} enviou um envelope secreto.`, ...toArray(state.log)].slice(0, 30);
+              const patch = { blindBids, log: logs };
+              if (scoutChanged) patch.teams = buildTeamsPatch();
+              if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+              else {
+                state.blindBids = blindBids; state.log = logs;
+                if (scoutChanged) state.teams = teams;
+                renderAuction();
+              }
+            } else {
+              const nextPassed = Array.from(new Set([...passedIds, bot.id]));
+              const logs = [`⏭️ ${bot.emoji} ${bot.name} passou ${curP.name}.`, ...toArray(state.log)].slice(0, 30);
+              const patch = { passedIds: nextPassed, log: logs };
+              if (scoutChanged) patch.teams = buildTeamsPatch();
+              if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+              else {
+                state.passedIds = nextPassed; state.log = logs;
+                if (scoutChanged) state.teams = teams;
+                renderAuction();
+              }
+            }
+            if (!checkAllEligibleDecided() && gameMode === 'solo') scheduleBots();
+            return;
           }
-          if (!checkAllEligibleDecided()) scheduleBots();
-          return;
-        }
 
-        const curBid = Number(state.currentBid || 1);
-        if (mode === 'lottery' && state.currentBidderId && curBid >= ANTI_CAP_AMOUNT) {
-          const candidates = eligibleBots.filter(b => !capIds.includes(b.id) && getSpendableBudget(b) >= ANTI_CAP_AMOUNT && estimateBotValue(b, curP) >= 34);
-          if (candidates.length) {
-            const bot = candidates[Math.floor(Math.random() * candidates.length)];
-            const nextCap = Array.from(new Set([...capIds, bot.id]));
-            const logs = [`🎲 ${bot.emoji} ${bot.name} igualou o teto ($${ANTI_CAP_AMOUNT}M) em ${curP.name}!`, ...toArray(state.log)].slice(0, 30);
-            if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { capContestIds: nextCap, log: logs });
-            else { state.capContestIds = nextCap; state.log = logs; renderAuction(); }
-            if (!checkAllEligibleDecided()) scheduleBots();
-          } else {
-            const nonCapBots = eligibleBots.filter(b => !capIds.includes(b.id));
-            if (nonCapBots.length) {
-              const nextPassed = Array.from(new Set([...passedIds, ...nonCapBots.map(b => b.id)]));
-              if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { passedIds: nextPassed });
-              else { state.passedIds = nextPassed; renderAuction(); }
+          const curBid = Number(state.currentBid || 1);
+
+          if (mode === 'lottery' && state.currentBidderId && curBid >= ANTI_CAP_AMOUNT) {
+            const candidates = eligibleBots
+              .filter(b => !capIds.includes(b.id) && getSpendableBudget(b) >= ANTI_CAP_AMOUNT)
+              .map(b => ({ bot: b, ev: evaluateBotAuctionMove(b, curP, 'lottery') }))
+              .filter(x => x.ev.perceived.ovr >= 90 || x.ev.maxBid >= ANTI_CAP_AMOUNT - 4);
+            if (candidates.length) {
+              const pick = candidates[Math.floor(Math.random() * candidates.length)];
+              const nextCap = Array.from(new Set([...capIds, pick.bot.id]));
+              const logs = [`🎲 ${pick.bot.emoji} ${pick.bot.name} igualou o teto ($${ANTI_CAP_AMOUNT}M) em ${curP.name}!`, ...toArray(state.log)].slice(0, 30);
+              const chatEntry = maybeBotChatQuip(pick.bot, curP, 'cap', ANTI_CAP_AMOUNT);
+              if (gameMode === 'online' && roomCode) {
+                await dbUpdateRoom(roomCode, { capContestIds: nextCap, timer: Math.max(Number(state.timer || 0), 8), log: logs });
+                if (chatEntry) await dbPushChat(roomCode, chatEntry);
+              } else {
+                state.capContestIds = nextCap; state.timer = Math.max(Number(state.timer || 0), 8); state.log = logs;
+                if (chatEntry) state.chat = [...toArray(state.chat), chatEntry].slice(-60);
+                renderAuction();
+              }
+              if (!checkAllEligibleDecided() && gameMode === 'solo') scheduleBots();
+            } else {
+              const nonCapBots = eligibleBots.filter(b => !capIds.includes(b.id));
+              if (nonCapBots.length) {
+                const nextPassed = Array.from(new Set([...passedIds, ...nonCapBots.map(b => b.id)]));
+                const passMsg = nonCapBots.length > 1
+                  ? `⏭️ ${nonCapBots.length} bots não igualaram o teto em ${curP.name}.`
+                  : `⏭️ ${nonCapBots[0].emoji} ${nonCapBots[0].name} não igualou o teto em ${curP.name}.`;
+                const logs = [passMsg, ...toArray(state.log)].slice(0, 30);
+                if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { passedIds: nextPassed, log: logs });
+                else { state.passedIds = nextPassed; state.log = logs; renderAuction(); }
+                checkAllEligibleDecided();
+              }
+            }
+            return;
+          }
+
+          const minNext = state.currentBidderId ? curBid + 1 : 1;
+          const evaluated = eligibleBots
+            .filter(b => b.id !== state.currentBidderId)
+            .map(b => evaluateBotAuctionMove(b, curP, mode));
+
+          const bidders = evaluated.filter(ev => {
+            if (!state.currentBidderId && !ev.willOpen) return false;
+            return ev.maxBid >= minNext && ev.maxAff >= minNext;
+          });
+
+          if (!bidders.length) {
+            const shouldPass = evaluated.map(ev => ev.bot);
+            if (shouldPass.length) {
+              const nextPassed = Array.from(new Set([...passedIds, ...shouldPass.map(b => b.id)]));
+              const passMsg = shouldPass.length > 1
+                ? `⏭️ ${shouldPass.length} bots passaram ${curP.name}.`
+                : `⏭️ ${shouldPass[0].emoji} ${shouldPass[0].name} passou ${curP.name}.`;
+              const logs = [passMsg, ...toArray(state.log)].slice(0, 30);
+              if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { passedIds: nextPassed, log: logs });
+              else { state.passedIds = nextPassed; state.log = logs; renderAuction(); }
               checkAllEligibleDecided();
             }
+            return;
           }
-          return;
-        }
 
-        const bidders = eligibleBots.filter(b => b.id !== state.currentBidderId).map(b => ({
-          bot: b, val: estimateBotValue(b, curP), maxAff: getMaxAffordableBid(b, mode)
-        })).filter(x => x.val >= (state.currentBidderId ? curBid + 1 : 1) && x.maxAff >= (state.currentBidderId ? curBid + 1 : 1));
+          bidders.sort((a, b) => (b.maxBid - minNext) - (a.maxBid - minNext));
+          const poolTop = bidders.slice(0, Math.min(3, bidders.length));
+          let pick = poolTop[Math.floor(Math.random() * poolTop.length)];
 
-        if (!bidders.length) {
-          const shouldPass = eligibleBots.filter(b => b.id !== state.currentBidderId);
-          if (shouldPass.length) {
-            const nextPassed = Array.from(new Set([...passedIds, ...shouldPass.map(b => b.id)]));
-            if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { passedIds: nextPassed });
-            else { state.passedIds = nextPassed; renderAuction(); }
-            checkAllEligibleDecided();
+          let scoutChanged = false;
+          if (pick.shouldScout) {
+            pick.bot.scoutTokens = Math.max(0, Number(pick.bot.scoutTokens || 0) - 1);
+            pick.bot.scoutedPlayers = [...pick.bot.scoutedPlayers, curP.id];
+            pick = evaluateBotAuctionMove(pick.bot, curP, mode);
+            scoutChanged = true;
+            if (pick.maxBid < minNext || pick.maxAff < minNext) {
+              const nextPassed = Array.from(new Set([...passedIds, pick.bot.id]));
+              const logs = [`🔍 ${pick.bot.emoji} ${pick.bot.name} analisou ${curP.name} e decidiu passar.`, ...toArray(state.log)].slice(0, 30);
+              const patch = { passedIds: nextPassed, log: logs, teams: buildTeamsPatch() };
+              if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+              else { state.teams = teams; state.passedIds = nextPassed; state.log = logs; renderAuction(); }
+              if (!checkAllEligibleDecided() && gameMode === 'solo') scheduleBots();
+              return;
+            }
           }
-          return;
-        }
 
-        const pick = bidders[Math.floor(Math.random() * bidders.length)];
-        const minNext = state.currentBidderId ? curBid + 1 : 1;
-        const jump = Math.min(ANTI_MAX_JUMP, Math.max(1, Math.floor((pick.val - minNext) * 0.45) + 1));
-        const nextBid = Math.min(pick.maxAff, mode === 'lottery' ? Math.min(ANTI_CAP_AMOUNT, minNext + jump - 1) : minNext + jump - 1);
-        const nextCap = mode === 'lottery' && nextBid >= ANTI_CAP_AMOUNT ? [pick.bot.id] : [];
-        const taxNote = mode === 'tax' && calcLuxuryTax(nextBid) > 0 ? ` (+$${calcLuxuryTax(nextBid)}M taxa)` : '';
-        const logs = [`${pick.bot.emoji} ${pick.bot.name} ofereceu $${nextBid}M${taxNote} em ${curP.name}.`, ...toArray(state.log)].slice(0, 30);
-        const nextTimer = Math.max(Number(state.timer || 0), 9);
+          const margin = Math.max(0, pick.maxBid - minNext);
+          let stepJump = 1;
+          if (!state.currentBidderId) {
+            stepJump = pick.perceived.ovr >= 91 && margin >= 4
+              ? Math.min(ANTI_MAX_JUMP, Math.max(2, Math.floor(margin * 0.2)))
+              : (margin >= 12 ? 2 : 1);
+          } else if (margin >= 14) {
+            stepJump = Math.min(ANTI_MAX_JUMP, 2 + Math.floor(Math.random() * 4));
+          } else if (margin >= 6) {
+            stepJump = Math.min(ANTI_MAX_JUMP, 1 + Math.floor(Math.random() * 3));
+          } else {
+            stepJump = 1;
+          }
+          if (mode === 'lottery' && pick.perceived.ovr >= 93 && pick.maxBid >= ANTI_CAP_AMOUNT && curBid >= 26 && Math.random() < 0.45) {
+            stepJump = ANTI_MAX_JUMP;
+          }
 
-        if (gameMode === 'online' && roomCode) {
-          await dbUpdateRoom(roomCode, { currentBid: nextBid, currentBidderId: pick.bot.id, capContestIds: nextCap, timer: nextTimer, log: logs });
-        } else {
-          state.currentBid = nextBid; state.currentBidderId = pick.bot.id; state.capContestIds = nextCap; state.timer = nextTimer; state.log = logs;
-          renderAuction();
-          scheduleBots();
+          const rawTarget = Math.min(pick.maxBid, minNext + stepJump - 1);
+          const nextBid = Math.max(minNext, Math.min(pick.maxAff, mode === 'lottery' ? Math.min(ANTI_CAP_AMOUNT, rawTarget) : rawTarget));
+          const nextCap = mode === 'lottery' && nextBid >= ANTI_CAP_AMOUNT ? [pick.bot.id] : [];
+          const taxAmt = mode === 'tax' ? calcLuxuryTax(nextBid) : 0;
+          const taxNote = taxAmt > 0 ? ` (+$${taxAmt}M taxa)` : '';
+          const logs = [`${pick.bot.emoji} ${pick.bot.name} ofereceu $${nextBid}M${taxNote} em ${curP.name}.`, ...toArray(state.log)].slice(0, 30);
+          const nextTimer = Math.max(Number(state.timer || 0), 9);
+          const chatEntry = maybeBotChatQuip(pick.bot, curP, nextCap.length ? 'cap' : 'bid', nextBid);
+
+          const patch = { currentBid: nextBid, currentBidderId: pick.bot.id, capContestIds: nextCap, timer: nextTimer, log: logs };
+          if (scoutChanged) patch.teams = buildTeamsPatch();
+
+          if (gameMode === 'online' && roomCode) {
+            await dbUpdateRoom(roomCode, patch);
+            if (chatEntry) await dbPushChat(roomCode, chatEntry);
+          } else {
+            if (scoutChanged) state.teams = teams;
+            state.currentBid = nextBid; state.currentBidderId = pick.bot.id; state.capContestIds = nextCap; state.timer = nextTimer; state.log = logs;
+            if (chatEntry) state.chat = [...toArray(state.chat), chatEntry].slice(-60);
+            renderAuction();
+            scheduleBots();
+          }
+        } catch (err) {
+          console.error('Erro na IA de leilão:', err);
+          if (state.phase === 'auction' && !state.paused && !isResolving) {
+            botAuctionTimeout = setTimeout(() => scheduleBots(), 1500);
+          }
         }
-      }, 1300 + Math.random() * 1400);
+      }, Math.max(150, extraDelay + baseDelay));
     }
 
     function checkAllEligibleDecided() {
@@ -3424,13 +3694,15 @@
       if (isResolving) return;
       isResolving = true;
       clearTimeout(botAuctionTimeout);
+      botAuctionTimeout = null;
+      let shouldScheduleNext = false;
+      let revealObj = null;
       try {
         const p = getCurrentAuctionPlayer();
         if (!p) { await goToTradePhase(); return; }
         const teams = toArray(state.teams).map(t => ({ ...t, roster: [...toArray(t.roster)] }));
         const mode = getInflationMode();
         let logs = [...toArray(state.log)];
-        let revealObj = null;
 
         if (mode === 'blind') {
           const entries = Object.entries(state.blindBids || {})
@@ -3452,6 +3724,7 @@
               winnerName: `${win.team.emoji} ${win.team.name}`, paid: pay,
               envelopes: entries.map(e => ({ name: `${e.team.emoji} ${e.team.name}`, bid: e.bid, isWinner: e.id === win.id }))
             };
+            lastKnownRevealId = revealObj.id;
             showRevealModal(revealObj);
             playSfx('sold');
           }
@@ -3468,6 +3741,7 @@
             winnerName: `${winner.emoji} ${winner.name}`, paid: pay,
             contenders: contenders.map(c => ({ id: c.id, name: `${c.emoji} ${c.name}` }))
           };
+          lastKnownRevealId = revealObj.id;
           showRevealModal(revealObj);
           playSfx('sold');
         } else {
@@ -3493,16 +3767,18 @@
           state.teams = teams; state.log = logs;
           await goToTradePhase(revealObj);
         } else {
+          const nextTimerVal = revealObj ? 18 : 15;
           const patch = {
             teams: gameMode === 'online' ? teamsObj : teams,
             currentPlayerIndex: nextIdx,
             currentBid: 1, currentBidderId: null,
             capContestIds: null, blindBids: null, passedIds: null,
-            timer: 15,
+            timer: nextTimerVal,
             log: logs.slice(0, 30)
           };
           if (revealObj) patch.lastReveal = revealObj;
 
+          shouldScheduleNext = true;
           if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
           else {
             state.teams = teams;
@@ -3511,76 +3787,117 @@
             state.capContestIds = []; state.blindBids = {}; state.passedIds = [];
             state.timer = patch.timer; state.log = patch.log;
             renderAuction();
-            scheduleBots();
           }
         }
       } finally { isResolving = false; }
+
+      if (shouldScheduleNext && state.phase === 'auction' && !state.paused) {
+        scheduleBots(getRevealDelayMs(revealObj));
+      }
     }
 
     function showRevealModal(rev) {
+      if (!rev) return;
       const modal = document.getElementById('suspenseModal');
-      if (!modal || !rev) return;
-      clearTimeout(suspenseAutoCloseTimer);
-      document.getElementById('suspenseTitle').textContent = rev.playerName;
+      const sub = document.getElementById('suspenseSubtitle');
+      const title = document.getElementById('suspenseTitle');
       const body = document.getElementById('suspenseBody');
-      const res = document.getElementById('suspenseResult');
-      const btn = document.getElementById('suspenseCloseBtn');
-      btn.classList.add('hidden');
-      res.textContent = 'Aguarde a revelação...';
+      const resEl = document.getElementById('suspenseResult');
+      const closeBtn = document.getElementById('suspenseCloseBtn');
+      if (!modal || !body || !resEl) return;
 
-      if (rev.type === 'lottery') {
-        document.getElementById('suspenseSubtitle').textContent = `Sorteio de Teto $${ANTI_CAP_AMOUNT}M`;
-        const items = rev.contenders || [];
-        body.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${items.map((c, i) => `<div id="rl_${i}" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-3 text-xs font-black text-white transition">${escapeHtml(c.name)}</div>`).join('')}</div>`;
-        modal.classList.remove('hidden');
-        let ticks = 0;
-        const maxTicks = 14;
-        const spin = setInterval(() => {
-          items.forEach((_, i) => document.getElementById(`rl_${i}`)?.classList.remove('border-amber-400', 'bg-amber-500/20', 'scale-105'));
-          const idx = ticks < maxTicks ? (ticks % items.length) : Math.max(0, items.findIndex(c => c.id === rev.winnerId));
-          document.getElementById(`rl_${idx}`)?.classList.add('border-amber-400', 'bg-amber-500/20', 'scale-105');
-          playSfx('tick');
-          ticks++;
-          if (ticks > maxTicks) {
-            clearInterval(spin);
-            document.getElementById(`rl_${idx}`)?.classList.add('roulette-winner');
-            res.textContent = `🎉 Vencedor: ${rev.winnerName} pagou $${rev.paid}M!`;
-            btn.classList.remove('hidden');
-            playSfx('win');
-          }
-        }, 120);
-      } else {
-        document.getElementById('suspenseSubtitle').textContent = 'Abertura dos Envelopes (Vickrey)';
-        const envs = rev.envelopes || [];
-        body.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${envs.map((e, i) => `
-          <div id="env_${i}" class="flip-card h-24">
-            <div class="flip-card-inner">
-              <div class="flip-face rounded-xl bg-slate-900 border border-amber-500/40 flex flex-col items-center justify-center p-2">
-                <div class="text-2xl">✉️</div>
-                <div class="text-[10px] font-bold text-slate-300 truncate w-full">${escapeHtml(e.name)}</div>
+      clearInterval(suspenseAnimInt); suspenseAnimInt = null;
+      clearTimeout(suspenseAutoCloseTimer); suspenseAutoCloseTimer = null;
+      const mySeq = ++suspenseRevealSeq;
+
+      modal.classList.remove('hidden');
+      closeBtn.classList.add('hidden');
+      title.textContent = rev.playerName || '—';
+      resEl.textContent = 'Aguarde a revelação...';
+
+      if (rev.type === 'blind') {
+        sub.textContent = '✉️ Revelação dos Envelopes (Vickrey)';
+        const envs = toArray(rev.envelopes);
+        body.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 justify-center">
+          ${envs.map((e, i) => `
+            <div id="vickCard_${i}" class="flip-card h-24">
+              <div class="flip-card-inner">
+                <div class="flip-face rounded-2xl bg-slate-900 border border-slate-600 flex flex-col items-center justify-center p-2">
+                  <div class="text-xl">✉️</div>
+                  <div class="text-[10px] font-black text-slate-400 uppercase mt-1">Envelope ${i + 1}</div>
+                </div>
+                <div class="flip-face flip-back rounded-2xl border flex flex-col items-center justify-center p-2 ${e.isWinner ? 'bg-emerald-950/80 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-600 text-slate-200'}">
+                  <div class="text-[11px] font-black truncate max-w-full">${escapeHtml(e.name)}</div>
+                  <div class="font-display text-3xl leading-none mt-1 ${e.isWinner ? 'text-emerald-400' : 'text-amber-300'}">$${e.bid}M</div>
+                </div>
               </div>
-              <div class="flip-face flip-back rounded-xl ${e.isWinner ? 'bg-emerald-950 border-emerald-400' : 'bg-slate-900 border-slate-700'} border flex flex-col items-center justify-center p-2">
-                <div class="text-[10px] font-bold text-slate-300 truncate w-full">${escapeHtml(e.name)}</div>
-                <div class="font-display text-3xl ${e.isWinner ? 'text-emerald-400' : 'text-white'}">$${e.bid}M</div>
-              </div>
-            </div>
-          </div>`).join('')}</div>`;
-        modal.classList.remove('hidden');
-        envs.forEach((_, i) => {
+            </div>`).join('')}
+        </div>`;
+
+        envs.forEach((e, i) => {
           setTimeout(() => {
-            document.getElementById(`env_${i}`)?.classList.add('flipped');
-            playSfx('bid');
+            if (suspenseRevealSeq !== mySeq) return;
+            document.getElementById(`vickCard_${i}`)?.classList.add('flipped');
+            playSfx('tick');
           }, 350 + i * 380);
         });
+
+        const endDelay = 450 + envs.length * 380;
         setTimeout(() => {
-          res.textContent = `🏆 ${rev.winnerName} levou pagando apenas $${rev.paid}M!`;
-          btn.classList.remove('hidden');
+          if (suspenseRevealSeq !== mySeq) return;
+          resEl.textContent = `🏆 ${rev.winnerName} venceu e pagou $${rev.paid}M!`;
+          closeBtn.classList.remove('hidden');
           playSfx('win');
-        }, 450 + envs.length * 380);
+          suspenseAutoCloseTimer = setTimeout(() => {
+            if (suspenseRevealSeq === mySeq) closeSuspenseModal();
+          }, 2200);
+        }, endDelay);
+      } else {
+        sub.textContent = `🎲 Roleta do Teto ($${ANTI_CAP_AMOUNT}M)`;
+        const conts = toArray(rev.contenders);
+        body.innerHTML = `<div class="flex flex-wrap items-center justify-center gap-2.5">
+          ${conts.map((c, i) => `<div id="rlItem_${i}" class="rounded-2xl bg-slate-900 border border-slate-700 px-4 py-3 text-sm font-black text-white transition">${escapeHtml(c.name)}</div>`).join('')}
+        </div>`;
+
+        let tick = 0;
+        const totalTicks = Math.max(10, conts.length * 3);
+        const winIdx = Math.max(0, conts.findIndex(c => c.id === rev.winnerId || c.name === rev.winnerName));
+
+        suspenseAnimInt = setInterval(() => {
+          if (suspenseRevealSeq !== mySeq) { clearInterval(suspenseAnimInt); return; }
+          conts.forEach((_, i) => {
+            const el = document.getElementById(`rlItem_${i}`);
+            if (!el) return;
+            el.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-300', 'scale-105', 'bg-emerald-500', 'roulette-winner');
+            el.classList.add('bg-slate-900', 'text-white', 'border-slate-700');
+          });
+          const curIdx = tick < totalTicks ? (tick % Math.max(1, conts.length)) : winIdx;
+          const curEl = document.getElementById(`rlItem_${curIdx}`);
+          if (tick < totalTicks) {
+            curEl?.classList.remove('bg-slate-900', 'text-white', 'border-slate-700');
+            curEl?.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-300', 'scale-105');
+            playSfx('tick');
+            tick++;
+          } else {
+            clearInterval(suspenseAnimInt);
+            suspenseAnimInt = null;
+            curEl?.classList.remove('bg-slate-900', 'text-white', 'border-slate-700');
+            curEl?.classList.add('bg-emerald-500', 'text-slate-950', 'border-emerald-300', 'roulette-winner');
+            resEl.textContent = `🏆 ${rev.winnerName} venceu o sorteio por $${rev.paid}M!`;
+            closeBtn.classList.remove('hidden');
+            playSfx('win');
+            suspenseAutoCloseTimer = setTimeout(() => {
+              if (suspenseRevealSeq === mySeq) closeSuspenseModal();
+            }, 2200);
+          }
+        }, 125);
       }
     }
 
     window.closeSuspenseModal = () => {
+      suspenseRevealSeq++;
+      clearInterval(suspenseAnimInt); suspenseAnimInt = null;
+      clearTimeout(suspenseAutoCloseTimer); suspenseAutoCloseTimer = null;
       document.getElementById('suspenseModal')?.classList.add('hidden');
     };
 
@@ -3599,7 +3916,6 @@
       const used = getUsedPlayerIds();
       const leftovers = toArray(state.pool).filter(p => !used.has(p.id));
 
-      // Preenche vagas abertas com atletas restantes por $1M
       teams.forEach(t => {
         while (t.roster.length < 5) {
           const needPos = POSITIONS.find(pos => !t.roster.some(r => r.pos === pos)) || POSITIONS[0];
@@ -3631,7 +3947,14 @@
         renderTrade();
         startTradeTimer();
         scheduleBotTrades();
-        openDraftRevealModal();
+        const delay = revealObj ? getRevealDelayMs(revealObj) + 600 : 0;
+        if (delay > 0) {
+          draftRevealDelayTimer = setTimeout(() => {
+            if (state.phase === 'trade') openDraftRevealModal();
+          }, delay);
+        } else {
+          openDraftRevealModal();
+        }
       }
     }
 
@@ -3651,6 +3974,35 @@
         else { state.tradeTimer = next; updateTimersOnly(); }
       }, 1000);
     }
+
+    window.selectTradeMyPlayer = (idx) => {
+      tradeSelectedMyIdx = tradeSelectedMyIdx === idx ? null : idx;
+      renderTrade();
+    };
+
+    window.selectTradeTargetPlayer = (idx) => {
+      tradeSelectedTargetIdx = tradeSelectedTargetIdx === idx ? null : idx;
+      renderTrade();
+    };
+
+    window.selectTradeTargetTeam = (teamId) => {
+      tradeSelectedTargetTeamId = teamId;
+      tradeSelectedTargetIdx = null;
+      renderTrade();
+    };
+
+    window.toggleTradeReady = async () => {
+      if (gameMode !== 'online' || !roomCode) return;
+      const me = getMyTeam(); if (!me) return;
+      const set = new Set(toArray(state.tradeReadyIds));
+      if (set.has(me.id)) set.delete(me.id); else set.add(me.id);
+      const nextReady = Array.from(set);
+      await dbUpdateRoom(roomCode, { tradeReadyIds: nextReady });
+      const humans = toArray(state.teams).filter(t => !t.isBot);
+      if (isHostOrAdminInteract() && humans.length && humans.every(h => nextReady.includes(h.id))) {
+        await finishTradeAndStartWaivers();
+      }
+    };
 
     function renderTrade() {
       const me = getMyTeam();
@@ -3689,7 +4041,6 @@
         </button>`;
       }).join('') : '';
 
-      // Validação de posição rígida / aviso
       const warnEl = document.getElementById('tradePosWarning');
       const propBtn = document.getElementById('proposeTradeBtn');
       const myP = me && tradeSelectedMyIdx !== null ? toArray(me.roster)[tradeSelectedMyIdx] : null;
@@ -3709,7 +4060,6 @@
       }
       propBtn.disabled = !canActInRoom() || !myP || !tgP || blockStrict;
 
-      // Propostas pendentes
       const offers = toArray(state.tradeOffers);
       document.getElementById('tradeOffersList').innerHTML = offers.length ? offers.map(o => {
         const isIncoming = me && o.toId === me.id;
@@ -3725,34 +4075,41 @@
         </div>`;
       }).join('') : '<div class="text-xs text-slate-500 py-2">Nenhuma proposta pendente.</div>';
 
-      // Panorama
       document.getElementById('tradeAllTeamsGrid').innerHTML = teams.map(t => {
         const ros = toArray(t.roster);
         const avg = Math.round(ros.reduce((s, x) => s + x.ovr, 0) / Math.max(1, ros.length));
         const hasAuto = ros.some(r => r.autoFilled);
+        const archBadge = t.isBot ? `<span class="text-[10px]" title="${escapeHtml(getBotArchetype(t).label)}">${getBotArchetype(t).badge}</span>` : '';
         return `<button type="button" onclick="selectTradeTargetTeam('${t.id}')" class="text-left rounded-2xl bg-slate-900/90 border ${t.id === tradeSelectedTargetTeamId ? 'border-sky-400' : 'border-slate-700'} p-3 space-y-1.5 hover:border-slate-500 transition">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-black text-white text-xs truncate">${escapeHtml(t.emoji)} ${escapeHtml(t.name)}</span>
+            <span class="font-black text-white text-xs truncate">${escapeHtml(t.emoji)} ${escapeHtml(t.name)} ${archBadge}</span>
             <span class="text-[10px] font-black text-emerald-400">$${t.budget}M</span>
           </div>
-          <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
-            <span>Média OVR ${avg}</span>
-            ${hasAuto ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">Alvo Fácil</span>' : ''}
+          <div class="flex items-center justify-between gap-1.5 text-[10px] text-slate-400">
+            <span>Média OVR <b class="text-slate-200">${avg}</b></span>
+            ${hasAuto ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Alvo Fácil</span>' : ''}
+          </div>
+          <div class="flex flex-wrap gap-1 pt-0.5">
+            ${ros.map(r => `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${r.pos} ${r.ovr}</span>`).join('')}
           </div>
         </button>`;
       }).join('');
 
-      document.getElementById('tradeHistoryLog').innerHTML = toArray(state.tradeLogs).map(l => `<div>${escapeHtml(l)}</div>`).join('');
-      const readyBtn = document.getElementById('tradeReadyBtn');
-      const readyCnt = document.getElementById('tradeReadyCountBadge');
-      const humans = teams.filter(t => !t.isBot);
-      if (gameMode === 'online' && humans.length > 1) {
-        readyBtn.classList.remove('hidden'); readyCnt.classList.remove('hidden');
-        const rIds = toArray(state.tradeReadyIds);
-        readyCnt.textContent = `Prontos: ${rIds.length}/${humans.length}`;
-        readyBtn.textContent = me && rIds.includes(me.id) ? '✅ Pronto!' : 'Marcar Pronto';
+      document.getElementById('tradeHistoryLog').innerHTML = toArray(state.tradeLogs).map(l => `<div class="py-0.5 border-b border-slate-800/70">${escapeHtml(l)}</div>`).join('');
+
+      const rBtn = document.getElementById('tradeReadyBtn');
+      const rBadge = document.getElementById('tradeReadyCountBadge');
+      if (gameMode === 'online') {
+        const humans = teams.filter(t => !t.isBot);
+        const readyIds = toArray(state.tradeReadyIds);
+        const readyCount = humans.filter(h => readyIds.includes(h.id)).length;
+        rBadge.textContent = `Prontos: ${readyCount}/${humans.length}`;
+        rBadge.classList.remove('hidden');
+        rBtn.classList.remove('hidden');
+        rBtn.textContent = me && readyIds.includes(me.id) ? '✅ Pronto!' : 'Marcar Pronto';
       } else {
-        readyBtn.classList.add('hidden'); readyCnt.classList.add('hidden');
+        rBadge.classList.add('hidden');
+        rBtn.classList.add('hidden');
       }
       document.getElementById('tradeAdvanceBtn').disabled = !isHostOrAdminInteract();
       document.getElementById('tradeChatModeBadge').textContent = gameMode === 'online' ? 'Online' : 'Local';
@@ -3760,15 +4117,30 @@
       updateTimersOnly();
     }
 
-    window.selectTradeMyPlayer = (idx) => { tradeSelectedMyIdx = idx; renderTrade(); };
-    window.selectTradeTargetTeam = (tid) => {
-      const me = getMyTeam();
-      if (me && tid === me.id) return;
-      tradeSelectedTargetTeamId = tid;
-      tradeSelectedTargetIdx = null;
-      renderTrade();
-    };
-    window.selectTradeTargetPlayer = (idx) => { tradeSelectedTargetIdx = idx; renderTrade(); };
+    function evaluateBotTradeScore(bot, givePlayer, getPlayer, cashBotGets, cashBotGives) {
+      const arch = bot.archetype || 'moneyball';
+      const weightAsset = (pl) => {
+        let v = Math.pow(Math.max(1, pl.ovr - 65), 1.38) * 1.15;
+        if (arch === 'star' && pl.ovr >= 90) v *= 1.22;
+        if (arch === 'defense') v *= 0.88 + (pl.def / 100) * 0.28;
+        if (arch === 'sniper') v *= 0.88 + (pl.atk / 100) * 0.28;
+        if (pl.autoFilled) v -= 6;
+        return v;
+      };
+
+      const rosBefore = toArray(bot.roster);
+      const missingBefore = countUncoveredPositions(rosBefore);
+      const chemBefore = computeTeamRatings(bot).chem;
+
+      const rosAfter = rosBefore.map(p => (p.id === givePlayer.id ? getPlayer : p));
+      const missingAfter = countUncoveredPositions(rosAfter);
+      const chemAfter = computeTeamRatings({ ...bot, roster: rosAfter }).chem;
+
+      const posDelta = (missingBefore - missingAfter) * 14;
+      const chemDelta = (chemAfter - chemBefore) * 4.5;
+      const cashFactor = rosBefore.length < 6 ? 1.15 : 0.9;
+      return (weightAsset(getPlayer) - weightAsset(givePlayer)) + posDelta + chemDelta + (cashBotGets - cashBotGives) * cashFactor;
+    }
 
     window.proposeTrade = async () => {
       if (!canActInRoom() || state.phase !== 'trade') return;
@@ -3795,27 +4167,35 @@
       };
 
       if (partner.isBot) {
-        const myVal = myP.ovr * 2.2 + cashOffer;
-        const tgVal = tgP.ovr * 2.2 + cashAsk + (tgP.autoFilled ? -3 : 0);
-        if (myVal >= tgVal - 0.5) {
+        const netGain = evaluateBotTradeScore(partner, tgP, myP, cashOffer, cashAsk);
+        if (netGain >= -0.5) {
           await executeTradeSwap(offer);
           showToast(`${partner.name} aceitou sua troca!`, 'success');
-        } else if (myVal >= tgVal - 10 && me.budget >= cashOffer + 4) {
-          const counter = {
-            ...offer,
-            id: 'cnt_' + Math.random().toString(36).slice(2, 8),
-            fromId: partner.id, fromName: `${partner.emoji} ${partner.name}`,
-            toId: me.id, toName: `${me.emoji} ${me.name}`,
-            fromPlayerId: tgP.id, fromPlayerName: `${tgP.pos} ${tgP.name} (${tgP.ovr})`,
-            toPlayerId: myP.id, toPlayerName: `${myP.pos} ${myP.name} (${myP.ovr})`,
-            cashOffer: cashAsk, cashAsk: cashOffer + Math.min(6, Math.ceil((tgVal - myVal) / 1.5)),
-            isCounter: true
-          };
-          const offers = [...toArray(state.tradeOffers), counter];
-          const logs = [`🔄 ${partner.name} enviou contraproposta pedindo +$${counter.cashAsk - cashOffer}M!`, ...toArray(state.tradeLogs)].slice(0, 25);
-          if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { tradeOffers: offers, tradeLogs: logs });
-          else { state.tradeOffers = offers; state.tradeLogs = logs; renderTrade(); }
-          showToast(`${partner.name} fez uma contraproposta!`, 'info');
+        } else if (netGain >= -12) {
+          const extraNeed = Math.min(8, Math.max(2, Math.ceil((-netGain) / 1.15)));
+          const counterAsk = cashOffer + extraNeed;
+          if (counterAsk <= me.budget && cashAsk <= partner.budget) {
+            const counter = {
+              ...offer,
+              id: 'cnt_' + Math.random().toString(36).slice(2, 8),
+              fromId: partner.id, fromName: `${partner.emoji} ${partner.name}`,
+              toId: me.id, toName: `${me.emoji} ${me.name}`,
+              fromPlayerId: tgP.id, fromPlayerName: `${tgP.pos} ${tgP.name} (${tgP.ovr})`,
+              toPlayerId: myP.id, toPlayerName: `${myP.pos} ${myP.name} (${myP.ovr})`,
+              cashOffer: cashAsk, cashAsk: counterAsk,
+              isCounter: true
+            };
+            const offers = [...toArray(state.tradeOffers), counter];
+            const logs = [`🔄 ${partner.name} enviou contraproposta pedindo +$${extraNeed}M!`, ...toArray(state.tradeLogs)].slice(0, 25);
+            if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { tradeOffers: offers, tradeLogs: logs });
+            else { state.tradeOffers = offers; state.tradeLogs = logs; renderTrade(); }
+            showToast(`${partner.name} fez uma contraproposta!`, 'info');
+            return;
+          }
+          const logs = [`❌ ${partner.name} recusou a proposta por ${tgP.name}.`, ...toArray(state.tradeLogs)].slice(0, 25);
+          if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { tradeLogs: logs });
+          else { state.tradeLogs = logs; renderTrade(); }
+          showToast(`${partner.name} recusou a troca.`, 'warn');
         } else {
           const logs = [`❌ ${partner.name} recusou a proposta por ${tgP.name}.`, ...toArray(state.tradeLogs)].slice(0, 25);
           if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { tradeLogs: logs });
@@ -3870,46 +4250,56 @@
 
     function scheduleBotTrades() {
       clearTimeout(botTradeTimeout);
-      botTradeTimeout = setTimeout(() => {
-        if (state.phase !== 'trade' || !isHostOrAdminInteract()) return;
+      botTradeTimeout = null;
+      if (state.phase !== 'trade' || !isHostOrAdminInteract() || botTradeOffersSent >= 3) return;
+      botTradeTimeout = setTimeout(async () => {
+        botTradeTimeout = null;
+        if (state.phase !== 'trade' || state.paused || !isHostOrAdminInteract()) return;
         const me = getMyTeam(); if (!me) return;
-        const bots = toArray(state.teams).filter(t => t.isBot);
-        if (!bots.length || toArray(state.tradeOffers).length >= 2) return;
-        const bot = bots[Math.floor(Math.random() * bots.length)];
+        if (toArray(state.tradeOffers).length >= 2) { scheduleBotTrades(); return; }
+        const bots = shuffleCopy(toArray(state.teams).filter(t => t.isBot));
         const myRos = toArray(me.roster);
-        const botRos = toArray(bot.roster);
-        if (!myRos.length || !botRos.length) return;
-        const bp = botRos[Math.floor(Math.random() * botRos.length)];
-        const mp = state.strictPosTrades ? myRos.find(x => x.pos === bp.pos) : myRos[Math.floor(Math.random() * myRos.length)];
-        if (!mp) return;
-        const offer = {
-          id: 'bof_' + Math.random().toString(36).slice(2, 7),
-          fromId: bot.id, fromName: `${bot.emoji} ${bot.name}`,
-          toId: me.id, toName: `${me.emoji} ${me.name}`,
-          fromPlayerId: bp.id, fromPlayerName: `${bp.pos} ${bp.name} (${bp.ovr})`,
-          toPlayerId: mp.id, toPlayerName: `${mp.pos} ${mp.name} (${mp.ovr})`,
-          cashOffer: bp.ovr < mp.ovr ? Math.min(bot.budget, 4) : 0,
-          cashAsk: bp.ovr > mp.ovr + 2 ? 3 : 0,
-          isCounter: false
-        };
-        state.tradeOffers = [...toArray(state.tradeOffers), offer];
-        state.tradeLogs = [`📩 ${bot.name} enviou uma proposta para você!`, ...toArray(state.tradeLogs)].slice(0, 25);
-        if (gameMode === 'online' && roomCode) dbUpdateRoom(roomCode, { tradeOffers: state.tradeOffers, tradeLogs: state.tradeLogs });
-        else renderTrade();
-      }, 9000);
-    }
+        if (!bots.length || !myRos.length) return;
 
-    window.toggleTradeReady = async () => {
-      const me = getMyTeam(); if (!me) return;
-      const cur = new Set(toArray(state.tradeReadyIds));
-      if (cur.has(me.id)) cur.delete(me.id); else cur.add(me.id);
-      const next = Array.from(cur);
-      await dbUpdateRoom(roomCode, { tradeReadyIds: next });
-      const humans = toArray(state.teams).filter(t => !t.isBot);
-      if (humans.length && humans.every(h => next.includes(h.id)) && isHostOrAdminInteract()) {
-        await finishTradeAndStartWaivers();
-      }
-    };
+        let bestDeal = null;
+        for (const bot of bots) {
+          const botRos = toArray(bot.roster);
+          for (const bp of botRos) {
+            for (const mp of myRos) {
+              if (state.strictPosTrades && mp.pos !== bp.pos) continue;
+              const rawGain = evaluateBotTradeScore(bot, bp, mp, 0, 0);
+              const myGain = evaluateBotTradeScore(me, mp, bp, 0, 0);
+              let cashOffer = 0;
+              let cashAsk = 0;
+              if (rawGain >= 2.5 && myGain < -1) cashOffer = Math.min(bot.budget, Math.min(7, Math.ceil(Math.abs(myGain) * 0.7)));
+              else if (myGain >= 3 && rawGain < 1) cashAsk = Math.min(me.budget, Math.min(7, Math.ceil(Math.abs(rawGain) * 0.85)));
+              const finalBotGain = evaluateBotTradeScore(bot, bp, mp, cashAsk, cashOffer);
+              if (finalBotGain >= 1.2 && (!bestDeal || finalBotGain > bestDeal.score)) {
+                bestDeal = { bot, bp, mp, cashOffer, cashAsk, score: finalBotGain };
+              }
+            }
+          }
+        }
+
+        if (bestDeal) {
+          const { bot, bp, mp, cashOffer, cashAsk } = bestDeal;
+          const offer = {
+            id: 'bof_' + Math.random().toString(36).slice(2, 7),
+            fromId: bot.id, fromName: `${bot.emoji} ${bot.name}`,
+            toId: me.id, toName: `${me.emoji} ${me.name}`,
+            fromPlayerId: bp.id, fromPlayerName: `${bp.pos} ${bp.name} (${bp.ovr})`,
+            toPlayerId: mp.id, toPlayerName: `${mp.pos} ${mp.name} (${mp.ovr})`,
+            cashOffer, cashAsk, isCounter: false
+          };
+          botTradeOffersSent++;
+          const offers = [...toArray(state.tradeOffers), offer];
+          const logs = [`📩 ${bot.name} (${getBotArchetype(bot).label}) enviou proposta estratégica para você!`, ...toArray(state.tradeLogs)].slice(0, 25);
+          if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { tradeOffers: offers, tradeLogs: logs });
+          else { state.tradeOffers = offers; state.tradeLogs = logs; renderTrade(); }
+        }
+        if (state.phase === 'trade' && botTradeOffersSent < 3) scheduleBotTrades();
+      }, 9500 + Math.random() * 5500);
+    }
 
     window.openDraftRevealModal = () => {
       const teams = toArray(state.teams);
@@ -4026,7 +4416,6 @@
       if (mobBud) mobBud.textContent = `$${free}M livre`;
       if (mobSub) mobSub.textContent = `Rodada ${state.waiverRound}/${WAIVER_ROUNDS}`;
 
-      // Elenco 5 titulares + 6º Homem
       const ros = me ? toArray(me.roster) : [];
       document.getElementById('waiverMyRoster').innerHTML = Array.from({ length: 6 }, (_, idx) => {
         const pl = ros[idx];
@@ -4047,7 +4436,6 @@
       const pool = toArray(state.waiverPool);
       document.getElementById('waiverPoolCount').textContent = `${pool.length} jogadores`;
 
-      // Detecta outbid no usuário
       if (me) {
         pool.forEach(p => {
           const cur = bids[p.id];
@@ -4069,7 +4457,7 @@
         const hasSixthSlot = !!me && ros.length < 6;
         const chosenMode = waiverModeChoice[p.id] || (hasSixthSlot ? 'sixth' : 'replace');
         const nextAmt = curAmt + 1;
-        const canBid = canActInRoom() && !iLead && free >= 1 && (nextAmt <= free + (iLead ? curAmt : 0));
+        const canBid = canActInRoom() && !iLead && free >= 1 && nextAmt <= free;
 
         return `<div class="glass-card rounded-2xl p-4 space-y-3 border ${iLead ? 'border-emerald-500/70' : (outbid ? 'outbid-alert' : 'border-slate-700')}">
           <div class="flex items-start justify-between gap-2">
@@ -4145,38 +4533,95 @@
       else { state.waiverBids = bids; state.waiverLogs = logs; state.waiverTimer = Math.max(state.waiverTimer || 0, 10); renderWaivers(); }
     };
 
+    function evaluateBotWaiverMove(bot, player, currentBid, freeBudget) {
+      const minBid = currentBid + 1;
+      if (freeBudget < minBid) return null;
+      const ros = toArray(bot.roster);
+      const roundsLeft = Math.max(1, WAIVER_ROUNDS - (state.waiverRound || 1) + 1);
+      const arch = bot.archetype || 'moneyball';
+
+      if (ros.length < 6) {
+        const sixthGain = (player.ovr - 70) * 0.85;
+        let maxWilling = Math.max(1, Math.round(sixthGain + getBotTraitBonus(arch, player.trait) * 0.6));
+        if (player.ovr >= 82) maxWilling += 3;
+        const capByPace = Math.max(2, Math.ceil((freeBudget / roundsLeft) * (player.ovr >= 83 ? 1.5 : 1.0)));
+        const maxBid = Math.min(freeBudget, Math.min(maxWilling, capByPace));
+        if (maxBid >= minBid) return { mode: 'sixth', dropIdx: -1, maxBid, urgency: maxBid - currentBid + (player.ovr - 72) * 0.5 };
+        return null;
+      }
+
+      let bestDrop = -1;
+      let bestGain = -Infinity;
+      const baseRating = computeTeamRatings(bot).rating;
+      ros.forEach((rp, idx) => {
+        const testRos = [...ros];
+        testRos[idx] = player;
+        const nextRating = computeTeamRatings({ ...bot, roster: testRos }).rating;
+        const delta = (nextRating - baseRating) + (player.ovr - rp.ovr) * 0.25 + (rp.autoFilled ? 1.2 : 0);
+        if (delta > bestGain) { bestGain = delta; bestDrop = idx; }
+      });
+      if (bestDrop === -1 || bestGain <= 0.35) return null;
+      const maxBid = Math.min(freeBudget, Math.max(1, Math.round(bestGain * 4.5 + 1)));
+      if (maxBid >= minBid) return { mode: 'replace', dropIdx: bestDrop, maxBid, urgency: bestGain * 5 + (maxBid - currentBid) };
+      return null;
+    }
+
     function scheduleBotWaivers() {
       clearTimeout(botWaiverTimeout);
+      botWaiverTimeout = null;
+      if (state.phase !== 'waivers' || state.paused || !isHostOrAdminInteract()) return;
       botWaiverTimeout = setTimeout(async () => {
-        if (state.phase !== 'waivers' || state.paused || !isHostOrAdminInteract()) return;
-        const bots = toArray(state.teams).filter(t => t.isBot && t.budget >= 1);
-        const pool = toArray(state.waiverPool);
-        if (!bots.length || !pool.length) return;
-        const bids = { ...(state.waiverBids || {}) };
-        const p = pool[Math.floor(Math.random() * pool.length)];
-        const bot = bots[Math.floor(Math.random() * bots.length)];
-        const cur = bids[p.id];
-        if (!cur || (cur.bidderId !== bot.id && cur.amount < 6 && bot.budget >= cur.amount + 1)) {
-          const comm = getMyWaiverCommitted(bot.id);
-          const amt = (cur ? Number(cur.amount) : 0) + 1;
-          const ros = toArray(bot.roster);
-          const lowestIdx = ros.reduce((best, x, i) => x.ovr < ros[best].ovr ? i : best, 0);
-          if (amt <= bot.budget - comm && (ros.length < 6 || p.ovr > ros[lowestIdx].ovr + 2)) {
-            bids[p.id] = { bidderId: bot.id, amount: amt, mode: ros.length < 6 ? 'sixth' : 'replace', dropIdx: lowestIdx };
-            const logs = [`${bot.emoji} ${bot.name} deu $${amt}M em ${p.name}.`, ...toArray(state.waiverLogs)].slice(0, 25);
-            if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { waiverBids: bids, waiverLogs: logs });
-            else { state.waiverBids = bids; state.waiverLogs = logs; renderWaivers(); }
+        botWaiverTimeout = null;
+        try {
+          if (state.phase !== 'waivers' || state.paused || !isHostOrAdminInteract()) return;
+          const bots = toArray(state.teams).filter(t => t.isBot && t.budget >= 1);
+          const pool = toArray(state.waiverPool);
+          if (!bots.length || !pool.length) return;
+          const bids = { ...(state.waiverBids || {}) };
+
+          const options = [];
+          bots.forEach(bot => {
+            const freeBudget = Math.max(0, bot.budget - getMyWaiverCommitted(bot.id));
+            if (freeBudget < 1) return;
+            pool.forEach(p => {
+              const cur = bids[p.id];
+              if (cur && cur.bidderId === bot.id) return;
+              const curAmt = cur ? Number(cur.amount) : 0;
+              const move = evaluateBotWaiverMove(bot, p, curAmt, freeBudget);
+              if (move) options.push({ bot, p, curAmt, move });
+            });
+          });
+
+          if (options.length) {
+            options.sort((a, b) => b.move.urgency - a.move.urgency);
+            const pick = options[Math.floor(Math.random() * Math.min(3, options.length))];
+            const amt = Math.min(pick.move.maxBid, pick.curAmt + (pick.move.maxBid - pick.curAmt >= 5 ? 2 : 1));
+            bids[pick.p.id] = { bidderId: pick.bot.id, amount: amt, mode: pick.move.mode, dropIdx: pick.move.dropIdx };
+            const tag = pick.move.mode === 'sixth' ? '6º Homem' : 'Subst.';
+            const logs = [`${pick.bot.emoji} ${pick.bot.name} deu $${amt}M em ${pick.p.name} (${tag}).`, ...toArray(state.waiverLogs)].slice(0, 25);
+            if (gameMode === 'online' && roomCode) {
+              await dbUpdateRoom(roomCode, { waiverBids: bids, waiverLogs: logs, waiverTimer: Math.max(state.waiverTimer || 0, 8) });
+            } else {
+              state.waiverBids = bids; state.waiverLogs = logs; state.waiverTimer = Math.max(state.waiverTimer || 0, 8); renderWaivers();
+            }
           }
+        } catch (err) {
+          console.error('Erro na IA da repescagem:', err);
         }
         if (state.phase === 'waivers') scheduleBotWaivers();
-      }, 3200);
+      }, 1900 + Math.random() * 1400);
     }
 
     window.toggleWaiverReady = async () => {
       const me = getMyTeam(); if (!me || !roomCode) return;
       const set = new Set(toArray(state.waiverReadyIds));
       if (set.has(me.id)) set.delete(me.id); else set.add(me.id);
-      await dbUpdateRoom(roomCode, { waiverReadyIds: Array.from(set) });
+      const nextReady = Array.from(set);
+      await dbUpdateRoom(roomCode, { waiverReadyIds: nextReady });
+      const humans = toArray(state.teams).filter(t => !t.isBot);
+      if (isHostOrAdminInteract() && humans.length && humans.every(h => nextReady.includes(h.id))) {
+        await resolveWaiverRound();
+      }
     };
 
     window.resolveWaiverRound = async () => {
@@ -4206,9 +4651,11 @@
 
       const teamsObj = {}; teams.forEach(t => { teamsObj[t.id] = t; });
       if (state.waiverRound >= WAIVER_ROUNDS) {
+        const optimizedTeams = teams.map(t => (t.isBot ? optimizeBotRosterAndTactics(t) : t));
+        const optObj = {}; optimizedTeams.forEach(t => { optObj[t.id] = t; });
         const patch = {
           phase: 'strategy',
-          teams: gameMode === 'online' ? teamsObj : teams,
+          teams: gameMode === 'online' ? optObj : optimizedTeams,
           waiverLogs: logs.slice(0, 30),
           strategyTimer: STRATEGY_PHASE_DURATION,
           strategyReadyIds: []
@@ -4235,8 +4682,10 @@
           waiverLogs: [`Rodada ${nextRound}/${WAIVER_ROUNDS} iniciada!`, ...logs].slice(0, 30)
         };
         outbidWaiverLots = {}; prevMyWaiverLots = {};
-        if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
-        else {
+        if (gameMode === 'online' && roomCode) {
+          await dbUpdateRoom(roomCode, patch);
+          if (isHostOrAdminInteract() && !state.paused) scheduleBotWaivers();
+        } else {
           Object.assign(state, patch);
           renderWaivers();
           scheduleBotWaivers();
@@ -4255,7 +4704,6 @@
       const avgDef = starters.reduce((s, p) => s + Number(p.def || 75), 0) / Math.max(1, starters.length);
       const baseOvr = starters.reduce((s, p) => s + Number(p.ovr || 75), 0) / Math.max(1, starters.length);
 
-      // Química: mesmo time real (+0.6 por par), mesma liga (+0.3 por 3+), equilíbrio (ATQ>80 & DEF>80 +0.5)
       let chem = 0;
       const notes = [];
       const teamCounts = {};
@@ -4273,11 +4721,9 @@
       if (avgAtk >= 83 && avgDef >= 82) { chem += 0.6; notes.push('⚖️ Equilíbrio Elite ATQ/DEF (+0.6)'); }
       chem = Number(Math.min(3.0, chem).toFixed(1));
 
-      // Bônus do 6º Homem: (OVR - 70) * 0.08
       const sixthBonus = sixth ? Number(((sixth.ovr - 70) * 0.08).toFixed(1)) : 0;
       if (sixth) notes.push(`🪑 6º Homem ${sixth.name} (${sixthBonus >= 0 ? '+' : ''}${sixthBonus.toFixed(1)})`);
 
-      // Bônus de Capitão + tática
       const cap = starters.find(p => p.id === team?.captainId) || starters[0];
       const tac = team?.tactic || { pace: 'balanced', offense: 'balanced', defense: 'wall' };
       let tacBonus = 0;
@@ -4285,7 +4731,6 @@
       if (tac.defense === 'wall' && avgDef >= 84) { tacBonus += 0.6; notes.push('🛡️ Muralha forte com sua defesa (+0.6)'); }
       if (tac.pace === 'fast' && avgAtk >= 86) { tacBonus += 0.5; notes.push('⚡ Run & Gun casa com seu ataque (+0.5)'); }
 
-      // Penalidade de posição descoberta (-2.0 por posição sem titular de origem)
       const missingPos = countUncoveredPositions(ros);
       const posPenalty = missingPos * OUT_OF_POS_PENALTY;
       if (missingPos > 0) notes.push(`⚠️ ${missingPos} posição(ões) descoberta(s) nos titulares (-${posPenalty.toFixed(1)})`);
@@ -4307,6 +4752,64 @@
       }, 1000);
     }
 
+    window.setCaptain = async (playerId) => {
+      if (!canActInRoom() || state.phase !== 'strategy') return;
+      const me = getMyTeam(); if (!me) return;
+      const starters = toArray(me.roster).slice(0, 5);
+      if (!starters.some(p => p.id === playerId)) return;
+      const teams = toArray(state.teams).map(t => t.id === me.id ? { ...t, captainId: playerId } : t);
+      if (gameMode === 'online' && roomCode) {
+        const map = {}; teams.forEach(t => { map[t.id] = t; });
+        await dbUpdateRoom(roomCode, { teams: map });
+      } else { state.teams = teams; renderStrategy(); }
+    };
+
+    window.promoteSixthMan = async () => {
+      if (!canActInRoom() || state.phase !== 'strategy') return;
+      const me = getMyTeam(); if (!me) return;
+      const ros = [...toArray(me.roster)];
+      if (ros.length < 6) return;
+      const sixth = ros[5];
+      let swapIdx = ros.slice(0, 5).findIndex(p => p.pos === sixth.pos);
+      if (swapIdx === -1) swapIdx = 0;
+      const demoted = ros[swapIdx];
+      ros[swapIdx] = sixth;
+      ros[5] = demoted;
+      const nextCapId = me.captainId === demoted.id ? sixth.id : me.captainId;
+      const teams = toArray(state.teams).map(t => t.id === me.id ? { ...t, roster: ros, captainId: nextCapId } : t);
+      playSfx('bid');
+      showToast(`⇄ ${sixth.name} promovido a titular! ${demoted.name} foi para o banco.`, 'info');
+      if (gameMode === 'online' && roomCode) {
+        const map = {}; teams.forEach(t => { map[t.id] = t; });
+        await dbUpdateRoom(roomCode, { teams: map });
+      } else { state.teams = teams; renderStrategy(); }
+    };
+
+    window.setStrategyTactic = async (field, value) => {
+      if (!canActInRoom() || state.phase !== 'strategy') return;
+      const me = getMyTeam(); if (!me) return;
+      const curTac = me.tactic || { pace: 'balanced', offense: 'balanced', defense: 'wall' };
+      const nextTac = { ...curTac, [field]: value };
+      const teams = toArray(state.teams).map(t => t.id === me.id ? { ...t, tactic: nextTac } : t);
+      if (gameMode === 'online' && roomCode) {
+        const map = {}; teams.forEach(t => { map[t.id] = t; });
+        await dbUpdateRoom(roomCode, { teams: map });
+      } else { state.teams = teams; renderStrategy(); }
+    };
+
+    window.toggleStrategyReady = async () => {
+      if (gameMode !== 'online' || !roomCode) return;
+      const me = getMyTeam(); if (!me) return;
+      const set = new Set(toArray(state.strategyReadyIds));
+      if (set.has(me.id)) set.delete(me.id); else set.add(me.id);
+      const nextReady = Array.from(set);
+      await dbUpdateRoom(roomCode, { strategyReadyIds: nextReady });
+      const humans = toArray(state.teams).filter(t => !t.isBot);
+      if (isHostOrAdminInteract() && humans.length && humans.every(h => nextReady.includes(h.id))) {
+        await finishStrategyAndStartLeague();
+      }
+    };
+
     function renderStrategy() {
       const me = getMyTeam();
       const rc = document.getElementById('strategyRoomCodeBadge');
@@ -4315,6 +4818,8 @@
 
       if (!me) {
         document.getElementById('strategyMyTeamTitle').textContent = 'Modo Observador';
+        document.getElementById('strategyRosterList').innerHTML = '<div class="text-xs text-slate-500">Você está observando a preparação tática.</div>';
+        updateTimersOnly();
         return;
       }
 
@@ -4335,95 +4840,139 @@
             <div class="text-xs font-black text-white truncate">${isCap ? '⭐ ' : (isSixth ? '🪑 ' : '')}${p.pos} • ${escapeHtml(p.name)}</div>
             <div class="text-[10px] text-slate-400">OVR ${p.ovr} (ATQ ${p.atk} / DEF ${p.def}) • ${isSixth ? '6º Homem (Banco)' : 'Titular'}</div>
           </button>
-          ${isSixth ? `<button type="button" onclick="promoteSixthMan()" class="rounded-lg bg-sky-600 hover:bg-sky-500 px-2.5 py-1 text-[10px] font-black text-white keep-white shrink-0">⇄ Titular</button>` : (isCap ? '<span class="text-[10px] font-black text-amber-300 shrink-0">Capitão</span>' : '')}
+          ${isSixth ? `<button type="button" onclick="promoteSixthMan()" class="rounded-lg bg-sky-600 hover:bg-sky-500 px-2.5 py-1.5 text-[10px] font-black text-white keep-white shrink-0 transition">⇄ Titular</button>` : (isCap ? `<span class="text-[10px] font-black text-amber-300 px-2 py-0.5 rounded bg-amber-500/20 shrink-0">CAPITÃO</span>` : '')}
         </div>`;
       }).join('');
 
       const tac = me.tactic || { pace: 'balanced', offense: 'balanced', defense: 'wall' };
-      document.getElementById('strategyPaceGrid').innerHTML = PACE_OPTIONS.map(o => `
-        <button type="button" onclick="setTeamTactic('pace','${o.id}')" class="rounded-xl p-3 text-left border transition ${tac.pace === o.id ? 'bg-orange-500/20 border-orange-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'}">
+      document.getElementById('strategyPaceGrid').innerHTML = PACE_OPTIONS.map(o => {
+        const active = tac.pace === o.id;
+        return `<button type="button" onclick="setStrategyTactic('pace','${o.id}')" class="rounded-xl p-3 text-left border transition ${active ? 'bg-orange-500/20 border-orange-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'}">
           <div class="text-xs font-black">${o.icon} ${o.label}</div>
           <div class="text-[10px] text-slate-400 mt-0.5">${o.desc}</div>
-        </button>`).join('');
-      document.getElementById('strategyOffenseGrid').innerHTML = OFFENSE_OPTIONS.map(o => `
-        <button type="button" onclick="setTeamTactic('offense','${o.id}')" class="rounded-xl p-3 text-left border transition ${tac.offense === o.id ? 'bg-sky-500/20 border-sky-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'}">
+        </button>`;
+      }).join('');
+
+      document.getElementById('strategyOffenseGrid').innerHTML = OFFENSE_OPTIONS.map(o => {
+        const active = tac.offense === o.id;
+        return `<button type="button" onclick="setStrategyTactic('offense','${o.id}')" class="rounded-xl p-3 text-left border transition ${active ? 'bg-sky-500/20 border-sky-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'}">
           <div class="text-xs font-black">${o.icon} ${o.label}</div>
           <div class="text-[10px] text-slate-400 mt-0.5">${o.desc}</div>
-        </button>`).join('');
-      document.getElementById('strategyDefenseGrid').innerHTML = DEFENSE_OPTIONS.map(o => `
-        <button type="button" onclick="setTeamTactic('defense','${o.id}')" class="rounded-xl p-3 text-left border transition ${tac.defense === o.id ? 'bg-emerald-500/20 border-emerald-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'}">
+        </button>`;
+      }).join('');
+
+      document.getElementById('strategyDefenseGrid').innerHTML = DEFENSE_OPTIONS.map(o => {
+        const active = tac.defense === o.id;
+        return `<button type="button" onclick="setStrategyTactic('defense','${o.id}')" class="rounded-xl p-3 text-left border transition ${active ? 'bg-emerald-500/20 border-emerald-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'}">
           <div class="text-xs font-black">${o.icon} ${o.label}</div>
           <div class="text-[10px] text-slate-400 mt-0.5">${o.desc}</div>
-        </button>`).join('');
+        </button>`;
+      }).join('');
 
       document.getElementById('strategyNotesList').innerHTML = info.notes.length
-        ? info.notes.map(n => `<div>• ${escapeHtml(n)}</div>`).join('')
-        : '<div>• Ajuste ritmo, ataque e defesa para ativar bônus extras.</div>';
+        ? info.notes.map(n => `<div>${escapeHtml(n)}</div>`).join('')
+        : '<div class="text-slate-400">Nenhum bônus ou penalidade especial ativa no momento.</div>';
 
       const rBtn = document.getElementById('strategyReadyBtn');
-      const rCnt = document.getElementById('strategyReadyCountBadge');
-      const humans = toArray(state.teams).filter(t => !t.isBot);
-      if (gameMode === 'online' && humans.length > 1) {
-        rBtn.classList.remove('hidden'); rCnt.classList.remove('hidden');
-        const rIds = toArray(state.strategyReadyIds);
-        rCnt.textContent = `Prontos: ${rIds.length}/${humans.length}`;
-        rBtn.textContent = rIds.includes(me.id) ? '✅ Pronto!' : 'Marcar Pronto';
-      } else { rBtn.classList.add('hidden'); rCnt.classList.add('hidden'); }
+      const rBadge = document.getElementById('strategyReadyCountBadge');
+      if (gameMode === 'online') {
+        const humans = toArray(state.teams).filter(t => !t.isBot);
+        const readyIds = toArray(state.strategyReadyIds);
+        const readyCount = humans.filter(h => readyIds.includes(h.id)).length;
+        rBadge.textContent = `Prontos: ${readyCount}/${humans.length}`;
+        rBadge.classList.remove('hidden');
+        rBtn.classList.remove('hidden');
+        rBtn.textContent = readyIds.includes(me.id) ? '✅ Pronto!' : 'Marcar Pronto';
+      } else {
+        rBadge.classList.add('hidden');
+        rBtn.classList.add('hidden');
+      }
       document.getElementById('strategyAdvanceBtn').disabled = !isHostOrAdminInteract();
       updateTimersOnly();
     }
 
-    window.setCaptain = async (playerId) => {
-      const me = getMyTeam(); if (!me) return;
-      const teams = toArray(state.teams).map(t => t.id === me.id ? { ...t, captainId: playerId } : t);
-      if (gameMode === 'online' && roomCode) {
-        const map = {}; teams.forEach(t => { map[t.id] = t; });
-        await dbUpdateRoom(roomCode, { teams: map });
-      } else { state.teams = teams; renderStrategy(); }
-    };
+    function optimizeBotRosterAndTactics(team) {
+      let ros = [...toArray(team.roster)];
+      let bestTeam = { ...team, roster: ros };
+      let bestScore = computeTeamRatings(bestTeam).rating;
 
-    window.promoteSixthMan = async () => {
-      const me = getMyTeam(); if (!me) return;
-      const ros = [...toArray(me.roster)];
-      if (ros.length < 6) return;
-      const sixth = ros[5];
-      let swapIdx = ros.slice(0, 5).findIndex(p => p.pos === sixth.pos);
-      if (swapIdx === -1) swapIdx = 0;
-      const demoted = ros[swapIdx];
-      ros[swapIdx] = sixth;
-      ros[5] = demoted;
-      const nextCap = me.captainId === demoted.id ? sixth.id : me.captainId;
-      const teams = toArray(state.teams).map(t => t.id === me.id ? { ...t, roster: ros, captainId: nextCap } : t);
-      showToast(`${sixth.name} promovido a titular (${demoted.name} foi para o banco)!`, 'success');
-      if (gameMode === 'online' && roomCode) {
-        const map = {}; teams.forEach(t => { map[t.id] = t; });
-        await dbUpdateRoom(roomCode, { teams: map });
-      } else { state.teams = teams; renderStrategy(); }
-    };
+      if (ros.length >= 6) {
+        const sixth = ros[5];
+        for (let i = 0; i < 5; i++) {
+          const testRos = [...ros];
+          testRos[5] = testRos[i];
+          testRos[i] = sixth;
+          const testScore = computeTeamRatings({ ...team, roster: testRos }).rating;
+          if (testScore > bestScore + 0.05) {
+            bestScore = testScore;
+            bestTeam = { ...team, roster: testRos };
+          }
+        }
+        ros = [...bestTeam.roster];
+      }
 
-    window.setTeamTactic = async (key, val) => {
-      const me = getMyTeam(); if (!me) return;
-      const tac = { ...(me.tactic || { pace: 'balanced', offense: 'balanced', defense: 'wall' }), [key]: val };
-      const teams = toArray(state.teams).map(t => t.id === me.id ? { ...t, tactic: tac } : t);
-      if (gameMode === 'online' && roomCode) {
-        const map = {}; teams.forEach(t => { map[t.id] = t; });
-        await dbUpdateRoom(roomCode, { teams: map });
-      } else { state.teams = teams; renderStrategy(); }
-    };
+      const starters = ros.slice(0, 5);
+      const bestCap = starters.reduce((best, pl) => {
+        const s = pl.ovr * 0.65 + pl.atk * 0.35;
+        const bs = best ? best.ovr * 0.65 + best.atk * 0.35 : -1;
+        return s > bs ? pl : best;
+      }, starters[0] || null);
+      const captainId = bestCap?.id || null;
 
-    window.toggleStrategyReady = async () => {
-      const me = getMyTeam(); if (!me || !roomCode) return;
-      const set = new Set(toArray(state.strategyReadyIds));
-      if (set.has(me.id)) set.delete(me.id); else set.add(me.id);
-      await dbUpdateRoom(roomCode, { strategyReadyIds: Array.from(set) });
-    };
+      const traitCount = (arr) => starters.filter(p => arr.includes(p.trait)).length;
+      const snipers = traitCount(['Sniper', 'Scorer', 'Clutch']);
+      const bigs = traitCount(['Dominante', 'Força', 'Muralha']);
+      const defenders = traitCount(['Lockdown', 'Muralha', 'Two-Way']);
+      const runners = traitCount(['Velocista', 'Atlético', 'Maestro']);
+
+      let bestTac = { pace: 'balanced', offense: 'balanced', defense: 'wall' };
+      let bestTacScore = -Infinity;
+      PACE_OPTIONS.forEach(pc => {
+        OFFENSE_OPTIONS.forEach(of => {
+          DEFENSE_OPTIONS.forEach(df => {
+            const tac = { pace: pc.id, offense: of.id, defense: df.id };
+            let score = computeTeamRatings({ ...bestTeam, captainId, tactic: tac }).rating;
+            if (of.id === 'three') score += snipers * 0.25;
+            if (of.id === 'paint') score += bigs * 0.25;
+            if (df.id === 'press' || df.id === 'wall') score += defenders * 0.18;
+            if (pc.id === 'fast') score += runners * 0.2;
+            if (score > bestTacScore) { bestTacScore = score; bestTac = tac; }
+          });
+        });
+      });
+
+      return { ...bestTeam, captainId, tactic: bestTac };
+    }
+
+    function prepareBotsForMatch(match) {
+      const isPlayoff = match.stage !== 'Regular';
+      const adaptChance = isPlayoff ? 0.65 : 0.35;
+      const teams = toArray(state.teams);
+      const home = teams.find(t => t.id === match.homeId);
+      const away = teams.find(t => t.id === match.awayId);
+      if (!home || !away) return;
+
+      const tryAdapt = (bot, opp) => {
+        if (!bot?.isBot || !opp || Math.random() > adaptChance) return;
+        const oppOff = opp.tactic?.offense || 'balanced';
+        const oppDef = opp.tactic?.defense || 'wall';
+        const tac = { ...(bot.tactic || { pace: 'balanced', offense: 'balanced', defense: 'wall' }) };
+        if (oppDef === 'zone') tac.offense = 'three';
+        else if (oppDef === 'switch') tac.offense = 'paint';
+        if (oppOff === 'three') tac.defense = 'switch';
+        else if (oppOff === 'paint') tac.defense = 'zone';
+        bot.tactic = tac;
+      };
+      tryAdapt(home, away);
+      tryAdapt(away, home);
+    }
 
     // =========================================================================
     // FASE 6: LIGA, COUNTERS TÁTICOS, BOX SCORE, PLAYOFFS & BO3
     // =========================================================================
     window.finishStrategyAndStartLeague = async () => {
       clearAllTimers();
-      const teams = toArray(state.teams);
+      const teams = toArray(state.teams).map(t => (t.isBot ? optimizeBotRosterAndTactics(t) : t));
       const matches = [];
       let mid = 1;
       for (let i = 0; i < teams.length; i++) {
@@ -4431,8 +4980,10 @@
           matches.push({ id: `m_${mid++}`, stage: 'Regular', homeId: teams[i].id, awayId: teams[j].id, played: false, homeScore: 0, awayScore: 0, ot: false, boxScore: null });
         }
       }
+      const teamsObj = {}; teams.forEach(t => { teamsObj[t.id] = t; });
       const patch = {
         phase: 'league',
+        teams: gameMode === 'online' ? teamsObj : teams,
         matches: shuffleCopy(matches),
         playoffs: { semis: [], final: null, finalSeries: [], champion: null, awards: null },
         liveMatch: null
@@ -4552,7 +5103,6 @@
       const allRegDone = !nextReg;
       const po = state.playoffs || {};
 
-      // Prévia do próximo confronto
       const prevEl = document.getElementById('nextMatchPreview');
       if (nextReg) {
         const ht = toArray(state.teams).find(t => t.id === nextReg.homeId);
@@ -4570,14 +5120,12 @@
       document.getElementById('btnSimAll').classList.toggle('hidden', allRegDone);
       document.getElementById('btnPlayoffs').classList.toggle('hidden', !allRegDone || !!po.champion);
 
-      // Watch Party banner
       const wpBanner = document.getElementById('watchPartyBanner');
       if (gameMode === 'online' && state.liveMatch && state.liveMatch.matchId !== dismissedWatchPartyMatchId) {
         wpBanner.classList.remove('hidden');
         document.getElementById('watchPartyDesc').textContent = state.liveMatch.label || 'Partida decisiva acontecendo!';
       } else wpBanner.classList.add('hidden');
 
-      // Chaveamento Playoffs
       const bracket = document.getElementById('playoffsBracket');
       const semis = toArray(po.semis);
       const finals = toArray(po.finalSeries);
@@ -4597,7 +5145,6 @@
         ...finals.map((m, i) => fmtCard(m, state.bo3Finals ? `Final Jogo ${i + 1}` : 'Grande Final'))
       ].join('') || '<div class="text-xs text-slate-500 col-span-2">Termine a fase regular para definir o Top 4!</div>';
 
-      // Lista de jogos
       document.getElementById('matchesList').innerHTML = matches.map(m => {
         const ht = toArray(state.teams).find(t => t.id === m.homeId);
         const at = toArray(state.teams).find(t => t.id === m.awayId);
@@ -4610,7 +5157,6 @@
         </div>`;
       }).join('');
 
-      // Banner de Campeão + Prêmios
       const champBanner = document.getElementById('championBanner');
       if (po.champion) {
         champBanner.classList.remove('hidden');
@@ -4649,6 +5195,7 @@
       const matches = toArray(state.matches).map(m => ({ ...m }));
       const m = matches.find(x => !x.played);
       if (!m) return;
+      prepareBotsForMatch(m);
       if (watch) {
         await launchArenaMatch(m, async (finalRes) => {
           m.played = true; Object.assign(m, finalRes);
@@ -4665,6 +5212,7 @@
     window.simulateAllRegular = async () => {
       const matches = toArray(state.matches).map(m => {
         if (m.played) return m;
+        prepareBotsForMatch(m);
         return { ...m, played: true, ...generateMatchSimulation(m) };
       });
       await saveMatchesUpdate(matches);
@@ -4678,7 +5226,6 @@
     }
 
     function computeSeasonAwards(champ) {
-      const teams = toArray(state.teams);
       const totals = {};
       const allPlayed = [...toArray(state.matches), ...toArray(state.playoffs?.semis), ...toArray(state.playoffs?.finalSeries)].filter(m => m.played && m.boxScore);
       allPlayed.forEach(m => {
@@ -4727,11 +5274,9 @@
       const po = JSON.parse(JSON.stringify(state.playoffs || { semis: [], final: null, finalSeries: [], champion: null, awards: null }));
       const standings = computeStandings();
 
-      // Cria semifinais Top 4
       if (!po.semis.length) {
         const top4 = standings.slice(0, Math.min(4, standings.length)).map(s => s.team);
         if (top4.length < 4) {
-          // 2 times
           po.finalSeries = [{ id: 'f_1', stage: 'Final', homeId: top4[0].id, awayId: top4[1].id, played: false, homeScore: 0, awayScore: 0 }];
         } else {
           po.semis = [
@@ -4744,9 +5289,9 @@
         return;
       }
 
-      // Joga semifinal pendente
       const nextSemi = po.semis.find(m => !m.played);
       if (nextSemi) {
+        prepareBotsForMatch(nextSemi);
         const res = generateMatchSimulation(nextSemi);
         nextSemi.played = true; Object.assign(nextSemi, res);
         await savePlayoffsUpdate(po);
@@ -4754,7 +5299,6 @@
         return;
       }
 
-      // Monta Final
       if (!po.finalSeries.length && po.semis.every(m => m.played)) {
         const w1 = po.semis[0].homeScore >= po.semis[0].awayScore ? po.semis[0].homeId : po.semis[0].awayId;
         const w2 = po.semis[1].homeScore >= po.semis[1].awayScore ? po.semis[1].homeId : po.semis[1].awayId;
@@ -4764,9 +5308,9 @@
         return;
       }
 
-      // Joga jogo da Final
       const nextFinal = po.finalSeries.find(m => !m.played);
       if (nextFinal) {
+        prepareBotsForMatch(nextFinal);
         await launchArenaMatch(nextFinal, async (res) => {
           nextFinal.played = true; Object.assign(nextFinal, res);
           const f0 = po.finalSeries[0];
@@ -4837,40 +5381,33 @@
       const ctx = c.getContext('2d');
       const w = c.width, h = c.height;
 
-      // Quadra de madeira
       const grad = ctx.createLinearGradient(0, 0, w, 0);
       grad.addColorStop(0, '#a36835'); grad.addColorStop(0.5, '#c88b4e'); grad.addColorStop(1, '#a36835');
       ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
 
-      // Listras de madeira sutis
       ctx.strokeStyle = 'rgba(0,0,0,0.06)';
       ctx.lineWidth = 1;
       for (let y = 0; y < h; y += 14) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-      // Linhas da quadra
       ctx.strokeStyle = 'rgba(255,255,255,0.85)';
       ctx.lineWidth = 2.5;
       ctx.strokeRect(10, 10, w - 20, h - 20);
       ctx.beginPath(); ctx.moveTo(w / 2, 10); ctx.lineTo(w / 2, h - 10); ctx.stroke();
       ctx.beginPath(); ctx.arc(w / 2, h / 2, h * 0.16, 0, Math.PI * 2); ctx.stroke();
 
-      // Garrafões
       ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
       ctx.fillRect(10, h * 0.32, w * 0.17, h * 0.36);
       ctx.strokeRect(10, h * 0.32, w * 0.17, h * 0.36);
       ctx.fillRect(w - 10 - w * 0.17, h * 0.32, w * 0.17, h * 0.36);
       ctx.strokeRect(w - 10 - w * 0.17, h * 0.32, w * 0.17, h * 0.36);
 
-      // Arcos de 3 pontos
       ctx.beginPath(); ctx.arc(28, h / 2, h * 0.4, -Math.PI * 0.44, Math.PI * 0.44); ctx.stroke();
       ctx.beginPath(); ctx.arc(w - 28, h / 2, h * 0.4, Math.PI * 0.56, Math.PI * 1.44); ctx.stroke();
 
-      // Cestas
       ctx.fillStyle = '#f97316';
       ctx.beginPath(); ctx.arc(28, h / 2, 7, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(w - 28, h / 2, 7, 0, Math.PI * 2); ctx.fill();
 
-      // Jogadores
       const drawDot = (x, y, color, label) => {
         ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x * w, y * h, Math.max(9, w * 0.015), 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
@@ -4886,7 +5423,6 @@
         drawDot(ax, ay, '#0284c7', pos);
       });
 
-      // Bola
       ctx.fillStyle = '#fb923c';
       ctx.beginPath();
       ctx.arc(cs.ballX * w, cs.ballY * h, 7, 0, Math.PI * 2);
@@ -5302,6 +5838,11 @@
       const next = !state.paused;
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { paused: next });
       else { state.paused = next; if (state.phase === 'auction') renderAuction(); }
+      if (!next && isHostOrAdminInteract()) {
+        if (state.phase === 'auction') scheduleBots();
+        else if (state.phase === 'trade') scheduleBotTrades();
+        else if (state.phase === 'waivers') scheduleBotWaivers();
+      }
       renderAdminCurrentTab();
     };
 
@@ -5335,12 +5876,14 @@
       const patch = { inflationMode: mode, antiInflation: mode !== 'off' };
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
       else { Object.assign(state, patch); if (state.phase === 'auction') renderAuction(); }
+      if (state.phase === 'auction' && !state.paused && isHostOrAdminInteract()) scheduleBots();
     };
 
     window.adminToggleFlag = async (flag, checked) => {
       const patch = { [flag]: checked };
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
       else { Object.assign(state, patch); if (state.phase === 'auction') renderAuction(); else if (state.phase === 'trade') renderTrade(); }
+      if (flag === 'fogOfWar' && state.phase === 'auction' && !state.paused && isHostOrAdminInteract()) scheduleBots();
     };
 
     window.adminAdjustBudget = async (teamId, delta) => {
@@ -5349,6 +5892,7 @@
         const map = {}; teams.forEach(t => { map[t.id] = t; });
         await dbUpdateRoom(roomCode, { teams: map });
       } else { state.teams = teams; if (state.phase === 'auction') renderAuction(); }
+      if (state.phase === 'auction' && !state.paused && isHostOrAdminInteract()) scheduleBots();
       renderAdminCurrentTab();
     };
 
@@ -5424,12 +5968,12 @@
           }
           return;
         }
-
-        if (Math.random() < 0.45 && curBid < ANTI_CAP_AMOUNT) {
-          const elig = tArr.filter(t => t.roster.length < 5 && !hasPosition(t, p.pos) && t.id !== r.currentBidderId && (t.budget || 0) >= curBid + 1);
-          if (elig.length) {
-            const pick = elig[Math.floor(Math.random() * elig.length)];
-            const bid = Math.min(ANTI_CAP_AMOUNT, curBid + (Math.random() < 0.25 ? 2 : 1));
+        if (Math.random() < 0.55 && curBid < ANTI_CAP_AMOUNT) {
+          const elig = tArr.filter(t => t.roster.length < 5 && !hasPosition(t, p.pos) && t.id !== r.currentBidderId && getMaxAffordableBid(t, r.inflationMode || 'lottery') >= curBid + 1);
+          const smartElig = elig.map(t => ({ t, val: estimateBotValue(t, p, r.inflationMode || 'lottery') })).filter(x => x.val >= curBid + 1);
+          if (smartElig.length) {
+            const pick = smartElig[Math.floor(Math.random() * smartElig.length)].t;
+            const bid = Math.min(ANTI_CAP_AMOUNT, curBid + (Math.random() < 0.35 ? 2 : 1));
             const logs = [`${pick.emoji} ${pick.name} deu $${bid}M em ${p.name}.`, ...toArray(r.log)].slice(0, 30);
             await dbUpdateRoom(code, { currentBid: bid, currentBidderId: pick.id, timer: Math.max(nextTimer, 10), log: logs });
             return;
