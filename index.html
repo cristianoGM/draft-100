@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Draft 100 — Leilão de Basquete (NBA, NBB, FIBA, EuroLeague, Lendas &amp; Mundial)</title>
+  <title>Draft 100 v6.7 Suprema — Leilão de Basquete (NBA 2026-27, NBB, FIBA, EuroLeague, Lendas &amp; Mundial)</title>
 
   <!-- Verificação Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9746639169265284" crossorigin="anonymous"></script>
@@ -278,9 +278,10 @@
         <li><b>Orçamento:</b> Cada GM começa com <b>$100M</b> para montar <b>5 titulares</b> (PG, SG, SF, PF, C). Sempre reserve <b>$1M</b> por vaga aberta.</li>
         <li><b>Trava Anti-Spam:</b> Você não pode dar lance sobre o seu próprio lance nem voltar a dar lances em um jogador no qual já clicou em <b>Passar</b>.</li>
         <li><b>Trava Anti-Inflação:</b> Quando ativa, o lance máximo por atleta é <b>$45M</b> e cada salto de lance sobe no máximo <b>+$5M</b>.</li>
-        <li><b>Pool Proporcional:</b> A quantidade de jogadores do leilão é fixa conforme o número de times (<b>7 atletas por participante</b>, limitado ao total da liga).</li>
+        <li><b>Pool Ampliado (v6.7):</b> A quantidade de jogadores do leilão agora é muito maior: <b>12 atletas por participante</b> (limitado ao total da liga), gerando mais disputa e melhores agentes livres!</li>
         <li><b>Salas Públicas e Privadas:</b> Salas privadas só podem ser acessadas pelo código. Quando não restar nenhum jogador real conectado, a sala fecha automaticamente.</li>
         <li><b>Pulo e Arremate Automáticos:</b> Se todos passarem sem lance, o leilão avança na hora. Se todos os demais competidores passarem após um lance, o atleta é arrematado imediatamente.</li>
+        <li><b>Nova Fase de Trocas (Trades):</b> Entre o Leilão e a Repescagem, você pode propor trocas jogador-por-jogador (com ou sem <b>$M</b> envolvido) para outros GMs em tempo real ou para Bots (que avaliam o valor de forma justa).</li>
         <li><b>Repescagem:</b> Usa apenas atletas restantes da <b>própria liga</b> escolhida (Lendas ficam isoladas). Você pode escolher qual jogador do seu elenco trocar por <b>$2M</b> (ou preencher vaga aberta).</li>
         <li><b>Liga &amp; Playoffs (2 a 10 times):</b> Todos contra todos → <b>Semifinal (1º×4º e 2º×3º)</b> → <b>Grande Final</b>. (Com 2 ou 3 times, os 2 melhores vão direto para a Final.)</li>
       </ul>
@@ -306,9 +307,11 @@
         <span class="text-slate-600">→</span>
         <span data-phase="auction" class="px-2.5 py-1 rounded-lg text-slate-400">2. Leilão ($100M)</span>
         <span class="text-slate-600">→</span>
-        <span data-phase="waivers" class="px-2.5 py-1 rounded-lg text-slate-400">3. Repescagem</span>
+        <span data-phase="trade" class="px-2.5 py-1 rounded-lg text-slate-400">3. Trocas</span>
         <span class="text-slate-600">→</span>
-        <span data-phase="league" class="px-2.5 py-1 rounded-lg text-slate-400">4. Liga &amp; Playoffs</span>
+        <span data-phase="waivers" class="px-2.5 py-1 rounded-lg text-slate-400">4. Repescagem</span>
+        <span class="text-slate-600">→</span>
+        <span data-phase="league" class="px-2.5 py-1 rounded-lg text-slate-400">5. Liga &amp; Playoffs</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -373,7 +376,7 @@
               <input id="maxTeamsInput" type="range" min="2" max="10" value="4" class="flex-1 accent-orange-500" oninput="updateLobbyPreview()" />
               <span id="maxTeamsVal" class="font-display text-3xl leading-none text-orange-400 w-7 text-right">4</span>
             </div>
-            <p id="lobbyPoolInfo" class="text-[11px] font-bold text-sky-400 mt-1">Pool fixo: 28 jogadores (7/time)</p>
+            <p id="lobbyPoolInfo" class="text-[11px] font-bold text-sky-400 mt-1">Pool ampliado: 48 jogadores (12/time)</p>
             <p class="text-[10px] text-slate-400">Vagas vazias viram Bots neutros.</p>
           </div>
 
@@ -413,6 +416,7 @@
             <div>• Chat ao vivo (local no Solo / tempo real no Online)</div>
             <div>• Painel de elencos se formando &amp; saldo de todos</div>
             <div>• Trava anti-spam e trava após passar</div>
+            <div>• Nova Fase de Trocas (Trades) entre GMs e Bots</div>
             <div>• Repescagem + Todos vs Todos + Playoffs</div>
           </div>
           <button onclick="startSoloGame()" class="w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 py-3.5 text-base font-black text-white keep-white shadow-lg shadow-orange-500/25 transition">
@@ -467,7 +471,7 @@
             <span id="waitAntiBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">ANTI-INFLAÇÃO</span>
           </div>
           <h2 class="font-display text-4xl text-white leading-none mt-1">AGUARDANDO JOGADORES</h2>
-          <p id="waitPoolBadge" class="text-xs text-slate-400 mt-1">Pool previsto: 28 jogadores</p>
+          <p id="waitPoolBadge" class="text-xs text-slate-400 mt-1">Pool previsto: 48 jogadores</p>
         </div>
 
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5">
@@ -501,7 +505,7 @@
           <div class="glass-card rounded-2xl p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div class="flex flex-wrap items-center gap-2">
-                <span id="auctionRoundBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-400">Jogador 1/28</span>
+                <span id="auctionRoundBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-400">Jogador 1/48</span>
                 <span id="auctionAntiBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400">🛡️ Teto $45M • Salto +$5M</span>
                 <span id="auctionRoomCodeBadge" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-400">Sala: ------</span>
               </div>
@@ -610,6 +614,142 @@
       </div>
     </section>
 
+    <!-- 3.5. FASE DE TROCAS (TRADES ENTRE GMs & BOTS) -->
+    <section id="screen-trade" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">FASE 3 • MERCADO ABERTO</span>
+            <span id="tradeRoomCodeBadge" class="hidden text-[11px] font-extrabold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400">Sala: ------</span>
+          </div>
+          <h2 class="font-display text-4xl text-white leading-none">JANELA DE TROCAS ENTRE GMs</h2>
+          <p class="text-xs text-slate-400 mt-1">Troque atletas e adicione ou peça <b>$M</b> antes da Repescagem. No Online, negocie com humanos em tempo real ou proponha aos Bots!</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="leaveOnlineRoom()" class="rounded-xl bg-rose-700 hover:bg-rose-600 px-3.5 py-2.5 text-xs font-extrabold text-white keep-white transition">Sair da Sala</button>
+          <button id="tradeReadyBtn" onclick="toggleTradeReady()" class="hidden rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-4 py-2.5 text-xs font-extrabold text-white transition">Marcar Pronto</button>
+          <button id="tradeAdvanceBtn" onclick="finishTradeAndStartWaivers()" class="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-2.5 text-sm font-black text-slate-950 transition">Ir para Repescagem →</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- CONSTRUTOR DE PROPOSTAS & OFERTAS -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display text-2xl sm:text-3xl text-white leading-none">MONTAR PROPOSTA DE TROCA</h3>
+              <span id="tradeFairnessBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">Selecione dois atletas</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-stretch">
+              <!-- SEU LADO -->
+              <div class="md:col-span-5 rounded-2xl bg-slate-900/75 border border-orange-500/40 p-3.5 space-y-3 flex flex-col">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="tradeMyTeamLabel" class="text-xs font-black text-orange-400 truncate">Seu Elenco</span>
+                  <span id="tradeMyBudget" class="text-xs font-extrabold text-emerald-400 shrink-0">Saldo: $0M</span>
+                </div>
+                <div id="tradeMyRosterList" class="space-y-1.5 flex-1"></div>
+                <div class="pt-2 border-t border-slate-800 space-y-1.5">
+                  <label for="tradeCashOutInput" class="block text-[10px] font-bold uppercase text-slate-400">Incluir dinheiro na troca ($M que você paga)</label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="tradeCashOutInput" type="number" min="0" value="0" oninput="updateTradeFairnessPreview()" class="flex-1 min-w-0 rounded-xl bg-slate-950/70 border border-slate-700 px-3 py-1.5 text-xs font-bold text-white outline-none focus:border-orange-500" />
+                    <button type="button" onclick="adjustTradeCash('out', 5)" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 text-[11px] font-extrabold text-slate-200">+5</button>
+                    <button type="button" onclick="adjustTradeCash('out', -999)" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-1.5 text-[11px] font-bold text-slate-400">0</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- INDICADOR CENTRAL -->
+              <div class="md:col-span-1 flex md:flex-col items-center justify-center gap-2 py-1">
+                <div class="h-10 w-10 rounded-full bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-lg font-black text-purple-300">⇄</div>
+              </div>
+
+              <!-- LADO DO PARCEIRO -->
+              <div class="md:col-span-5 rounded-2xl bg-slate-900/75 border border-sky-500/40 p-3.5 space-y-3 flex flex-col">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="tradeTargetSelect" class="text-[10px] font-bold uppercase text-sky-400">Time Parceiro</label>
+                    <span id="tradeTargetBudget" class="text-xs font-extrabold text-emerald-400 shrink-0">Saldo: $0M</span>
+                  </div>
+                  <select id="tradeTargetSelect" onchange="selectTradeTargetTeam(this.value)" class="w-full rounded-xl bg-slate-950/70 border border-slate-700 px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-sky-500"></select>
+                </div>
+                <div id="tradeTargetRosterList" class="space-y-1.5 flex-1"></div>
+                <div class="pt-2 border-t border-slate-800 space-y-1.5">
+                  <label for="tradeCashInInput" class="block text-[10px] font-bold uppercase text-slate-400">Pedir dinheiro junto ($M que você recebe)</label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="tradeCashInInput" type="number" min="0" value="0" oninput="updateTradeFairnessPreview()" class="flex-1 min-w-0 rounded-xl bg-slate-950/70 border border-slate-700 px-3 py-1.5 text-xs font-bold text-white outline-none focus:border-sky-500" />
+                    <button type="button" onclick="adjustTradeCash('in', 5)" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 text-[11px] font-extrabold text-slate-200">+5</button>
+                    <button type="button" onclick="adjustTradeCash('in', -999)" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-1.5 text-[11px] font-bold text-slate-400">0</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div id="tradeFairnessBar" class="h-full rounded-full bg-slate-600 transition-all duration-300" style="width:50%"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p id="tradeSummaryText" class="text-xs font-semibold text-slate-400">Escolha um jogador seu e um jogador de outro time para propor uma troca.</p>
+                <button id="submitTradeBtn" onclick="submitTradeOffer()" class="rounded-xl bg-purple-600 hover:bg-purple-500 px-5 py-2.5 text-xs sm:text-sm font-black text-white keep-white shadow-lg shadow-purple-500/20 transition">
+                  Enviar Proposta 🤝
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PROPOSTAS ATIVAS E HISTÓRICO -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-amber-400">Propostas Pendentes</span>
+                <span id="tradePendingCount" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">0</span>
+              </div>
+              <div id="tradeOffersList" class="space-y-2 max-h-56 overflow-y-auto thin-scroll pr-1 text-xs">
+                <div class="text-slate-500 text-center py-6">Nenhuma proposta pendente no momento.</div>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 space-y-2.5">
+              <div class="text-xs font-extrabold uppercase text-slate-400">Histórico de Trocas</div>
+              <div id="tradeHistoryLog" class="space-y-1.5 max-h-56 overflow-y-auto thin-scroll pr-1 text-xs text-slate-300"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHAT AO VIVO NA JANELA DE TROCAS -->
+        <div class="lg:col-span-4">
+          <div class="glass-card rounded-2xl p-4 flex flex-col h-[380px] lg:h-full lg:min-h-[460px]">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-purple-400 animate-pulse"></span>
+                <span class="text-xs font-extrabold uppercase text-white tracking-wide">Chat de Negociação</span>
+              </div>
+              <span id="tradeChatModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Local</span>
+            </div>
+
+            <div id="tradeChatMessages" class="flex-1 overflow-y-auto thin-scroll space-y-2 pr-1 text-xs">
+              <div class="text-center text-slate-500 py-8">Negocie suas trocas com os outros GMs!</div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-slate-800 flex gap-2">
+              <input id="tradeChatInput" type="text" maxlength="140" placeholder="Fale sua oferta no chat..." class="flex-1 min-w-0 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-medium text-white outline-none focus:border-purple-500" onkeydown="if(event.key==='Enter') sendChatMessage('tradeChatInput')" />
+              <button onclick="sendChatMessage('tradeChatInput')" class="rounded-xl bg-purple-600 hover:bg-purple-500 px-3.5 py-2 text-xs font-black text-white keep-white transition shrink-0">Enviar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TODOS OS ELENCOS PARA EXPLORAÇÃO RÁPIDA -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-display text-3xl text-white leading-none">PANORAMA DOS ELENCOS</h3>
+          <span class="text-xs text-slate-400">Clique em um time para selecioná-lo como parceiro de troca</span>
+        </div>
+        <div id="tradeAllTeamsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
     <!-- 4. REPESCAGEM -->
     <section id="screen-waivers" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -633,7 +773,10 @@
       </div>
 
       <div>
-        <div class="text-xs font-extrabold uppercase text-slate-400 mb-2">Agentes Livres da Liga</div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-xs font-extrabold uppercase text-slate-400">Agentes Livres da Liga</div>
+          <span id="waiverPoolCount" class="text-[11px] font-bold text-sky-400"></span>
+        </div>
         <div id="waiverPoolGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
     </section>
@@ -747,7 +890,7 @@
         <a href="https://instagram.com/cristiano_rocha08" target="_blank" rel="noopener noreferrer" class="font-extrabold text-orange-400 hover:text-orange-300 transition">
           @cristiano_rocha08
         </a>
-        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">v3.0 Suprema</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">v6.7 Suprema</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <span>Mais informações e novos jogos:</span>
@@ -801,234 +944,346 @@
 
     const PLAYER_DB = {
       NBA: [
+        // 2026-27 Updated Superstars & Stars (120 players)
         { name: 'Nikola Jokic', pos: 'C', team: 'DEN', ovr: 97, atk: 98, def: 86 },
-        { name: 'Giannis Antetokounmpo', pos: 'PF', team: 'MIL', ovr: 96, atk: 95, def: 93 },
-        { name: 'Luka Doncic', pos: 'PG', team: 'DAL', ovr: 96, atk: 98, def: 78 },
-        { name: 'Shai Gilgeous-Alexander', pos: 'PG', team: 'OKC', ovr: 95, atk: 95, def: 88 },
-        { name: 'Joel Embiid', pos: 'C', team: 'PHI', ovr: 95, atk: 95, def: 91 },
-        { name: 'Jayson Tatum', pos: 'SF', team: 'BOS', ovr: 94, atk: 93, def: 89 },
-        { name: 'LeBron James', pos: 'SF', team: 'LAL', ovr: 94, atk: 94, def: 85 },
-        { name: 'Stephen Curry', pos: 'PG', team: 'GSW', ovr: 94, atk: 97, def: 79 },
-        { name: 'Kevin Durant', pos: 'SF', team: 'PHX', ovr: 93, atk: 96, def: 84 },
-        { name: 'Anthony Edwards', pos: 'SG', team: 'MIN', ovr: 92, atk: 92, def: 86 },
-        { name: 'Anthony Davis', pos: 'PF', team: 'LAL', ovr: 92, atk: 89, def: 95 },
+        { name: 'Luka Doncic', pos: 'PG', team: 'LAL', ovr: 97, atk: 99, def: 79 },
+        { name: 'Shai Gilgeous-Alexander', pos: 'PG', team: 'OKC', ovr: 96, atk: 96, def: 89 },
+        { name: 'Giannis Antetokounmpo', pos: 'PF', team: 'MIA', ovr: 96, atk: 95, def: 93 },
+        { name: 'Victor Wembanyama', pos: 'C', team: 'SAS', ovr: 96, atk: 92, def: 98 },
+        { name: 'Jayson Tatum', pos: 'SF', team: 'BOS', ovr: 95, atk: 94, def: 89 },
+        { name: 'Stephen Curry', pos: 'PG', team: 'GSW', ovr: 93, atk: 97, def: 77 },
+        { name: 'Anthony Edwards', pos: 'SG', team: 'MIN', ovr: 93, atk: 93, def: 87 },
+        { name: 'Donovan Mitchell', pos: 'SG', team: 'CLE', ovr: 92, atk: 94, def: 82 },
+        { name: 'Jalen Brunson', pos: 'PG', team: 'NYK', ovr: 92, atk: 94, def: 78 },
+        { name: 'Anthony Davis', pos: 'PF', team: 'WAS', ovr: 92, atk: 89, def: 94 },
+        { name: 'Kevin Durant', pos: 'SF', team: 'HOU', ovr: 92, atk: 95, def: 83 },
+        { name: 'LeBron James', pos: 'SF', team: 'PHI', ovr: 91, atk: 92, def: 82 },
         { name: 'Devin Booker', pos: 'SG', team: 'PHX', ovr: 91, atk: 93, def: 80 },
-        { name: 'Victor Wembanyama', pos: 'C', team: 'SAS', ovr: 91, atk: 87, def: 96 },
-        { name: 'Jalen Brunson', pos: 'PG', team: 'NYK', ovr: 90, atk: 92, def: 78 },
-        { name: 'Jaylen Brown', pos: 'SG', team: 'BOS', ovr: 90, atk: 90, def: 87 },
-        { name: 'Donovan Mitchell', pos: 'SG', team: 'CLE', ovr: 90, atk: 92, def: 82 },
+        { name: 'Cooper Flagg', pos: 'SF', team: 'DAL', ovr: 91, atk: 90, def: 89 },
+        { name: 'Scottie Barnes', pos: 'PF', team: 'TOR', ovr: 90, atk: 90, def: 88 },
+        { name: 'Jaylen Brown', pos: 'SG', team: 'PHI', ovr: 90, atk: 90, def: 87 },
+        { name: 'Tyrese Maxey', pos: 'PG', team: 'PHI', ovr: 90, atk: 92, def: 79 },
+        { name: 'Karl-Anthony Towns', pos: 'C', team: 'NYK', ovr: 90, atk: 92, def: 82 },
+        { name: 'Jamal Murray', pos: 'PG', team: 'DEN', ovr: 89, atk: 91, def: 79 },
+        { name: 'Franz Wagner', pos: 'SF', team: 'ORL', ovr: 89, atk: 89, def: 86 },
         { name: 'Bam Adebayo', pos: 'C', team: 'MIA', ovr: 89, atk: 83, def: 93 },
-        { name: 'Ja Morant', pos: 'PG', team: 'MEM', ovr: 89, atk: 91, def: 77 },
-        { name: 'Damian Lillard', pos: 'PG', team: 'MIL', ovr: 89, atk: 92, def: 74 },
-        { name: 'Tyrese Haliburton', pos: 'PG', team: 'IND', ovr: 88, atk: 91, def: 76 },
+        { name: 'Domantas Sabonis', pos: 'C', team: 'SAC', ovr: 89, atk: 90, def: 82 },
+        { name: 'Evan Mobley', pos: 'PF', team: 'CLE', ovr: 89, atk: 85, def: 93 },
+        { name: 'Alperen Sengun', pos: 'C', team: 'HOU', ovr: 88, atk: 90, def: 81 },
+        { name: 'Ja Morant', pos: 'PG', team: 'POR', ovr: 88, atk: 90, def: 77 },
+        { name: 'Kawhi Leonard', pos: 'SF', team: 'TOR', ovr: 88, atk: 89, def: 90 },
+        { name: 'Trae Young', pos: 'PG', team: 'WAS', ovr: 88, atk: 92, def: 71 },
+        { name: 'De’Aaron Fox', pos: 'PG', team: 'SAS', ovr: 88, atk: 89, def: 82 },
+        { name: 'Paolo Banchero', pos: 'PF', team: 'ORL', ovr: 88, atk: 89, def: 82 },
+        { name: 'Cade Cunningham', pos: 'PG', team: 'DET', ovr: 88, atk: 90, def: 81 },
+        { name: 'Tyrese Haliburton', pos: 'PG', team: 'IND', ovr: 88, atk: 91, def: 77 },
         { name: 'Kyrie Irving', pos: 'SG', team: 'DAL', ovr: 88, atk: 92, def: 76 },
-        { name: 'Kawhi Leonard', pos: 'SF', team: 'LAC', ovr: 88, atk: 89, def: 90 },
-        { name: 'Domantas Sabonis', pos: 'C', team: 'SAC', ovr: 88, atk: 89, def: 82 },
-        { name: 'Paul George', pos: 'SF', team: 'PHI', ovr: 88, atk: 89, def: 85 },
-        { name: 'Tyrese Maxey', pos: 'PG', team: 'PHI', ovr: 88, atk: 90, def: 78 },
-        { name: 'Karl-Anthony Towns', pos: 'C', team: 'NYK', ovr: 88, atk: 91, def: 80 },
-        { name: 'Trae Young', pos: 'PG', team: 'ATL', ovr: 88, atk: 92, def: 70 },
-        { name: 'De’Aaron Fox', pos: 'PG', team: 'SAC', ovr: 87, atk: 89, def: 81 },
-        { name: 'Jamal Murray', pos: 'PG', team: 'DEN', ovr: 87, atk: 89, def: 79 },
-        { name: 'Zion Williamson', pos: 'PF', team: 'NOP', ovr: 87, atk: 90, def: 77 },
-        { name: 'Pascal Siakam', pos: 'PF', team: 'IND', ovr: 86, atk: 87, def: 84 },
-        { name: 'Paolo Banchero', pos: 'PF', team: 'ORL', ovr: 86, atk: 87, def: 81 },
-        { name: 'Jimmy Butler', pos: 'SF', team: 'MIA', ovr: 86, atk: 86, def: 88 },
-        { name: 'James Harden', pos: 'PG', team: 'LAC', ovr: 86, atk: 89, def: 76 },
-        { name: 'Jalen Williams', pos: 'SG', team: 'OKC', ovr: 86, atk: 86, def: 85 },
-        { name: 'Kristaps Porzingis', pos: 'C', team: 'BOS', ovr: 86, atk: 87, def: 85 },
-        { name: 'Lauri Markkanen', pos: 'PF', team: 'UTA', ovr: 85, atk: 88, def: 79 },
-        { name: 'Chet Holmgren', pos: 'C', team: 'OKC', ovr: 85, atk: 83, def: 90 },
-        { name: 'Brandon Ingram', pos: 'SF', team: 'NOP', ovr: 85, atk: 87, def: 78 },
-        { name: 'DeMar DeRozan', pos: 'SF', team: 'SAC', ovr: 85, atk: 88, def: 75 },
-        { name: 'Cade Cunningham', pos: 'PG', team: 'DET', ovr: 85, atk: 87, def: 79 },
-        { name: 'Scottie Barnes', pos: 'SF', team: 'TOR', ovr: 85, atk: 84, def: 86 },
-        { name: 'Darius Garland', pos: 'PG', team: 'CLE', ovr: 85, atk: 88, def: 75 },
-        { name: 'Derrick White', pos: 'SG', team: 'BOS', ovr: 84, atk: 82, def: 89 },
-        { name: 'Jrue Holiday', pos: 'PG', team: 'BOS', ovr: 84, atk: 80, def: 90 },
-        { name: 'Evan Mobley', pos: 'PF', team: 'CLE', ovr: 84, atk: 80, def: 91 },
-        { name: 'Alperen Sengun', pos: 'C', team: 'HOU', ovr: 84, atk: 87, def: 79 },
-        { name: 'Jaren Jackson Jr.', pos: 'PF', team: 'MEM', ovr: 84, atk: 81, def: 91 },
+        { name: 'Damian Lillard', pos: 'PG', team: 'POR', ovr: 88, atk: 91, def: 74 },
+        { name: 'Joel Embiid', pos: 'C', team: 'PHI', ovr: 87, atk: 89, def: 86 },
+        { name: 'Jalen Williams', pos: 'SG', team: 'OKC', ovr: 87, atk: 87, def: 86 },
+        { name: 'Chet Holmgren', pos: 'C', team: 'OKC', ovr: 87, atk: 85, def: 92 },
+        { name: 'Austin Reaves', pos: 'SG', team: 'LAL', ovr: 87, atk: 89, def: 78 },
+        { name: 'Deni Avdija', pos: 'SF', team: 'POR', ovr: 87, atk: 88, def: 83 },
+        { name: 'Desmond Bane', pos: 'SG', team: 'ORL', ovr: 87, atk: 89, def: 81 },
+        { name: 'LaMelo Ball', pos: 'PG', team: 'MIN', ovr: 87, atk: 90, def: 76 },
+        { name: 'Pascal Siakam', pos: 'PF', team: 'IND', ovr: 87, atk: 88, def: 84 },
+        { name: 'Jimmy Butler', pos: 'SF', team: 'GSW', ovr: 86, atk: 86, def: 88 },
+        { name: 'Darius Garland', pos: 'PG', team: 'LAC', ovr: 86, atk: 89, def: 76 },
+        { name: 'James Harden', pos: 'PG', team: 'CLE', ovr: 86, atk: 89, def: 75 },
+        { name: 'Paul George', pos: 'SF', team: 'BOS', ovr: 86, atk: 87, def: 85 },
+        { name: 'Zion Williamson', pos: 'PF', team: 'NOP', ovr: 86, atk: 90, def: 76 },
+        { name: 'Darius Acuff Jr.', pos: 'PG', team: 'SAC', ovr: 86, atk: 89, def: 76 },
+        { name: 'Jalen Johnson', pos: 'PF', team: 'ATL', ovr: 86, atk: 86, def: 84 },
+        { name: 'Amen Thompson', pos: 'SF', team: 'HOU', ovr: 86, atk: 83, def: 91 },
+        { name: 'Lauri Markkanen', pos: 'PF', team: 'UTA', ovr: 86, atk: 89, def: 78 },
+        { name: 'Mikal Bridges', pos: 'SF', team: 'NYK', ovr: 85, atk: 84, def: 87 },
+        { name: 'Derrick White', pos: 'SG', team: 'BOS', ovr: 85, atk: 83, def: 89 },
+        { name: 'Brandon Ingram', pos: 'SF', team: 'LAC', ovr: 85, atk: 87, def: 78 },
+        { name: 'Jaren Jackson Jr.', pos: 'PF', team: 'MEM', ovr: 85, atk: 82, def: 91 },
+        { name: 'AJ Dybantsa', pos: 'SF', team: 'WAS', ovr: 85, atk: 87, def: 80 },
+        { name: 'Josh Giddey', pos: 'PG', team: 'CHI', ovr: 85, atk: 87, def: 78 },
+        { name: 'Julius Randle', pos: 'PF', team: 'BRK', ovr: 85, atk: 87, def: 78 },
+        { name: 'Tyler Herro', pos: 'SG', team: 'MIA', ovr: 84, atk: 87, def: 74 },
+        { name: 'Jarrett Allen', pos: 'C', team: 'CLE', ovr: 84, atk: 79, def: 89 },
         { name: 'Rudy Gobert', pos: 'C', team: 'MIN', ovr: 84, atk: 74, def: 94 },
-        { name: 'Desmond Bane', pos: 'SG', team: 'MEM', ovr: 84, atk: 86, def: 80 },
+        { name: 'OG Anunoby', pos: 'SF', team: 'NYK', ovr: 84, atk: 79, def: 91 },
+        { name: 'Zach LaVine', pos: 'SG', team: 'SAC', ovr: 84, atk: 88, def: 74 },
+        { name: 'Ivica Zubac', pos: 'C', team: 'IND', ovr: 84, atk: 82, def: 86 },
+        { name: 'Dyson Daniels', pos: 'SG', team: 'ATL', ovr: 84, atk: 78, def: 93 },
+        { name: 'Stephon Castle', pos: 'SG', team: 'SAS', ovr: 84, atk: 83, def: 86 },
+        { name: 'Darryn Peterson', pos: 'SG', team: 'UTA', ovr: 84, atk: 86, def: 80 },
+        { name: 'Cameron Boozer', pos: 'PF', team: 'MEM', ovr: 84, atk: 85, def: 81 },
+        { name: 'Walker Kessler', pos: 'C', team: 'LAL', ovr: 83, atk: 77, def: 91 },
+        { name: 'Isaiah Hartenstein', pos: 'C', team: 'OKC', ovr: 83, atk: 79, def: 88 },
         { name: 'Aaron Gordon', pos: 'PF', team: 'DEN', ovr: 83, atk: 81, def: 86 },
-        { name: 'Mikal Bridges', pos: 'SF', team: 'NYK', ovr: 83, atk: 82, def: 87 },
-        { name: 'Franz Wagner', pos: 'SF', team: 'ORL', ovr: 83, atk: 84, def: 83 },
-        { name: 'Julius Randle', pos: 'PF', team: 'MIN', ovr: 83, atk: 86, def: 77 },
-        { name: 'Zach LaVine', pos: 'SG', team: 'CHI', ovr: 83, atk: 87, def: 74 },
-        { name: 'Tyler Herro', pos: 'SG', team: 'MIA', ovr: 83, atk: 86, def: 74 },
-        { name: 'OG Anunoby', pos: 'SF', team: 'NYK', ovr: 82, atk: 78, def: 90 },
-        { name: 'Jarrett Allen', pos: 'C', team: 'CLE', ovr: 82, atk: 78, def: 88 },
-        { name: 'Myles Turner', pos: 'C', team: 'IND', ovr: 82, atk: 80, def: 87 },
-        { name: 'Fred VanVleet', pos: 'PG', team: 'HOU', ovr: 81, atk: 82, def: 80 },
-        { name: 'Austin Reaves', pos: 'SG', team: 'LAL', ovr: 80, atk: 83, def: 75 },
+        { name: 'Coby White', pos: 'PG', team: 'CHA', ovr: 83, atk: 86, def: 75 },
+        { name: 'Davion Mitchell', pos: 'PG', team: 'MIA', ovr: 83, atk: 81, def: 87 },
+        { name: 'Donovan Clingan', pos: 'C', team: 'POR', ovr: 83, atk: 77, def: 91 },
+        { name: 'Dylan Harper', pos: 'PG', team: 'SAS', ovr: 83, atk: 85, def: 79 },
+        { name: 'Myles Turner', pos: 'C', team: 'MIL', ovr: 83, atk: 81, def: 88 },
+        { name: 'Keyonte George', pos: 'PG', team: 'UTA', ovr: 83, atk: 85, def: 75 },
+        { name: 'Michael Porter Jr.', pos: 'SF', team: 'BRK', ovr: 83, atk: 87, def: 75 },
+        { name: 'DeMar DeRozan', pos: 'SF', team: 'SAC', ovr: 82, atk: 86, def: 73 },
+        { name: 'Jrue Holiday', pos: 'PG', team: 'POR', ovr: 82, atk: 79, def: 88 },
+        { name: 'Naz Reid', pos: 'PF', team: 'CHA', ovr: 82, atk: 85, def: 78 },
+        { name: 'Ausar Thompson', pos: 'SF', team: 'DET', ovr: 82, atk: 77, def: 91 },
+        { name: 'Andrew Nembhard', pos: 'PG', team: 'IND', ovr: 82, atk: 82, def: 84 },
+        { name: 'VJ Edgecombe', pos: 'SG', team: 'PHI', ovr: 82, atk: 82, def: 84 },
+        { name: 'Kon Knueppel', pos: 'SF', team: 'CHA', ovr: 82, atk: 85, def: 77 },
+        { name: 'Cedric Coward', pos: 'SF', team: 'MEM', ovr: 82, atk: 84, def: 79 },
+        { name: 'Ace Bailey', pos: 'SF', team: 'UTA', ovr: 82, atk: 84, def: 77 },
+        { name: 'Caleb Wilson', pos: 'PF', team: 'CHI', ovr: 82, atk: 81, def: 84 },
+        { name: 'Nickeil Alexander-Walker', pos: 'SG', team: 'ATL', ovr: 81, atk: 82, def: 82 },
+        { name: 'Josh Hart', pos: 'SG', team: 'NYK', ovr: 81, atk: 77, def: 85 },
+        { name: 'Immanuel Quickley', pos: 'PG', team: 'TOR', ovr: 81, atk: 84, def: 77 },
+        { name: 'Devin Vassell', pos: 'SG', team: 'SAS', ovr: 81, atk: 83, def: 80 },
+        { name: 'Christian Braun', pos: 'SG', team: 'DEN', ovr: 81, atk: 80, def: 84 },
+        { name: 'Andrew Wiggins', pos: 'SF', team: 'MIA', ovr: 81, atk: 81, def: 82 },
+        { name: 'Wendell Carter Jr.', pos: 'C', team: 'ORL', ovr: 81, atk: 79, def: 84 },
+        { name: 'Klay Thompson', pos: 'SG', team: 'DAL', ovr: 80, atk: 85, def: 73 },
         { name: 'Alex Caruso', pos: 'SG', team: 'OKC', ovr: 80, atk: 74, def: 91 },
-        { name: 'Josh Hart', pos: 'SG', team: 'NYK', ovr: 80, atk: 77, def: 84 },
-        { name: 'Herb Jones', pos: 'SF', team: 'NOP', ovr: 80, atk: 75, def: 90 },
-        { name: 'Draymond Green', pos: 'PF', team: 'GSW', ovr: 80, atk: 74, def: 89 },
-        { name: 'Klay Thompson', pos: 'SG', team: 'DAL', ovr: 79, atk: 84, def: 74 },
-        { name: 'Andrew Wiggins', pos: 'SF', team: 'GSW', ovr: 79, atk: 79, def: 81 },
-        { name: 'Brook Lopez', pos: 'C', team: 'MIL', ovr: 79, atk: 77, def: 86 },
-        { name: 'Naz Reid', pos: 'PF', team: 'MIN', ovr: 79, atk: 82, def: 77 },
-        { name: 'Chris Paul', pos: 'PG', team: 'SAS', ovr: 78, atk: 81, def: 77 }
+        { name: 'Draymond Green', pos: 'PF', team: 'GSW', ovr: 80, atk: 75, def: 89 },
+        { name: 'Daniel Gafford', pos: 'C', team: 'DAL', ovr: 80, atk: 79, def: 84 },
+        { name: 'Peyton Watson', pos: 'SF', team: 'DEN', ovr: 80, atk: 77, def: 85 },
+        { name: 'Alex Sarr', pos: 'C', team: 'WAS', ovr: 80, atk: 78, def: 85 },
+        { name: 'Kristaps Porzingis', pos: 'C', team: 'BOS', ovr: 80, atk: 82, def: 81 },
+        { name: 'Jakob Poeltl', pos: 'C', team: 'TOR', ovr: 80, atk: 78, def: 84 },
+        { name: 'Toumani Camara', pos: 'SF', team: 'POR', ovr: 80, atk: 78, def: 85 },
+        { name: 'Jerami Grant', pos: 'PF', team: 'MEM', ovr: 80, atk: 83, def: 78 },
+        { name: 'Dillon Brooks', pos: 'SF', team: 'PHX', ovr: 80, atk: 78, def: 85 },
+        { name: 'Matisse Thybulle', pos: 'SG', team: 'LAL', ovr: 79, atk: 71, def: 91 },
+        { name: 'Herb Jones', pos: 'SF', team: 'NOP', ovr: 79, atk: 74, def: 89 },
+        { name: 'Aday Mara', pos: 'C', team: 'OKC', ovr: 79, atk: 77, def: 84 },
+        { name: 'Kel’el Ware', pos: 'C', team: 'MIA', ovr: 79, atk: 78, def: 83 },
+        { name: 'Kyshawn George', pos: 'SG', team: 'WAS', ovr: 79, atk: 79, def: 81 },
+        { name: 'Anthony Black', pos: 'PG', team: 'ORL', ovr: 79, atk: 77, def: 84 },
+        { name: 'Aaron Wiggins', pos: 'SG', team: 'OKC', ovr: 79, atk: 81, def: 79 },
+        { name: 'Moussa Diabaté', pos: 'C', team: 'CHA', ovr: 79, atk: 76, def: 83 },
+        { name: 'Buddy Hield', pos: 'SG', team: 'CHI', ovr: 78, atk: 84, def: 71 },
+        { name: 'Grayson Allen', pos: 'SG', team: 'PHX', ovr: 78, atk: 82, def: 76 },
+        { name: 'Tristan da Silva', pos: 'SF', team: 'ORL', ovr: 78, atk: 80, def: 77 },
+        { name: 'Bobby Portis', pos: 'PF', team: 'MIA', ovr: 78, atk: 82, def: 74 },
+        { name: 'Cam Spencer', pos: 'SG', team: 'MEM', ovr: 78, atk: 83, def: 74 },
+        { name: 'Derrick Jones Jr.', pos: 'SF', team: 'LAC', ovr: 78, atk: 77, def: 83 }
       ],
       NBB: [
-        { name: 'Bruno Caboclo', pos: 'C', team: 'Seleção', ovr: 82, atk: 82, def: 83 },
-        { name: 'Lucas Dias', pos: 'PF', team: 'Franca', ovr: 81, atk: 83, def: 78 },
-        { name: 'Georginho de Paula', pos: 'PG', team: 'Franca', ovr: 81, atk: 82, def: 80 },
-        { name: 'Marcelinho Huertas', pos: 'PG', team: 'Seleção', ovr: 81, atk: 85, def: 73 },
+        // NBB 2026-27 Updated (72 players)
+        { name: 'Bruno Caboclo', pos: 'C', team: 'Seleção', ovr: 83, atk: 83, def: 84 },
+        { name: 'Lucas Dias', pos: 'PF', team: 'Mogi', ovr: 82, atk: 84, def: 79 },
+        { name: 'Georginho de Paula', pos: 'PG', team: 'Mogi', ovr: 82, atk: 83, def: 81 },
+        { name: 'Marcelinho Huertas', pos: 'PG', team: 'Seleção', ovr: 81, atk: 85, def: 72 },
+        { name: 'Gui Deodato', pos: 'SF', team: 'Franca', ovr: 80, atk: 82, def: 78 },
         { name: 'Léo Meindl', pos: 'SF', team: 'Seleção', ovr: 80, atk: 81, def: 79 },
         { name: 'Yago Mateus', pos: 'PG', team: 'Seleção', ovr: 80, atk: 83, def: 74 },
-        { name: 'Franco Balbi', pos: 'PG', team: 'Flamengo', ovr: 79, atk: 81, def: 76 },
-        { name: 'Alexey Borges', pos: 'PG', team: 'Flamengo', ovr: 79, atk: 81, def: 76 },
+        { name: 'Dontrell Brite', pos: 'PG', team: 'Mogi', ovr: 80, atk: 82, def: 78 },
         { name: 'David Jackson', pos: 'SG', team: 'Franca', ovr: 79, atk: 82, def: 75 },
-        { name: 'Gabriel Jaú', pos: 'PF', team: 'Flamengo', ovr: 78, atk: 79, def: 77 },
-        { name: 'Gui Deodato', pos: 'SF', team: 'Flamengo', ovr: 78, atk: 80, def: 76 },
-        { name: 'Didi Louzada', pos: 'SG', team: 'Franca', ovr: 78, atk: 78, def: 79 },
-        { name: 'Lucas Mariano', pos: 'C', team: 'São Paulo', ovr: 78, atk: 81, def: 74 },
+        { name: 'Alexey Borges', pos: 'PG', team: 'Flamengo', ovr: 79, atk: 81, def: 77 },
+        { name: 'Franco Balbi', pos: 'PG', team: 'Flamengo', ovr: 79, atk: 81, def: 76 },
+        { name: 'Gabriel Jaú', pos: 'PF', team: 'Flamengo', ovr: 79, atk: 80, def: 78 },
+        { name: 'Didi Louzada', pos: 'SG', team: 'Franca', ovr: 79, atk: 79, def: 80 },
         { name: 'Raulzinho Neto', pos: 'PG', team: 'Pinheiros', ovr: 78, atk: 80, def: 76 },
+        { name: 'Lucas Mariano', pos: 'C', team: 'São Paulo', ovr: 78, atk: 81, def: 74 },
+        { name: 'Cristiano Felício', pos: 'C', team: 'Seleção', ovr: 78, atk: 76, def: 80 },
+        { name: 'Danilo Fuzaro', pos: 'SF', team: 'Mogi', ovr: 78, atk: 80, def: 75 },
         { name: 'Shaq Johnson', pos: 'SG', team: 'Flamengo', ovr: 78, atk: 81, def: 74 },
-        { name: 'Elinho Corazza', pos: 'PG', team: 'Corinthians', ovr: 77, atk: 79, def: 74 },
-        { name: 'Bennett', pos: 'PG', team: 'São Paulo', ovr: 77, atk: 79, def: 74 },
-        { name: 'Tyrone Curnell', pos: 'PF', team: 'São Paulo', ovr: 77, atk: 78, def: 76 },
-        { name: 'Charles Hinkle', pos: 'SF', team: 'Franca', ovr: 77, atk: 79, def: 74 },
+        { name: 'Elinho Corazza', pos: 'PG', team: 'Corinthians', ovr: 77, atk: 79, def: 75 },
         { name: 'Vitor Benite', pos: 'SG', team: 'Seleção', ovr: 77, atk: 80, def: 73 },
+        { name: 'Tyrone Curnell', pos: 'PF', team: 'São Paulo', ovr: 77, atk: 78, def: 76 },
+        { name: 'Cordero Bennett', pos: 'SG', team: 'São Paulo', ovr: 77, atk: 79, def: 75 },
+        { name: 'Jeremy Hollowell', pos: 'PF', team: 'Minas', ovr: 77, atk: 78, def: 76 },
+        { name: 'Rafael Mineiro', pos: 'PF', team: 'Franca', ovr: 77, atk: 75, def: 79 },
+        { name: 'Mãozinha Pereira', pos: 'PF', team: 'Seleção', ovr: 77, atk: 76, def: 79 },
+        { name: 'Márcio Santos', pos: 'C', team: 'Seleção', ovr: 77, atk: 77, def: 77 },
+        { name: 'Charles Hinkle', pos: 'SF', team: 'Franca', ovr: 77, atk: 79, def: 74 },
         { name: 'Lucas Faggiano', pos: 'PG', team: 'Bauru', ovr: 76, atk: 77, def: 75 },
         { name: 'Alex Garcia', pos: 'SG', team: 'Bauru', ovr: 76, atk: 75, def: 78 },
-        { name: 'Mãozinha Pereira', pos: 'PF', team: 'Seleção', ovr: 76, atk: 75, def: 78 },
-        { name: 'Rafael Hettsheimeir', pos: 'C', team: 'Franca', ovr: 76, atk: 78, def: 74 },
-        { name: 'Márcio Santos', pos: 'C', team: 'Franca', ovr: 76, atk: 76, def: 76 },
-        { name: 'Danilo Fuzaro', pos: 'SG', team: 'Minas', ovr: 76, atk: 78, def: 74 },
-        { name: 'Marquinhos', pos: 'SF', team: 'Vasco', ovr: 76, atk: 79, def: 72 },
-        { name: 'Cristiano Felício', pos: 'C', team: 'Seleção', ovr: 76, atk: 75, def: 78 },
-        { name: 'Betinho', pos: 'SF', team: 'São Paulo', ovr: 75, atk: 76, def: 74 },
-        { name: 'Ruan Miranda', pos: 'C', team: 'Flamengo', ovr: 75, atk: 74, def: 77 },
+        { name: 'Santiago Scala', pos: 'PG', team: 'Minas', ovr: 76, atk: 78, def: 74 },
+        { name: 'Rafael Paulichi', pos: 'PF', team: 'Mogi', ovr: 76, atk: 75, def: 78 },
+        { name: 'Dikembe André', pos: 'C', team: 'Mogi', ovr: 76, atk: 74, def: 79 },
+        { name: 'Rafael Hettsheimeir', pos: 'C', team: 'Franca', ovr: 76, atk: 78, def: 73 },
+        { name: 'Marquinhos', pos: 'SF', team: 'Vasco', ovr: 76, atk: 79, def: 71 },
+        { name: 'Ruan Miranda', pos: 'C', team: 'Flamengo', ovr: 76, atk: 75, def: 78 },
+        { name: 'Nacho Laterza', pos: 'PG', team: 'Unifacisa', ovr: 76, atk: 78, def: 74 },
+        { name: 'Felipe Ruivo', pos: 'PG', team: 'Mogi', ovr: 75, atk: 76, def: 75 },
+        { name: 'Henrique Coelho', pos: 'PG', team: 'Minas', ovr: 75, atk: 77, def: 73 },
         { name: 'Caio Pacheco', pos: 'PG', team: 'Corinthians', ovr: 75, atk: 77, def: 73 },
-        { name: 'Cauê Borges', pos: 'SG', team: 'Minas', ovr: 75, atk: 76, def: 74 },
         { name: 'Alexandre Paranhos', pos: 'C', team: 'Minas', ovr: 75, atk: 75, def: 76 },
-        { name: 'Rafael Mineiro', pos: 'PF', team: 'Minas', ovr: 75, atk: 74, def: 77 },
+        { name: 'Cauê Borges', pos: 'SG', team: 'Minas', ovr: 75, atk: 76, def: 74 },
         { name: 'Jhonatan Luz', pos: 'SF', team: 'Franca', ovr: 75, atk: 74, def: 77 },
+        { name: 'Betinho', pos: 'SF', team: 'São Paulo', ovr: 75, atk: 76, def: 74 },
         { name: 'Augusto Lima', pos: 'C', team: 'Seleção', ovr: 75, atk: 74, def: 77 },
         { name: 'Dexter McClanahan', pos: 'SG', team: 'Fortaleza', ovr: 75, atk: 78, def: 71 },
-        { name: 'Gemerson', pos: 'PF', team: 'Bauru', ovr: 74, atk: 75, def: 73 },
-        { name: 'Paulichi', pos: 'PF', team: 'Vasco', ovr: 74, atk: 73, def: 76 },
-        { name: 'Wesley Ferreira', pos: 'C', team: 'Franca', ovr: 74, atk: 74, def: 75 },
-        { name: 'Wesley Castro', pos: 'PF', team: 'Minas', ovr: 74, atk: 75, def: 73 },
+        { name: 'Paulo Lourenço', pos: 'PF', team: 'Mogi', ovr: 75, atk: 74, def: 76 },
+        { name: 'Daniel Von Haydin', pos: 'SF', team: 'Mogi', ovr: 75, atk: 76, def: 74 },
+        { name: 'Lucas Dória', pos: 'C', team: 'Corinthians', ovr: 75, atk: 74, def: 77 },
+        { name: 'Wesley Castro', pos: 'C', team: 'Minas', ovr: 74, atk: 75, def: 74 },
         { name: 'Kayo Gonçalves', pos: 'PF', team: 'Flamengo', ovr: 74, atk: 75, def: 73 },
         { name: 'Rafael Luz', pos: 'PG', team: 'Unifacisa', ovr: 74, atk: 75, def: 73 },
+        { name: 'Gemerson', pos: 'PF', team: 'Bauru', ovr: 74, atk: 75, def: 73 },
+        { name: 'Scott Cumming', pos: 'PG', team: 'Brasília', ovr: 74, atk: 76, def: 72 },
         { name: 'Isaac Thornton', pos: 'SG', team: 'Corinthians', ovr: 74, atk: 76, def: 72 },
+        { name: 'Wesley Ferreira', pos: 'C', team: 'Franca', ovr: 74, atk: 74, def: 75 },
+        { name: 'Luis Rodriguez', pos: 'PF', team: 'Paulistano', ovr: 74, atk: 74, def: 75 },
+        { name: 'Zu Jr', pos: 'SG', team: 'Pinheiros', ovr: 74, atk: 75, def: 73 },
+        { name: 'Kevin Crescenzi', pos: 'SG', team: 'Paulistano', ovr: 74, atk: 76, def: 72 },
+        { name: 'Lucas Cauê', pos: 'PF', team: 'Corinthians', ovr: 74, atk: 73, def: 75 },
+        { name: 'Duane Johnson', pos: 'SG', team: 'União Cor.', ovr: 74, atk: 76, def: 72 },
+        { name: 'Gabriel Campos', pos: 'PG', team: 'Pinheiros', ovr: 73, atk: 75, def: 72 },
+        { name: 'Lucas Siewert', pos: 'PF', team: 'Fortaleza', ovr: 73, atk: 75, def: 71 },
+        { name: 'André Bresolin', pos: 'SG', team: 'Bauru', ovr: 73, atk: 74, def: 72 },
+        { name: 'Felipe Motta', pos: 'SF', team: 'Flamengo', ovr: 73, atk: 73, def: 73 },
+        { name: 'Nathan Mariano', pos: 'PF', team: 'Franca', ovr: 73, atk: 73, def: 74 },
         { name: 'Cristian', pos: 'SF', team: 'Vasco', ovr: 73, atk: 74, def: 72 },
         { name: 'Eugeniuz', pos: 'PG', team: 'Vasco', ovr: 73, atk: 75, def: 71 },
-        { name: 'Nathan Mariano', pos: 'PF', team: 'Franca', ovr: 73, atk: 73, def: 74 },
-        { name: 'André Bresolin', pos: 'SG', team: 'Bauru', ovr: 73, atk: 74, def: 72 },
-        { name: 'Lucas Siewert', pos: 'PF', team: 'Fortaleza', ovr: 73, atk: 75, def: 71 },
-        { name: 'Felipe Motta', pos: 'SF', team: 'Flamengo', ovr: 73, atk: 73, def: 73 }
+        { name: 'Antonio', pos: 'PF', team: 'Unifacisa', ovr: 73, atk: 74, def: 72 },
+        { name: 'Tonhão', pos: 'PF', team: 'Minas', ovr: 73, atk: 72, def: 75 },
+        { name: 'Vini Chagas', pos: 'PF', team: 'Caxias', ovr: 73, atk: 72, def: 74 },
+        { name: 'Pedro Mendonça', pos: 'SF', team: 'Caxias', ovr: 73, atk: 74, def: 72 },
+        { name: 'Douglas dos Santos', pos: 'C', team: 'São José', ovr: 73, atk: 73, def: 74 }
       ],
       EUROLEAGUE: [
-        { name: 'Mike James', pos: 'PG', team: 'Monaco', ovr: 87, atk: 90, def: 78 },
-        { name: 'Sasha Vezenkov', pos: 'PF', team: 'Olympiacos', ovr: 87, atk: 90, def: 81 },
+        // EuroLeague 2026-27 Updated (70 players)
+        { name: 'Sasha Vezenkov', pos: 'PF', team: 'Olympiacos', ovr: 88, atk: 91, def: 82 },
+        { name: 'Mike James', pos: 'PG', team: 'Efes', ovr: 87, atk: 90, def: 78 },
+        { name: 'Kendrick Nunn', pos: 'SG', team: 'Panathinaikos', ovr: 87, atk: 90, def: 79 },
         { name: 'Facundo Campazzo', pos: 'PG', team: 'Real Madrid', ovr: 86, atk: 88, def: 83 },
-        { name: 'Kendrick Nunn', pos: 'SG', team: 'Panathinaikos', ovr: 86, atk: 89, def: 79 },
         { name: 'Walter Tavares', pos: 'C', team: 'Real Madrid', ovr: 86, atk: 81, def: 93 },
         { name: 'Mathias Lessort', pos: 'C', team: 'Panathinaikos', ovr: 86, atk: 85, def: 87 },
-        { name: 'Shane Larkin', pos: 'PG', team: 'Efes', ovr: 86, atk: 89, def: 78 },
-        { name: 'Kostas Sloukas', pos: 'PG', team: 'Panathinaikos', ovr: 85, atk: 88, def: 77 },
-        { name: 'Mario Hezonja', pos: 'SF', team: 'Real Madrid', ovr: 85, atk: 87, def: 82 },
-        { name: 'Kevin Punter', pos: 'SG', team: 'Barcelona', ovr: 85, atk: 88, def: 77 },
-        { name: 'Nikola Mirotic', pos: 'PF', team: 'Milano', ovr: 85, atk: 89, def: 78 },
+        { name: 'Shane Larkin', pos: 'PG', team: 'Fenerbahçe', ovr: 86, atk: 89, def: 78 },
+        { name: 'Jonas Valanciunas', pos: 'C', team: 'Zalgiris', ovr: 86, atk: 87, def: 82 },
+        { name: 'Guerschon Yabusele', pos: 'PF', team: 'Panathinaikos', ovr: 85, atk: 86, def: 83 },
         { name: 'Nigel Hayes-Davis', pos: 'PF', team: 'Fenerbahçe', ovr: 85, atk: 86, def: 84 },
-        { name: 'Dzanan Musa', pos: 'SF', team: 'Real Madrid', ovr: 84, atk: 87, def: 78 },
-        { name: 'Wade Baldwin IV', pos: 'PG', team: 'Fenerbahçe', ovr: 84, atk: 86, def: 80 },
+        { name: 'Kostas Sloukas', pos: 'PG', team: 'Panathinaikos', ovr: 85, atk: 88, def: 77 },
+        { name: 'Sylvain Francisco', pos: 'PG', team: 'Panathinaikos', ovr: 85, atk: 87, def: 79 },
+        { name: 'Jean Montero', pos: 'PG', team: 'Olympiacos', ovr: 85, atk: 88, def: 78 },
+        { name: 'Kevin Punter', pos: 'SG', team: 'Barcelona', ovr: 85, atk: 88, def: 77 },
         { name: 'Evan Fournier', pos: 'SG', team: 'Olympiacos', ovr: 84, atk: 86, def: 78 },
+        { name: 'Dario Saric', pos: 'PF', team: 'Efes', ovr: 84, atk: 85, def: 81 },
+        { name: 'Nikola Mirotic', pos: 'PF', team: 'Milano', ovr: 84, atk: 88, def: 78 },
+        { name: 'Wade Baldwin IV', pos: 'PG', team: 'Fenerbahçe', ovr: 84, atk: 86, def: 80 },
+        { name: 'Tornike Shengelia', pos: 'PF', team: 'Dubai', ovr: 84, atk: 85, def: 81 },
+        { name: 'Dzanan Musa', pos: 'SF', team: 'Real Madrid', ovr: 84, atk: 87, def: 78 },
+        { name: 'Carsen Edwards', pos: 'SG', team: 'Zalgiris', ovr: 84, atk: 88, def: 74 },
+        { name: 'Elie Okobo', pos: 'SG', team: 'Dubai', ovr: 83, atk: 85, def: 78 },
+        { name: 'Nikola Milutinov', pos: 'C', team: 'Olympiacos', ovr: 83, atk: 81, def: 85 },
         { name: 'Chima Moneke', pos: 'PF', team: 'Baskonia', ovr: 83, atk: 84, def: 82 },
         { name: 'Markus Howard', pos: 'PG', team: 'Baskonia', ovr: 83, atk: 88, def: 72 },
         { name: 'Jan Vesely', pos: 'C', team: 'Barcelona', ovr: 83, atk: 82, def: 85 },
-        { name: 'Jabari Parker', pos: 'PF', team: 'Barcelona', ovr: 83, atk: 86, def: 77 },
-        { name: 'Lorenzo Brown', pos: 'PG', team: 'Panathinaikos', ovr: 83, atk: 85, def: 79 },
-        { name: 'Tornike Shengelia', pos: 'PF', team: 'Virtus', ovr: 83, atk: 84, def: 81 },
         { name: 'Shavon Shields', pos: 'SF', team: 'Milano', ovr: 83, atk: 84, def: 81 },
-        { name: 'Nikola Milutinov', pos: 'C', team: 'Olympiacos', ovr: 83, atk: 81, def: 85 },
-        { name: 'Elie Okobo', pos: 'SG', team: 'Monaco', ovr: 82, atk: 84, def: 77 },
-        { name: 'Jordan Loyd', pos: 'SG', team: 'Monaco', ovr: 82, atk: 83, def: 79 },
-        { name: 'Thomas Walkup', pos: 'PG', team: 'Olympiacos', ovr: 82, atk: 78, def: 88 },
+        { name: 'Alec Peters', pos: 'PF', team: 'Milano', ovr: 83, atk: 86, def: 77 },
+        { name: 'Tomas Satoransky', pos: 'PG', team: 'Hapoel TA', ovr: 82, atk: 81, def: 84 },
+        { name: 'Carlik Jones', pos: 'PG', team: 'Partizan', ovr: 82, atk: 84, def: 78 },
+        { name: 'Daniel Theis', pos: 'C', team: 'Maccabi', ovr: 82, atk: 80, def: 85 },
+        { name: 'Moses Wright', pos: 'C', team: 'Milano', ovr: 82, atk: 82, def: 83 },
+        { name: 'Matt Strazel', pos: 'PG', team: 'Efes', ovr: 82, atk: 83, def: 79 },
+        { name: 'Saben Lee', pos: 'PG', team: 'Zalgiris', ovr: 82, atk: 84, def: 78 },
+        { name: 'Armoni Brooks', pos: 'SG', team: 'Valencia', ovr: 82, atk: 85, def: 76 },
         { name: 'Gabriel Deck', pos: 'SF', team: 'Real Madrid', ovr: 82, atk: 81, def: 83 },
-        { name: 'Vincent Poirier', pos: 'C', team: 'Efes', ovr: 82, atk: 80, def: 85 },
-        { name: 'Carlik Jones', pos: 'PG', team: 'Partizan', ovr: 82, atk: 84, def: 77 },
-        { name: 'Scottie Wilbekin', pos: 'PG', team: 'Fenerbahçe', ovr: 82, atk: 85, def: 75 },
+        { name: 'Lorenzo Brown', pos: 'PG', team: 'Panathinaikos', ovr: 82, atk: 84, def: 78 },
+        { name: 'Jabari Parker', pos: 'PF', team: 'Barcelona', ovr: 82, atk: 85, def: 76 },
+        { name: 'Thomas Walkup', pos: 'PG', team: 'Olympiacos', ovr: 82, atk: 78, def: 88 },
+        { name: 'Jaron Blossomgame', pos: 'PF', team: 'Dubai', ovr: 81, atk: 80, def: 84 },
+        { name: 'Garrison Mathews', pos: 'SG', team: 'Milano', ovr: 81, atk: 84, def: 76 },
+        { name: 'Rokas Jokubaitis', pos: 'PG', team: 'Barcelona', ovr: 81, atk: 82, def: 79 },
+        { name: 'Jordan Loyd', pos: 'SG', team: 'Monaco', ovr: 81, atk: 82, def: 79 },
+        { name: 'Vincent Poirier', pos: 'C', team: 'Efes', ovr: 81, atk: 80, def: 84 },
+        { name: 'Scottie Wilbekin', pos: 'PG', team: 'Fenerbahçe', ovr: 81, atk: 84, def: 75 },
         { name: 'Darius Thompson', pos: 'PG', team: 'Efes', ovr: 81, atk: 82, def: 79 },
-        { name: 'Tyrique Jones', pos: 'C', team: 'Partizan', ovr: 81, atk: 80, def: 82 },
+        { name: 'Tyrique Jones', pos: 'C', team: 'Partizan', ovr: 81, atk: 80, def: 83 },
         { name: 'Cedi Osman', pos: 'SF', team: 'Panathinaikos', ovr: 81, atk: 82, def: 80 },
         { name: 'Juancho Hernangomez', pos: 'PF', team: 'Panathinaikos', ovr: 81, atk: 80, def: 82 },
         { name: 'Marko Guduric', pos: 'SG', team: 'Fenerbahçe', ovr: 81, atk: 82, def: 79 },
         { name: 'Nikola Kalinic', pos: 'SF', team: 'Estrela Vermelha', ovr: 81, atk: 80, def: 83 },
         { name: 'Filip Petrusev', pos: 'PF', team: 'Estrela Vermelha', ovr: 81, atk: 82, def: 79 },
         { name: 'Willy Hernangomez', pos: 'C', team: 'Barcelona', ovr: 81, atk: 83, def: 77 },
-        { name: 'Alec Peters', pos: 'PF', team: 'Olympiacos', ovr: 81, atk: 84, def: 76 },
         { name: 'Bonzie Colson', pos: 'SF', team: 'Fenerbahçe', ovr: 81, atk: 81, def: 81 },
         { name: 'Alpha Diallo', pos: 'SF', team: 'Monaco', ovr: 81, atk: 80, def: 83 },
+        { name: 'Andreas Obst', pos: 'SG', team: 'Bayern', ovr: 81, atk: 84, def: 75 },
+        { name: 'Vladimir Lucic', pos: 'SF', team: 'Bayern', ovr: 80, atk: 79, def: 82 },
+        { name: 'Fatts Russell', pos: 'PG', team: 'Efes', ovr: 80, atk: 83, def: 74 },
+        { name: 'Keaton Wallace', pos: 'PG', team: 'Maccabi', ovr: 80, atk: 81, def: 79 },
         { name: 'Nicolo Melli', pos: 'PF', team: 'Fenerbahçe', ovr: 80, atk: 77, def: 85 },
         { name: 'Sergio Llull', pos: 'PG', team: 'Real Madrid', ovr: 80, atk: 83, def: 74 },
-        { name: 'Milos Teodosic', pos: 'PG', team: 'Estrela Vermelha', ovr: 80, atk: 84, def: 70 },
         { name: 'Nemanja Nedovic', pos: 'SG', team: 'Estrela Vermelha', ovr: 80, atk: 83, def: 74 },
-        { name: 'Tomas Satoransky', pos: 'PG', team: 'Barcelona', ovr: 80, atk: 79, def: 82 },
         { name: 'Kostas Papanikolaou', pos: 'SF', team: 'Olympiacos', ovr: 80, atk: 78, def: 83 },
         { name: 'Jerian Grant', pos: 'PG', team: 'Panathinaikos', ovr: 80, atk: 78, def: 84 },
-        { name: 'Donatas Motiejunas', pos: 'C', team: 'Monaco', ovr: 80, atk: 82, def: 77 },
-        { name: 'Alex Abrines', pos: 'SF', team: 'Barcelona', ovr: 79, atk: 81, def: 76 }
+        { name: 'Mbaye Ndiaye', pos: 'PF', team: 'Olympiacos', ovr: 79, atk: 77, def: 83 },
+        { name: 'Donatas Motiejunas', pos: 'C', team: 'Monaco', ovr: 79, atk: 81, def: 76 },
+        { name: 'Alex Abrines', pos: 'SF', team: 'Barcelona', ovr: 79, atk: 81, def: 76 },
+        { name: 'Mamadi Diakite', pos: 'PF', team: 'Dubai', ovr: 79, atk: 77, def: 82 },
+        { name: 'Davion Mintz', pos: 'SG', team: 'Dubai', ovr: 78, atk: 80, def: 76 },
+        { name: 'Milos Teodosic', pos: 'PG', team: 'Estrela Vermelha', ovr: 78, atk: 83, def: 68 }
       ],
       FIBA: [
+        // FIBA National Teams 2026-27 (65 players)
         { name: 'Nikola Jokic', pos: 'C', team: 'Sérvia', ovr: 97, atk: 98, def: 86 },
+        { name: 'Luka Doncic', pos: 'PG', team: 'Eslovênia', ovr: 97, atk: 99, def: 79 },
+        { name: 'Shai Gilgeous-Alexander', pos: 'PG', team: 'Canadá', ovr: 96, atk: 96, def: 89 },
         { name: 'Giannis Antetokounmpo', pos: 'PF', team: 'Grécia', ovr: 96, atk: 95, def: 93 },
-        { name: 'Luka Doncic', pos: 'PG', team: 'Eslovênia', ovr: 96, atk: 98, def: 78 },
-        { name: 'Shai Gilgeous-Alexander', pos: 'PG', team: 'Canadá', ovr: 95, atk: 95, def: 88 },
-        { name: 'Stephen Curry', pos: 'PG', team: 'EUA', ovr: 94, atk: 97, def: 79 },
-        { name: 'LeBron James', pos: 'SF', team: 'EUA', ovr: 94, atk: 94, def: 85 },
-        { name: 'Jayson Tatum', pos: 'SF', team: 'EUA', ovr: 94, atk: 93, def: 89 },
-        { name: 'Kevin Durant', pos: 'SF', team: 'EUA', ovr: 93, atk: 96, def: 84 },
-        { name: 'Anthony Davis', pos: 'PF', team: 'EUA', ovr: 92, atk: 89, def: 95 },
-        { name: 'Anthony Edwards', pos: 'SG', team: 'EUA', ovr: 92, atk: 92, def: 86 },
-        { name: 'Victor Wembanyama', pos: 'C', team: 'França', ovr: 91, atk: 87, def: 96 },
+        { name: 'Victor Wembanyama', pos: 'C', team: 'França', ovr: 96, atk: 92, def: 98 },
+        { name: 'Jayson Tatum', pos: 'SF', team: 'EUA', ovr: 95, atk: 94, def: 89 },
+        { name: 'Stephen Curry', pos: 'PG', team: 'EUA', ovr: 93, atk: 97, def: 77 },
+        { name: 'Anthony Edwards', pos: 'SG', team: 'EUA', ovr: 93, atk: 93, def: 87 },
+        { name: 'Anthony Davis', pos: 'PF', team: 'EUA', ovr: 92, atk: 89, def: 94 },
+        { name: 'Kevin Durant', pos: 'SF', team: 'EUA', ovr: 92, atk: 95, def: 83 },
+        { name: 'Cooper Flagg', pos: 'SF', team: 'EUA', ovr: 91, atk: 90, def: 89 },
         { name: 'Devin Booker', pos: 'SG', team: 'EUA', ovr: 91, atk: 93, def: 80 },
+        { name: 'LeBron James', pos: 'SF', team: 'EUA', ovr: 91, atk: 92, def: 82 },
+        { name: 'Franz Wagner', pos: 'SF', team: 'Alemanha', ovr: 89, atk: 89, def: 86 },
+        { name: 'Jamal Murray', pos: 'PG', team: 'Canadá', ovr: 89, atk: 91, def: 79 },
         { name: 'Bam Adebayo', pos: 'C', team: 'EUA', ovr: 89, atk: 83, def: 93 },
-        { name: 'Domantas Sabonis', pos: 'C', team: 'Lituânia', ovr: 88, atk: 89, def: 82 },
-        { name: 'Jamal Murray', pos: 'PG', team: 'Canadá', ovr: 87, atk: 89, def: 79 },
-        { name: 'Lauri Markkanen', pos: 'PF', team: 'Finlândia', ovr: 86, atk: 89, def: 79 },
+        { name: 'Domantas Sabonis', pos: 'C', team: 'Lituânia', ovr: 89, atk: 90, def: 82 },
+        { name: 'Alperen Sengun', pos: 'C', team: 'Turquia', ovr: 88, atk: 90, def: 81 },
+        { name: 'Paolo Banchero', pos: 'PF', team: 'EUA', ovr: 88, atk: 89, def: 82 },
+        { name: 'Lauri Markkanen', pos: 'PF', team: 'Finlândia', ovr: 86, atk: 89, def: 78 },
         { name: 'Dennis Schröder', pos: 'PG', team: 'Alemanha', ovr: 85, atk: 87, def: 81 },
-        { name: 'Franz Wagner', pos: 'SF', team: 'Alemanha', ovr: 85, atk: 86, def: 84 },
         { name: 'Bogdan Bogdanovic', pos: 'SG', team: 'Sérvia', ovr: 85, atk: 88, def: 79 },
+        { name: 'Josh Giddey', pos: 'PG', team: 'Austrália', ovr: 85, atk: 87, def: 78 },
+        { name: 'Karl-Anthony Towns', pos: 'C', team: 'Rep. Dominicana', ovr: 90, atk: 92, def: 82 },
         { name: 'Rudy Gobert', pos: 'C', team: 'França', ovr: 84, atk: 74, def: 94 },
-        { name: 'Alperen Sengun', pos: 'C', team: 'Turquia', ovr: 84, atk: 87, def: 79 },
         { name: 'Facundo Campazzo', pos: 'PG', team: 'Argentina', ovr: 84, atk: 86, def: 82 },
-        { name: 'Jrue Holiday', pos: 'PG', team: 'EUA', ovr: 84, atk: 80, def: 90 },
-        { name: 'Derrick White', pos: 'SG', team: 'EUA', ovr: 84, atk: 82, def: 89 },
+        { name: 'Dyson Daniels', pos: 'SG', team: 'Austrália', ovr: 84, atk: 78, def: 93 },
+        { name: 'Derrick White', pos: 'SG', team: 'EUA', ovr: 85, atk: 83, def: 89 },
+        { name: 'Jrue Holiday', pos: 'PG', team: 'EUA', ovr: 82, atk: 79, def: 88 },
+        { name: 'AJ Dybantsa', pos: 'SF', team: 'EUA', ovr: 85, atk: 87, def: 80 },
+        { name: 'Jonas Valanciunas', pos: 'C', team: 'Lituânia', ovr: 84, atk: 85, def: 81 },
         { name: 'RJ Barrett', pos: 'SF', team: 'Canadá', ovr: 83, atk: 85, def: 79 },
+        { name: 'Bruno Caboclo', pos: 'C', team: 'Brasil', ovr: 83, atk: 83, def: 84 },
         { name: 'Nikola Milutinov', pos: 'C', team: 'Sérvia', ovr: 83, atk: 81, def: 85 },
-        { name: 'Josh Giddey', pos: 'PG', team: 'Austrália', ovr: 82, atk: 84, def: 78 },
-        { name: 'Evan Fournier', pos: 'SG', team: 'França', ovr: 82, atk: 85, def: 77 },
-        { name: 'Guerschon Yabusele', pos: 'PF', team: 'França', ovr: 82, atk: 83, def: 81 },
-        { name: 'Bruno Caboclo', pos: 'C', team: 'Brasil', ovr: 82, atk: 82, def: 83 },
+        { name: 'Evan Fournier', pos: 'SG', team: 'França', ovr: 83, atk: 86, def: 77 },
+        { name: 'Guerschon Yabusele', pos: 'PF', team: 'França', ovr: 83, atk: 84, def: 82 },
         { name: 'Santi Aldama', pos: 'PF', team: 'Espanha', ovr: 82, atk: 83, def: 80 },
         { name: 'Rui Hachimura', pos: 'PF', team: 'Japão', ovr: 82, atk: 84, def: 79 },
         { name: 'Vasilije Micic', pos: 'PG', team: 'Sérvia', ovr: 82, atk: 84, def: 76 },
-        { name: 'Willy Hernangomez', pos: 'C', team: 'Espanha', ovr: 81, atk: 83, def: 77 },
-        { name: 'Jonas Valanciunas', pos: 'C', team: 'Lituânia', ovr: 81, atk: 83, def: 79 },
-        { name: 'Carlik Jones', pos: 'PG', team: 'Sudão do Sul', ovr: 81, atk: 83, def: 77 },
+        { name: 'Carlik Jones', pos: 'PG', team: 'Sudão do Sul', ovr: 82, atk: 84, def: 78 },
         { name: 'Dillon Brooks', pos: 'SF', team: 'Canadá', ovr: 81, atk: 77, def: 88 },
         { name: 'Aleksa Avramovic', pos: 'PG', team: 'Sérvia', ovr: 81, atk: 80, def: 84 },
+        { name: 'Willy Hernangomez', pos: 'C', team: 'Espanha', ovr: 81, atk: 83, def: 77 },
+        { name: 'Lucas Dias', pos: 'PF', team: 'Brasil', ovr: 81, atk: 83, def: 78 },
+        { name: 'Georginho de Paula', pos: 'PG', team: 'Brasil', ovr: 81, atk: 82, def: 80 },
         { name: 'Yago Mateus', pos: 'PG', team: 'Brasil', ovr: 80, atk: 83, def: 74 },
         { name: 'Marcelinho Huertas', pos: 'PG', team: 'Brasil', ovr: 80, atk: 84, def: 72 },
+        { name: 'Gui Santos', pos: 'SF', team: 'Brasil', ovr: 80, atk: 81, def: 79 },
+        { name: 'Andreas Obst', pos: 'SG', team: 'Alemanha', ovr: 80, atk: 83, def: 74 },
+        { name: 'Daniel Theis', pos: 'C', team: 'Alemanha', ovr: 80, atk: 78, def: 84 },
         { name: 'Moritz Wagner', pos: 'C', team: 'Alemanha', ovr: 80, atk: 82, def: 77 },
-        { name: 'Nick Calathes', pos: 'PG', team: 'Grécia', ovr: 80, atk: 80, def: 81 },
+        { name: 'Nickeil Alexander-Walker', pos: 'SG', team: 'Canadá', ovr: 81, atk: 82, def: 82 },
         { name: 'Dante Exum', pos: 'PG', team: 'Austrália', ovr: 80, atk: 79, def: 82 },
-        { name: 'Patty Mills', pos: 'SG', team: 'Austrália', ovr: 79, atk: 82, def: 75 },
+        { name: 'Nick Calathes', pos: 'PG', team: 'Grécia', ovr: 80, atk: 80, def: 81 },
+        { name: 'Jean Montero', pos: 'PG', team: 'Rep. Dominicana', ovr: 82, atk: 85, def: 76 },
+        { name: 'Gabriel Deck', pos: 'SF', team: 'Argentina', ovr: 81, atk: 80, def: 82 },
         { name: 'Léo Meindl', pos: 'SF', team: 'Brasil', ovr: 79, atk: 80, def: 78 },
-        { name: 'Daniel Theis', pos: 'C', team: 'Alemanha', ovr: 79, atk: 77, def: 83 },
-        { name: 'Andreas Obst', pos: 'SG', team: 'Alemanha', ovr: 79, atk: 82, def: 74 },
+        { name: 'Patty Mills', pos: 'SG', team: 'Austrália', ovr: 79, atk: 82, def: 75 },
         { name: 'Nicolas Batum', pos: 'SF', team: 'França', ovr: 79, atk: 76, def: 84 },
         { name: 'Georgios Papagiannis', pos: 'C', team: 'Grécia', ovr: 79, atk: 77, def: 82 },
+        { name: 'Juancho Hernangomez', pos: 'PF', team: 'Espanha', ovr: 80, atk: 79, def: 81 },
+        { name: 'Bilal Coulibaly', pos: 'SF', team: 'França', ovr: 80, atk: 78, def: 85 },
+        { name: 'Aday Mara', pos: 'C', team: 'Espanha', ovr: 79, atk: 77, def: 84 },
+        { name: 'Sergio de Larrea', pos: 'PG', team: 'Espanha', ovr: 78, atk: 80, def: 76 },
         { name: 'Wenyen Gabriel', pos: 'C', team: 'Sudão do Sul', ovr: 77, atk: 75, def: 81 }
       ],
       LENDAS: [
+        // Ícones Históricos (70 players)
         { name: 'Michael Jordan', pos: 'SG', team: 'Bulls 96', ovr: 99, atk: 99, def: 97 },
         { name: 'Kareem Abdul-Jabbar', pos: 'C', team: 'Lakers 80', ovr: 98, atk: 98, def: 94 },
         { name: 'Magic Johnson', pos: 'PG', team: 'Lakers 87', ovr: 97, atk: 98, def: 86 },
@@ -1063,6 +1318,8 @@
         { name: 'Clyde Drexler', pos: 'SG', team: 'Blazers 92', ovr: 92, atk: 93, def: 86 },
         { name: 'Dominique Wilkins', pos: 'SF', team: 'Hawks 88', ovr: 92, atk: 95, def: 80 },
         { name: 'Kevin McHale', pos: 'PF', team: 'Celtics 87', ovr: 92, atk: 93, def: 89 },
+        { name: 'Walt Frazier', pos: 'PG', team: 'Knicks 73', ovr: 92, atk: 91, def: 94 },
+        { name: 'John Havlicek', pos: 'SF', team: 'Celtics 74', ovr: 92, atk: 92, def: 90 },
         { name: 'Ray Allen', pos: 'SG', team: 'Sonics 05', ovr: 91, atk: 94, def: 82 },
         { name: 'Reggie Miller', pos: 'SG', team: 'Pacers 98', ovr: 91, atk: 94, def: 81 },
         { name: 'Manu Ginóbili', pos: 'SG', team: 'Spurs 05', ovr: 91, atk: 92, def: 87 },
@@ -1071,6 +1328,12 @@
         { name: 'George Gervin', pos: 'SG', team: 'Spurs 80', ovr: 91, atk: 95, def: 77 },
         { name: 'Alonzo Mourning', pos: 'C', team: 'Heat 99', ovr: 91, atk: 88, def: 95 },
         { name: 'James Worthy', pos: 'SF', team: 'Lakers 88', ovr: 91, atk: 92, def: 86 },
+        { name: 'Yao Ming', pos: 'C', team: 'Rockets 09', ovr: 91, atk: 92, def: 89 },
+        { name: 'Dwight Howard', pos: 'C', team: 'Magic 09', ovr: 91, atk: 85, def: 97 },
+        { name: 'Carmelo Anthony', pos: 'SF', team: 'Nuggets 09', ovr: 91, atk: 95, def: 76 },
+        { name: 'Grant Hill', pos: 'SF', team: 'Pistons 97', ovr: 91, atk: 92, def: 85 },
+        { name: 'Rick Barry', pos: 'SF', team: 'Warriors 75', ovr: 91, atk: 94, def: 80 },
+        { name: 'Bob Cousy', pos: 'PG', team: 'Celtics 57', ovr: 91, atk: 93, def: 82 },
         { name: 'Vince Carter', pos: 'SF', team: 'Raptors 01', ovr: 90, atk: 93, def: 80 },
         { name: 'Paul Pierce', pos: 'SF', team: 'Celtics 08', ovr: 90, atk: 92, def: 84 },
         { name: 'Tony Parker', pos: 'PG', team: 'Spurs 07', ovr: 90, atk: 92, def: 81 },
@@ -1078,7 +1341,19 @@
         { name: 'Dikembe Mutombo', pos: 'C', team: 'Hawks 97', ovr: 90, atk: 78, def: 97 },
         { name: 'Robert Parish', pos: 'C', team: 'Celtics 86', ovr: 90, atk: 88, def: 90 },
         { name: 'Dražen Petrović', pos: 'SG', team: 'Nets 93', ovr: 90, atk: 95, def: 76 },
-        { name: 'Dennis Rodman', pos: 'PF', team: 'Bulls 96', ovr: 89, atk: 72, def: 98 }
+        { name: 'Chris Bosh', pos: 'PF', team: 'Raptors 10', ovr: 90, atk: 91, def: 85 },
+        { name: 'Derrick Rose', pos: 'PG', team: 'Bulls 11', ovr: 90, atk: 93, def: 78 },
+        { name: 'Blake Griffin', pos: 'PF', team: 'Clippers 14', ovr: 90, atk: 91, def: 81 },
+        { name: 'Penny Hardaway', pos: 'PG', team: 'Magic 96', ovr: 90, atk: 92, def: 83 },
+        { name: 'Ben Wallace', pos: 'C', team: 'Pistons 04', ovr: 89, atk: 69, def: 99 },
+        { name: 'Dennis Rodman', pos: 'PF', team: 'Bulls 96', ovr: 89, atk: 72, def: 98 },
+        { name: 'Shawn Kemp', pos: 'PF', team: 'Sonics 96', ovr: 89, atk: 89, def: 86 },
+        { name: 'Rajon Rondo', pos: 'PG', team: 'Celtics 10', ovr: 89, atk: 85, def: 90 },
+        { name: 'Luis Scola', pos: 'PF', team: 'Argentina', ovr: 88, atk: 90, def: 80 },
+        { name: 'Leandro Barbosa', pos: 'SG', team: 'Brasil', ovr: 87, atk: 90, def: 78 },
+        { name: 'Nenê Hilário', pos: 'C', team: 'Brasil', ovr: 87, atk: 86, def: 86 },
+        { name: 'Wlamir Marques', pos: 'SF', team: 'Brasil', ovr: 89, atk: 92, def: 82 },
+        { name: 'Anderson Varejão', pos: 'C', team: 'Brasil', ovr: 86, atk: 79, def: 90 }
       ]
     };
 
@@ -1091,7 +1366,7 @@
     const CAP = 100;
     const ANTI_MAX_BID = 45;
     const ANTI_MAX_JUMP = 5;
-    const PLAYERS_PER_TEAM = 7;
+    const PLAYERS_PER_TEAM = 12;
 
     // =========================================================================
     // ESTADO GLOBAL
@@ -1123,6 +1398,10 @@
     let lastPlayerIndex = -1;
     let lastRenderedBid = -1;
     let waiverSelectedDropIdx = null;
+    let tradeSelectedMyIdx = null;
+    let tradeSelectedTargetTeamId = null;
+    let tradeSelectedTargetIdx = null;
+    let isSubmittingTrade = false;
     let pendingLogoutConfirm = false;
     let confirmLogoutTimeout = null;
     let pendingMatch = null;
@@ -1142,6 +1421,9 @@
       timer: 15,
       log: [],
       chat: [],
+      tradeOffers: [],
+      tradeLog: [],
+      tradeReady: {},
       matches: [],
       playoffs: { semis: [], final: null, champion: null }
     };
@@ -1235,7 +1517,7 @@
     };
 
     function showScreen(name) {
-      ['lobby', 'waiting', 'auction', 'waivers', 'league'].forEach(s => {
+      ['lobby', 'waiting', 'auction', 'trade', 'waivers', 'league'].forEach(s => {
         const el = document.getElementById('screen-' + s);
         if (el) el.classList.toggle('hidden', s !== name);
       });
@@ -1279,7 +1561,7 @@
       const size = getTargetPoolSize(selectedLeague, count);
       const info = document.getElementById('lobbyPoolInfo');
       if (info) {
-        info.textContent = `Pool fixo: ${size} jogadores (${Math.round(size / count * 10) / 10}/time)`;
+        info.textContent = `Pool ampliado: ${size} jogadores (${Math.round(size / count * 10) / 10}/time)`;
       }
     };
 
@@ -1518,6 +1800,10 @@
       lastBotTriggerKey = '';
       lastPlayerIndex = 0;
       lastRenderedBid = -1;
+      tradeSelectedMyIdx = null;
+      tradeSelectedTargetTeamId = null;
+      tradeSelectedTargetIdx = null;
+      isSubmittingTrade = false;
 
       state = {
         phase: 'auction',
@@ -1533,7 +1819,10 @@
         passedIds: [],
         timer: 15,
         log: [`Leilão iniciado com ${teams.length} times e ${pool.length} jogadores (${selectedLeague})!`],
-        chat: [{ sender: 'Sistema', emoji: '🏀', text: `Draft Solo iniciado na liga ${selectedLeague}! Bom leilão!`, isSystem: true, ts: Date.now() }],
+        chat: [{ sender: 'Sistema', emoji: '🏀', text: `Draft Solo v6.7 iniciado na liga ${selectedLeague} com ${pool.length} jogadores! Bom leilão!`, isSystem: true, ts: Date.now() }],
+        tradeOffers: [],
+        tradeLog: [],
+        tradeReady: {},
         matches: [],
         playoffs: { semis: [], final: null, champion: null }
       };
@@ -1619,6 +1908,10 @@
       isHost = false;
       isResolving = false;
       isSubmittingBid = false;
+      isSubmittingTrade = false;
+      tradeSelectedMyIdx = null;
+      tradeSelectedTargetTeamId = null;
+      tradeSelectedTargetIdx = null;
       lastBotTriggerKey = '';
       lastPlayerIndex = -1;
       lastRenderedBid = -1;
@@ -1887,6 +2180,9 @@
           passedIds,
           timer: typeof r.timer === 'number' && !isNaN(r.timer) ? r.timer : 15,
           log: toArray(r.log),
+          tradeOffers: r.tradeOffers ? Object.entries(r.tradeOffers).map(([id, o]) => ({ ...o, id })) : [],
+          tradeLog: toArray(r.tradeLog),
+          tradeReady: r.tradeReady || {},
           matches: toArray(r.matches),
           playoffs: r.playoffs
             ? { semis: toArray(r.playoffs.semis), final: r.playoffs.final || null, champion: r.playoffs.champion ?? null }
@@ -1909,6 +2205,11 @@
               }
             }
           }
+        } else if (r.phase === 'trade') {
+          clearAuctionTimers();
+          showScreen('trade');
+          renderTrade();
+          renderChat();
         } else if (r.phase === 'waivers') {
           clearAuctionTimers();
           showScreen('waivers');
@@ -1935,40 +2236,40 @@
     }
 
     function renderChat() {
-      const box = document.getElementById('chatMessages');
-      const badge = document.getElementById('chatModeBadge');
-      if (!box) return;
-      if (badge) {
-        badge.textContent = gameMode === 'online' ? 'Online' : 'Local';
-        badge.className = gameMode === 'online'
-          ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-          : 'text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700';
-      }
+      const modeText = gameMode === 'online' ? 'Online' : 'Local';
+      const modeCls = gameMode === 'online'
+        ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+        : 'text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700';
+
       const msgs = toArray(state.chat);
-      if (!msgs.length) {
-        box.innerHTML = '<div class="text-center text-slate-500 py-8">Nenhuma mensagem ainda. Dê um salve para os GMs!</div>';
-        return;
-      }
       const myId = getMyId();
-      box.innerHTML = msgs.map(m => {
-        if (m.isSystem) {
-          return `<div class="rounded-lg bg-orange-500/10 border border-orange-500/20 px-2.5 py-1.5 text-[11px] text-orange-300 text-center font-semibold">${m.emoji || '🏀'} ${escapeHtml(m.text)}</div>`;
-        }
-        const mine = m.uid && m.uid === myId;
-        return `
-          <div class="rounded-xl px-3 py-2 border ${mine ? 'bg-orange-500/15 border-orange-500/30 ml-4' : 'bg-slate-900/90 border-slate-700/80 mr-4'}">
-            <div class="flex items-center justify-between gap-2 mb-0.5">
-              <span class="font-extrabold text-[11px] ${mine ? 'text-orange-400' : 'text-sky-400'} truncate">${escapeHtml(m.emoji || '🏀')} ${escapeHtml(m.sender || 'GM')}</span>
-            </div>
-            <div class="text-slate-200 break-words leading-snug">${escapeHtml(m.text)}</div>
-          </div>
-        `;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
+      const html = !msgs.length
+        ? '<div class="text-center text-slate-500 py-8">Nenhuma mensagem ainda. Dê um salve para os GMs!</div>'
+        : msgs.map(m => {
+            if (m.isSystem) {
+              return `<div class="rounded-lg bg-orange-500/10 border border-orange-500/20 px-2.5 py-1.5 text-[11px] text-orange-300 text-center font-semibold">${m.emoji || '🏀'} ${escapeHtml(m.text)}</div>`;
+            }
+            const mine = m.uid && m.uid === myId;
+            return `
+              <div class="rounded-xl px-3 py-2 border ${mine ? 'bg-orange-500/15 border-orange-500/30 ml-4' : 'bg-slate-900/90 border-slate-700/80 mr-4'}">
+                <div class="flex items-center justify-between gap-2 mb-0.5">
+                  <span class="font-extrabold text-[11px] ${mine ? 'text-orange-400' : 'text-sky-400'} truncate">${escapeHtml(m.emoji || '🏀')} ${escapeHtml(m.sender || 'GM')}</span>
+                </div>
+                <div class="text-slate-200 break-words leading-snug">${escapeHtml(m.text)}</div>
+              </div>
+            `;
+          }).join('');
+
+      [['chatMessages', 'chatModeBadge'], ['tradeChatMessages', 'tradeChatModeBadge']].forEach(([boxId, badgeId]) => {
+        const box = document.getElementById(boxId);
+        const badge = document.getElementById(badgeId);
+        if (badge) { badge.textContent = modeText; badge.className = modeCls; }
+        if (box) { box.innerHTML = html; box.scrollTop = box.scrollHeight; }
+      });
     }
 
-    window.sendChatMessage = () => {
-      const input = document.getElementById('chatInput');
+    window.sendChatMessage = (inputId = 'chatInput') => {
+      const input = document.getElementById(inputId);
       if (!input) return;
       const text = input.value.trim();
       if (!text) return;
@@ -2291,30 +2592,44 @@
 
       if (allFull || nextIdx >= state.pool.length) {
         const draftedNames = new Set(nextTeams.flatMap(t => toArray(t.roster).map(x => x.name)));
-        const waiverPool = state.pool.filter(x => !draftedNames.has(x.name)).slice(0, 12);
+        const waiverPool = state.pool.filter(x => !draftedNames.has(x.name)).slice(0, 28);
+        const initTradeLog = ['Janela de Trocas aberta! Negocie atletas e $M com GMs ou Bots antes da Repescagem.'];
+        const sysMsg = { sender: 'Sistema', emoji: '🤝', text: 'Leilão encerrado! A Janela de Trocas está aberta.', isSystem: true, ts: Date.now() };
 
         if (gameMode === 'online' && roomCode) {
           const teamsObj = {};
           nextTeams.forEach(t => { teamsObj[t.id] = t; });
           update(ref(db, 'rooms/' + roomCode), {
-            phase: 'waivers',
+            phase: 'trade',
             teams: teamsObj,
             waiverPool,
+            tradeOffers: null,
+            tradeLog: initTradeLog,
+            tradeReady: null,
             log: nextLog
+          }).then(() => {
+            push(ref(db, `rooms/${roomCode}/chat`), sysMsg).catch(() => {});
           }).catch((err) => {
             isResolving = false;
-            showToast('Erro ao iniciar Repescagem: ' + formatFirebaseError(err), 'error');
+            showToast('Erro ao abrir Janela de Trocas: ' + formatFirebaseError(err), 'error');
           });
         } else {
           state.teams = nextTeams;
           state.log = nextLog;
-          state.phase = 'waivers';
+          state.phase = 'trade';
           state.waiverPool = waiverPool;
+          state.tradeOffers = [];
+          state.tradeLog = initTradeLog;
+          state.tradeReady = {};
+          state.chat = [...toArray(state.chat), sysMsg].slice(-80);
           isResolving = false;
-          waiverSelectedDropIdx = null;
+          tradeSelectedMyIdx = null;
+          tradeSelectedTargetTeamId = null;
+          tradeSelectedTargetIdx = null;
           clearAuctionTimers();
-          showScreen('waivers');
-          renderWaivers();
+          showScreen('trade');
+          renderTrade();
+          renderChat();
         }
         return;
       }
@@ -2524,6 +2839,604 @@
     }
 
     // =========================================================================
+    // FASE DE TROCAS (TRADES ENTRE GMs E BOTS)
+    // =========================================================================
+    function getTradeTeamById(id) {
+      return state.teams.find(t => t.id === id) || null;
+    }
+
+    function ensureTradeTarget() {
+      const me = getMyTeam();
+      if (!me) return null;
+      const others = state.teams.filter(t => t.id !== me.id);
+      if (!others.length) { tradeSelectedTargetTeamId = null; return null; }
+      if (!tradeSelectedTargetTeamId || tradeSelectedTargetTeamId === me.id || !others.some(t => t.id === tradeSelectedTargetTeamId)) {
+        tradeSelectedTargetTeamId = others[0].id;
+        tradeSelectedTargetIdx = null;
+      }
+      return getTradeTeamById(tradeSelectedTargetTeamId);
+    }
+
+    function renderTrade() {
+      const me = getMyTeam();
+      if (!me) return;
+      const myRoster = toArray(me.roster);
+      const targetTeam = ensureTradeTarget();
+      const targetRoster = targetTeam ? toArray(targetTeam.roster) : [];
+
+      const rcBadge = document.getElementById('tradeRoomCodeBadge');
+      if (rcBadge) {
+        rcBadge.classList.toggle('hidden', !(gameMode === 'online' && roomCode));
+        rcBadge.textContent = `Sala: ${roomCode || '------'}`;
+      }
+
+      const readyBtn = document.getElementById('tradeReadyBtn');
+      const advanceBtn = document.getElementById('tradeAdvanceBtn');
+      if (gameMode === 'online') {
+        const amIReady = !!(state.tradeReady && state.tradeReady[me.id]);
+        if (readyBtn) {
+          readyBtn.classList.remove('hidden');
+          readyBtn.textContent = amIReady ? 'Pronto ✅' : 'Marcar Pronto';
+          readyBtn.className = amIReady
+            ? 'rounded-xl bg-emerald-600/30 border border-emerald-500 px-4 py-2.5 text-xs font-extrabold text-emerald-300 transition'
+            : 'rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-4 py-2.5 text-xs font-extrabold text-white transition';
+        }
+        if (advanceBtn) {
+          advanceBtn.disabled = !isHost;
+          advanceBtn.textContent = isHost ? 'Ir para Repescagem →' : 'Aguardando Host...';
+        }
+      } else {
+        if (readyBtn) readyBtn.classList.add('hidden');
+        if (advanceBtn) {
+          advanceBtn.disabled = false;
+          advanceBtn.textContent = 'Ir para Repescagem →';
+        }
+      }
+
+      if (tradeSelectedMyIdx !== null && tradeSelectedMyIdx >= myRoster.length) tradeSelectedMyIdx = null;
+      if (tradeSelectedTargetIdx !== null && tradeSelectedTargetIdx >= targetRoster.length) tradeSelectedTargetIdx = null;
+
+      // Seu elenco
+      document.getElementById('tradeMyTeamLabel').textContent = `${me.emoji} ${me.name}`;
+      document.getElementById('tradeMyBudget').textContent = `Saldo: $${me.budget}M`;
+      document.getElementById('tradeCashOutInput').max = String(me.budget || 0);
+      document.getElementById('tradeMyRosterList').innerHTML = myRoster.map((rp, i) => {
+        const active = tradeSelectedMyIdx === i;
+        return `
+          <button type="button" onclick="selectTradeMyPlayer(${i})" class="w-full text-left rounded-xl p-2.5 border transition flex items-center justify-between gap-2 ${
+            active
+              ? 'bg-orange-500/20 border-orange-500 shadow-lg shadow-orange-500/10'
+              : 'bg-slate-950/60 border-slate-700/80 hover:border-orange-500/50'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-white keep-white shrink-0">${escapeHtml(rp.pos)}</span>
+              <span class="text-xs font-bold text-white truncate">${escapeHtml(rp.name)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] font-extrabold text-emerald-400">${state.fogOfWar ? '??' : rp.ovr}</span>
+              <span class="text-[10px] font-bold text-slate-400">$${rp.salary || 0}M</span>
+            </div>
+          </button>
+        `;
+      }).join('') || '<div class="text-xs text-slate-500 text-center py-4">Você não possui atletas para trocar.</div>';
+
+      // Select de time alvo
+      const others = state.teams.filter(t => t.id !== me.id);
+      const sel = document.getElementById('tradeTargetSelect');
+      sel.innerHTML = others.map(t =>
+        `<option value="${escapeHtml(t.id)}" ${targetTeam && t.id === targetTeam.id ? 'selected' : ''}>${t.emoji} ${escapeHtml(t.name)} ${t.isBot ? '(Bot)' : '(GM)'} — $${t.budget}M</option>`
+      ).join('');
+
+      document.getElementById('tradeTargetBudget').textContent = `Saldo: $${targetTeam ? targetTeam.budget : 0}M`;
+      document.getElementById('tradeCashInInput').max = String(targetTeam ? targetTeam.budget : 0);
+      document.getElementById('tradeTargetRosterList').innerHTML = targetRoster.map((rp, i) => {
+        const active = tradeSelectedTargetIdx === i;
+        return `
+          <button type="button" onclick="selectTradeTargetPlayer(${i})" class="w-full text-left rounded-xl p-2.5 border transition flex items-center justify-between gap-2 ${
+            active
+              ? 'bg-sky-500/20 border-sky-500 shadow-lg shadow-sky-500/10'
+              : 'bg-slate-950/60 border-slate-700/80 hover:border-sky-500/50'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-sky-600 text-white keep-white shrink-0">${escapeHtml(rp.pos)}</span>
+              <span class="text-xs font-bold text-white truncate">${escapeHtml(rp.name)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] font-extrabold text-emerald-400">${state.fogOfWar ? '??' : rp.ovr}</span>
+              <span class="text-[10px] font-bold text-slate-400">$${rp.salary || 0}M</span>
+            </div>
+          </button>
+        `;
+      }).join('') || '<div class="text-xs text-slate-500 text-center py-4">Este time não possui atletas.</div>';
+
+      updateTradeFairnessPreview();
+      renderTradeOffers();
+      renderTradeAllTeams();
+    }
+
+    window.selectTradeMyPlayer = (idx) => {
+      tradeSelectedMyIdx = (tradeSelectedMyIdx === idx) ? null : idx;
+      renderTrade();
+    };
+
+    window.selectTradeTargetTeam = (teamId) => {
+      tradeSelectedTargetTeamId = teamId;
+      tradeSelectedTargetIdx = null;
+      document.getElementById('tradeCashInInput').value = '0';
+      renderTrade();
+    };
+
+    window.selectTradeTargetPlayer = (idx) => {
+      tradeSelectedTargetIdx = (tradeSelectedTargetIdx === idx) ? null : idx;
+      renderTrade();
+    };
+
+    window.adjustTradeCash = (dir, delta) => {
+      const me = getMyTeam();
+      const targetTeam = ensureTradeTarget();
+      const inputId = dir === 'out' ? 'tradeCashOutInput' : 'tradeCashInInput';
+      const maxVal = dir === 'out' ? (me ? me.budget : 0) : (targetTeam ? targetTeam.budget : 0);
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const cur = parseInt(input.value, 10) || 0;
+      const next = delta < -100 ? 0 : Math.max(0, Math.min(maxVal, cur + delta));
+      input.value = String(next);
+      updateTradeFairnessPreview();
+    };
+
+    function getTradeCashValues() {
+      const me = getMyTeam();
+      const targetTeam = getTradeTeamById(tradeSelectedTargetTeamId);
+      const outEl = document.getElementById('tradeCashOutInput');
+      const inEl = document.getElementById('tradeCashInInput');
+      const cashOut = Math.max(0, Math.min(me ? me.budget : 0, parseInt(outEl?.value, 10) || 0));
+      const cashIn = Math.max(0, Math.min(targetTeam ? targetTeam.budget : 0, parseInt(inEl?.value, 10) || 0));
+      return { cashOut, cashIn };
+    }
+
+    window.updateTradeFairnessPreview = () => {
+      const me = getMyTeam();
+      const targetTeam = getTradeTeamById(tradeSelectedTargetTeamId);
+      const badge = document.getElementById('tradeFairnessBadge');
+      const bar = document.getElementById('tradeFairnessBar');
+      const summary = document.getElementById('tradeSummaryText');
+      const btn = document.getElementById('submitTradeBtn');
+      if (!badge || !bar || !summary || !btn) return;
+
+      const myP = (me && tradeSelectedMyIdx !== null) ? toArray(me.roster)[tradeSelectedMyIdx] : null;
+      const targetP = (targetTeam && tradeSelectedTargetIdx !== null) ? toArray(targetTeam.roster)[tradeSelectedTargetIdx] : null;
+      const { cashOut, cashIn } = getTradeCashValues();
+
+      if (!myP || !targetP || !targetTeam) {
+        badge.textContent = 'Selecione dois atletas';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300';
+        bar.className = 'h-full rounded-full bg-slate-600 transition-all duration-300';
+        bar.style.width = '50%';
+        summary.textContent = 'Escolha um jogador seu e um jogador de outro time para propor uma troca.';
+        btn.disabled = true;
+        return;
+      }
+
+      btn.disabled = false;
+      btn.textContent = targetTeam.isBot ? 'Propor ao Bot 🤖' : 'Enviar Proposta 🤝';
+      const cashTxtOut = cashOut > 0 ? ` + $${cashOut}M` : '';
+      const cashTxtIn = cashIn > 0 ? ` + $${cashIn}M` : '';
+      summary.textContent = `Você envia ${myP.name}${cashTxtOut} por ${targetP.name}${cashTxtIn}.`;
+
+      if (state.fogOfWar) {
+        badge.textContent = 'OVR Oculto — Risco Estratégico';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300';
+        bar.className = 'h-full rounded-full bg-purple-500 transition-all duration-300';
+        bar.style.width = '50%';
+        return;
+      }
+
+      // Valor recebido por você menos valor enviado por você
+      const diff = (targetP.ovr + cashIn * 0.45) - (myP.ovr + cashOut * 0.45);
+      const pct = Math.max(10, Math.min(90, Math.round(50 + diff * 4.5)));
+      bar.style.width = pct + '%';
+
+      if (Math.abs(diff) <= 1.2) {
+        badge.textContent = '⚖️ Troca Equilibrada';
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300';
+        bar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+      } else if (diff > 1.2) {
+        badge.textContent = `📈 Favorável a você (+${diff.toFixed(1)})`;
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300';
+        bar.className = 'h-full rounded-full bg-sky-500 transition-all duration-300';
+      } else {
+        badge.textContent = `📉 Você paga mais (${diff.toFixed(1)})`;
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300';
+        bar.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+      }
+    };
+
+    function evaluateBotTrade(fromTeam, toTeam, offeredPlayer, requestedPlayer, cashOut, cashIn) {
+      const botRoster = toArray(toTeam.roster);
+      const countOfOfferedPos = botRoster.filter(p => p.pos === offeredPlayer.pos).length;
+      const countOfReqPos = botRoster.filter(p => p.pos === requestedPlayer.pos).length;
+
+      let posBonus = 0;
+      if (countOfOfferedPos === 0) posBonus += 2.2;
+      if (countOfReqPos <= 1 && offeredPlayer.pos !== requestedPlayer.pos) posBonus -= 1.5;
+
+      const valueReceivedByBot = offeredPlayer.ovr + (cashOut * 0.45) + posBonus;
+      const valueGivenByBot = requestedPlayer.ovr + (cashIn * 0.45);
+      const gap = valueGivenByBot - valueReceivedByBot;
+
+      if (gap <= 0.8) {
+        return { accepted: true, reason: 'Troca aceita pelo Bot!' };
+      }
+      if (state.fogOfWar) {
+        return { accepted: false, reason: 'Proposta recusada: o bot considerou o valor insuficiente.' };
+      }
+      const neededCash = Math.max(1, Math.ceil((gap - 0.8) / 0.45));
+      return {
+        accepted: false,
+        reason: `Proposta recusada! O bot pediu mais valor (cerca de +$${neededCash}M ou um jogador melhor).`
+      };
+    }
+
+    function performRosterSwap(teamsArr, fromId, toId, offeredName, requestedName, cashOut, cashIn) {
+      const fromT = teamsArr.find(t => t.id === fromId);
+      const toT = teamsArr.find(t => t.id === toId);
+      if (!fromT || !toT) return { ok: false, error: 'Time não encontrado.' };
+
+      const fromR = toArray(fromT.roster);
+      const toR = toArray(toT.roster);
+      const fIdx = fromR.findIndex(p => p.name === offeredName);
+      const tIdx = toR.findIndex(p => p.name === requestedName);
+      if (fIdx === -1 || tIdx === -1) {
+        return { ok: false, error: 'Um dos jogadores envolvidos já foi trocado.' };
+      }
+      if ((fromT.budget || 0) - cashOut + cashIn < 0 || (toT.budget || 0) - cashIn + cashOut < 0) {
+        return { ok: false, error: 'Saldo insuficiente para concluir a compensação em $M.' };
+      }
+
+      const [pFrom] = fromR.splice(fIdx, 1);
+      const [pTo] = toR.splice(tIdx, 1);
+      fromR.push(pTo);
+      toR.push(pFrom);
+      fromT.roster = fromR;
+      toT.roster = toR;
+      fromT.budget = (fromT.budget || 0) - cashOut + cashIn;
+      toT.budget = (toT.budget || 0) - cashIn + cashOut;
+      return { ok: true, fromT, toT, pFrom, pTo };
+    }
+
+    window.submitTradeOffer = async () => {
+      if (isSubmittingTrade || state.phase !== 'trade') return;
+      const me = getMyTeam();
+      const targetTeam = getTradeTeamById(tradeSelectedTargetTeamId);
+      if (!me || !targetTeam) return;
+      if (tradeSelectedMyIdx === null || tradeSelectedTargetIdx === null) {
+        showToast('Selecione um jogador seu e um jogador do outro time.', 'error');
+        return;
+      }
+      const offeredPlayer = toArray(me.roster)[tradeSelectedMyIdx];
+      const requestedPlayer = toArray(targetTeam.roster)[tradeSelectedTargetIdx];
+      if (!offeredPlayer || !requestedPlayer) return;
+
+      const { cashOut, cashIn } = getTradeCashValues();
+      if (cashOut > (me.budget || 0)) { showToast('Você não tem saldo suficiente para enviar esse valor.', 'error'); return; }
+      if (cashIn > (targetTeam.budget || 0)) { showToast('O outro time não tem saldo suficiente para pagar esse valor.', 'error'); return; }
+
+      const cashDescOut = cashOut > 0 ? ` + $${cashOut}M` : '';
+      const cashDescIn = cashIn > 0 ? ` + $${cashIn}M` : '';
+
+      // Troca direta contra BOT (Solo ou Online)
+      if (targetTeam.isBot) {
+        const res = evaluateBotTrade(me, targetTeam, offeredPlayer, requestedPlayer, cashOut, cashIn);
+        if (!res.accepted) {
+          showToast(res.reason, 'error');
+          state.tradeLog = [`❌ ${me.name} → ${targetTeam.name}: recusada (${offeredPlayer.name}${cashDescOut} por ${requestedPlayer.name}${cashDescIn})`, ...toArray(state.tradeLog)].slice(0, 30);
+          if (gameMode === 'online' && roomCode) {
+            update(ref(db, 'rooms/' + roomCode), { tradeLog: state.tradeLog }).catch(() => {});
+          }
+          renderTradeOffers();
+          return;
+        }
+
+        const logLine = `🔁 ${me.emoji} ${me.name} trocou ${offeredPlayer.name}${cashDescOut} por ${requestedPlayer.name}${cashDescIn} (${targetTeam.emoji} ${targetTeam.name})`;
+        const sysMsg = { sender: 'Sistema', emoji: '🔁', text: logLine, isSystem: true, ts: Date.now() };
+
+        if (gameMode === 'online' && roomCode) {
+          isSubmittingTrade = true;
+          try {
+            const snap = await get(ref(db, 'rooms/' + roomCode));
+            const r = snap.val();
+            if (!r || r.phase !== 'trade') { showToast('A janela de trocas já foi encerrada.', 'error'); return; }
+            const freshTeams = toArray(r.teams).map(t => ({ ...t, roster: toArray(t.roster) }));
+            const swapped = performRosterSwap(freshTeams, me.id, targetTeam.id, offeredPlayer.name, requestedPlayer.name, cashOut, cashIn);
+            if (!swapped.ok) { showToast(swapped.error, 'error'); return; }
+            const teamsObj = {};
+            freshTeams.forEach(t => { teamsObj[t.id] = t; });
+            const nextTradeLog = [logLine, ...toArray(r.tradeLog)].slice(0, 30);
+            await update(ref(db, 'rooms/' + roomCode), { teams: teamsObj, tradeLog: nextTradeLog });
+            await push(ref(db, `rooms/${roomCode}/chat`), sysMsg);
+            tradeSelectedMyIdx = null;
+            tradeSelectedTargetIdx = null;
+            document.getElementById('tradeCashOutInput').value = '0';
+            document.getElementById('tradeCashInInput').value = '0';
+            showToast('Troca confirmada com o Bot!', 'success');
+          } catch (e) {
+            showToast('Erro na troca: ' + formatFirebaseError(e), 'error');
+          } finally {
+            isSubmittingTrade = false;
+          }
+        } else {
+          const swapped = performRosterSwap(state.teams, me.id, targetTeam.id, offeredPlayer.name, requestedPlayer.name, cashOut, cashIn);
+          if (!swapped.ok) { showToast(swapped.error, 'error'); return; }
+          state.tradeLog = [logLine, ...toArray(state.tradeLog)].slice(0, 30);
+          state.chat = [...toArray(state.chat), sysMsg].slice(-80);
+          tradeSelectedMyIdx = null;
+          tradeSelectedTargetIdx = null;
+          document.getElementById('tradeCashOutInput').value = '0';
+          document.getElementById('tradeCashInInput').value = '0';
+          showToast('Troca confirmada com o Bot!', 'success');
+          renderTrade();
+          renderChat();
+        }
+        return;
+      }
+
+      // Troca contra jogador HUMANO (Online)
+      if (gameMode !== 'online' || !roomCode) return;
+      isSubmittingTrade = true;
+      try {
+        const offerRef = push(ref(db, `rooms/${roomCode}/tradeOffers`));
+        const offer = {
+          id: offerRef.key,
+          fromTeamId: me.id,
+          fromTeamName: me.name,
+          fromTeamEmoji: me.emoji,
+          toTeamId: targetTeam.id,
+          toTeamName: targetTeam.name,
+          toTeamEmoji: targetTeam.emoji,
+          offeredPlayerName: offeredPlayer.name,
+          offeredPlayerPos: offeredPlayer.pos,
+          offeredPlayerOvr: offeredPlayer.ovr,
+          requestedPlayerName: requestedPlayer.name,
+          requestedPlayerPos: requestedPlayer.pos,
+          requestedPlayerOvr: requestedPlayer.ovr,
+          cashOut,
+          cashIn,
+          status: 'pending',
+          ts: Date.now()
+        };
+        await set(offerRef, offer);
+        await push(ref(db, `rooms/${roomCode}/chat`), {
+          sender: 'Sistema',
+          emoji: '📩',
+          text: `${me.name} enviou proposta de troca para ${targetTeam.name}!`,
+          isSystem: true,
+          ts: Date.now()
+        });
+        tradeSelectedMyIdx = null;
+        tradeSelectedTargetIdx = null;
+        document.getElementById('tradeCashOutInput').value = '0';
+        document.getElementById('tradeCashInInput').value = '0';
+        showToast(`Proposta enviada para ${targetTeam.name}!`, 'success');
+        renderTrade();
+      } catch (e) {
+        showToast('Erro ao enviar proposta: ' + formatFirebaseError(e), 'error');
+      } finally {
+        isSubmittingTrade = false;
+      }
+    };
+
+    window.acceptTradeOffer = async (offerId) => {
+      if (gameMode !== 'online' || !roomCode) return;
+      const me = getMyTeam();
+      if (!me) return;
+      try {
+        const snap = await get(ref(db, 'rooms/' + roomCode));
+        const r = snap.val();
+        if (!r || r.phase !== 'trade') { showToast('A janela de trocas já foi encerrada.', 'error'); return; }
+        const offer = r.tradeOffers && r.tradeOffers[offerId];
+        if (!offer || offer.status !== 'pending' || offer.toTeamId !== me.id) {
+          showToast('Esta proposta não está mais disponível.', 'error');
+          return;
+        }
+        const freshTeams = toArray(r.teams).map(t => ({ ...t, roster: toArray(t.roster) }));
+        const swapped = performRosterSwap(
+          freshTeams, offer.fromTeamId, offer.toTeamId,
+          offer.offeredPlayerName, offer.requestedPlayerName,
+          offer.cashOut || 0, offer.cashIn || 0
+        );
+        if (!swapped.ok) {
+          showToast(swapped.error, 'error');
+          await update(ref(db, `rooms/${roomCode}/tradeOffers/${offerId}`), { status: 'cancelled' }).catch(() => {});
+          return;
+        }
+
+        const teamsObj = {};
+        freshTeams.forEach(t => { teamsObj[t.id] = t; });
+        const cashDescOut = offer.cashOut > 0 ? ` + $${offer.cashOut}M` : '';
+        const cashDescIn = offer.cashIn > 0 ? ` + $${offer.cashIn}M` : '';
+        const logLine = `🤝 ${offer.fromTeamEmoji} ${offer.fromTeamName} trocou ${offer.offeredPlayerName}${cashDescOut} por ${offer.requestedPlayerName}${cashDescIn} (${offer.toTeamEmoji} ${offer.toTeamName})`;
+
+        const updates = {
+          teams: teamsObj,
+          tradeLog: [logLine, ...toArray(r.tradeLog)].slice(0, 30),
+          [`tradeOffers/${offerId}/status`]: 'accepted'
+        };
+        // Cancela outras propostas pendentes que envolvam qualquer um dos 2 jogadores trocados
+        const tradedNames = new Set([offer.offeredPlayerName, offer.requestedPlayerName]);
+        Object.entries(r.tradeOffers || {}).forEach(([id, o]) => {
+          if (id !== offerId && o.status === 'pending' && (tradedNames.has(o.offeredPlayerName) || tradedNames.has(o.requestedPlayerName))) {
+            updates[`tradeOffers/${id}/status`] = 'cancelled';
+          }
+        });
+        await update(ref(db, 'rooms/' + roomCode), updates);
+        await push(ref(db, `rooms/${roomCode}/chat`), { sender: 'Sistema', emoji: '🤝', text: logLine, isSystem: true, ts: Date.now() });
+        showToast('Troca aceita e concluída!', 'success');
+      } catch (e) {
+        showToast('Erro ao aceitar troca: ' + formatFirebaseError(e), 'error');
+      }
+    };
+
+    window.rejectTradeOffer = async (offerId) => {
+      if (gameMode !== 'online' || !roomCode) return;
+      try {
+        await update(ref(db, `rooms/${roomCode}/tradeOffers/${offerId}`), { status: 'rejected' });
+        showToast('Proposta recusada.', 'info');
+      } catch (e) {
+        showToast('Erro ao recusar: ' + formatFirebaseError(e), 'error');
+      }
+    };
+
+    window.cancelTradeOffer = async (offerId) => {
+      if (gameMode !== 'online' || !roomCode) return;
+      try {
+        await remove(ref(db, `rooms/${roomCode}/tradeOffers/${offerId}`));
+        showToast('Proposta cancelada.', 'info');
+      } catch (e) {
+        showToast('Erro ao cancelar: ' + formatFirebaseError(e), 'error');
+      }
+    };
+
+    window.toggleTradeReady = async () => {
+      if (gameMode !== 'online' || !roomCode) return;
+      const me = getMyTeam();
+      if (!me) return;
+      const cur = !!(state.tradeReady && state.tradeReady[me.id]);
+      try {
+        if (cur) await remove(ref(db, `rooms/${roomCode}/tradeReady/${me.id}`));
+        else await set(ref(db, `rooms/${roomCode}/tradeReady/${me.id}`), true);
+      } catch (e) {
+        showToast('Erro ao atualizar status: ' + formatFirebaseError(e), 'error');
+      }
+    };
+
+    function renderTradeOffers() {
+      const me = getMyTeam();
+      const myId = me ? me.id : getMyId();
+      const pending = toArray(state.tradeOffers)
+        .filter(o => o.status === 'pending')
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+      const countEl = document.getElementById('tradePendingCount');
+      if (countEl) countEl.textContent = String(pending.length);
+
+      const listEl = document.getElementById('tradeOffersList');
+      if (listEl) {
+        if (!pending.length) {
+          listEl.innerHTML = '<div class="text-slate-500 text-center py-6">Nenhuma proposta pendente no momento.</div>';
+        } else {
+          listEl.innerHTML = pending.map(o => {
+            const incoming = o.toTeamId === myId;
+            const outgoing = o.fromTeamId === myId;
+            const cOut = o.cashOut > 0 ? ` + $${o.cashOut}M` : '';
+            const cIn = o.cashIn > 0 ? ` + $${o.cashIn}M` : '';
+            const ovrA = state.fogOfWar ? '??' : o.offeredPlayerOvr;
+            const ovrB = state.fogOfWar ? '??' : o.requestedPlayerOvr;
+            return `
+              <div class="rounded-xl p-2.5 border ${incoming ? 'bg-amber-950/20 border-amber-500/50' : 'bg-slate-900/90 border-slate-700'} space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-[11px] ${incoming ? 'text-amber-300' : 'text-sky-400'}">
+                    ${incoming ? '📥 RECEBIDA' : outgoing ? '📤 ENVIADA' : '👀 MERCADO'}
+                  </span>
+                  <span class="text-[10px] text-slate-400 truncate">${escapeHtml(o.fromTeamName)} ⇄ ${escapeHtml(o.toTeamName)}</span>
+                </div>
+                <div class="text-[11px] text-slate-200 leading-snug">
+                  <b>${escapeHtml(o.fromTeamEmoji)} ${escapeHtml(o.fromTeamName)}:</b> ${escapeHtml(o.offeredPlayerName)} (${o.offeredPlayerPos} ${ovrA})${cOut}<br/>
+                  <b>${escapeHtml(o.toTeamEmoji)} ${escapeHtml(o.toTeamName)}:</b> ${escapeHtml(o.requestedPlayerName)} (${o.requestedPlayerPos} ${ovrB})${cIn}
+                </div>
+                ${incoming ? `
+                  <div class="flex gap-1.5 pt-1">
+                    <button onclick="acceptTradeOffer('${escapeHtml(o.id)}')" class="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 py-1.5 text-[11px] font-black text-white keep-white transition">Aceitar</button>
+                    <button onclick="rejectTradeOffer('${escapeHtml(o.id)}')" class="flex-1 rounded-lg bg-rose-700 hover:bg-rose-600 py-1.5 text-[11px] font-black text-white keep-white transition">Recusar</button>
+                  </div>` : outgoing ? `
+                  <button onclick="cancelTradeOffer('${escapeHtml(o.id)}')" class="w-full rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 py-1 text-[11px] font-bold text-slate-200 transition">Cancelar Proposta</button>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const histEl = document.getElementById('tradeHistoryLog');
+      if (histEl) {
+        const log = toArray(state.tradeLog);
+        histEl.innerHTML = log.length
+          ? log.map(line => `<div class="rounded-lg bg-slate-900/60 border border-slate-800 px-2.5 py-1.5 leading-snug">${escapeHtml(line)}</div>`).join('')
+          : '<div class="text-slate-500 text-center py-6">Nenhuma movimentação registrada ainda.</div>';
+      }
+    }
+
+    function renderTradeAllTeams() {
+      const grid = document.getElementById('tradeAllTeamsGrid');
+      if (!grid) return;
+      const myId = getMyId();
+      grid.innerHTML = state.teams.map(t => {
+        const isMe = t.id === myId;
+        const isSelected = t.id === tradeSelectedTargetTeamId;
+        const isReady = !!(state.tradeReady && state.tradeReady[t.id]);
+        const roster = toArray(t.roster);
+        return `
+          <div ${isMe ? '' : `onclick="selectTradeTargetTeam('${escapeHtml(t.id)}')"`} class="rounded-xl p-3 border transition ${
+            isMe ? 'bg-slate-900/90 border-orange-500/50'
+            : isSelected ? 'bg-sky-950/25 border-sky-500 cursor-pointer shadow-lg shadow-sky-500/10'
+            : 'bg-slate-900/80 border-slate-700/80 hover:border-sky-500/50 cursor-pointer'
+          }">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-base">${t.emoji}</span>
+                  <span class="text-xs font-black text-white truncate">${escapeHtml(t.name)}</span>
+                  ${isMe ? '<span class="text-[9px] font-black px-1 rounded bg-orange-500 text-white keep-white">VOCÊ</span>' : ''}
+                </div>
+                <div class="mt-0.5 flex items-center gap-1.5 text-[10px]">
+                  <span class="font-bold ${t.isBot ? 'text-slate-400' : 'text-sky-400'}">${t.isBot ? '🤖 Bot' : '👤 GM'}</span>
+                  ${isReady ? '<span class="font-black text-emerald-400">• Pronto ✅</span>' : ''}
+                </div>
+              </div>
+              <div class="font-display text-2xl leading-none text-emerald-400 shrink-0">$${t.budget}M</div>
+            </div>
+            <div class="space-y-1">
+              ${roster.map(rp => `
+                <div class="flex items-center justify-between text-[11px] bg-slate-950/60 border border-slate-800 rounded-lg px-2 py-1">
+                  <span class="truncate"><b class="text-orange-400 mr-1">${escapeHtml(rp.pos)}</b>${escapeHtml(rp.name)}</span>
+                  <span class="font-bold text-emerald-400 ml-2 shrink-0">${state.fogOfWar ? '??' : rp.ovr}</span>
+                </div>
+              `).join('') || '<div class="text-[11px] text-slate-500">Sem atletas</div>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.finishTradeAndStartWaivers = () => {
+      if (gameMode === 'online' && !isHost) {
+        showToast('Apenas o Anfitrião pode avançar para a Repescagem.', 'info');
+        return;
+      }
+      state.phase = 'waivers';
+      state.tradeOffers = [];
+      waiverSelectedDropIdx = null;
+
+      if (gameMode === 'online' && roomCode) {
+        update(ref(db, 'rooms/' + roomCode), {
+          phase: 'waivers',
+          tradeOffers: null,
+          tradeReady: null
+        }).then(() => {
+          push(ref(db, `rooms/${roomCode}/chat`), {
+            sender: 'Sistema',
+            emoji: '🔄',
+            text: 'Janela de Trocas encerrada! Agora é hora da Repescagem.',
+            isSystem: true,
+            ts: Date.now()
+          }).catch(() => {});
+        }).catch((err) => {
+          showToast('Erro ao abrir Repescagem: ' + formatFirebaseError(err), 'error');
+        });
+      }
+      showScreen('waivers');
+      renderWaivers();
+    };
+
+    // =========================================================================
     // REPESCAGEM
     // =========================================================================
     function renderWaivers() {
@@ -2565,6 +3478,8 @@
 
       const grid = document.getElementById('waiverPoolGrid');
       const pool = toArray(state.waiverPool);
+      const countEl = document.getElementById('waiverPoolCount');
+      if (countEl) countEl.textContent = `${pool.length} disponíveis`;
       grid.innerHTML = pool.map((p, idx) => `
         <div class="rounded-xl bg-slate-900/90 border border-slate-700 p-3 space-y-2">
           <div class="flex items-center justify-between">
