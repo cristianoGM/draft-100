@@ -1,864 +1,22 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Draft 100 — Leilão de Basquete (NBA, NBB, FIBA, EuroLeague, Lendas & Mundial)</title>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9746639169265284"
-     crossorigin="anonymous"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Teko:wght@600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Teko', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    :root { color-scheme: dark; }
-    html.light { color-scheme: light; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #070b14;
-      color: #f1f5f9;
-      min-height: 100vh;
-    }
-    html.light body { background: #f1f5f9; color: #0f172a; }
-    .font-display { font-family: 'Teko', sans-serif; letter-spacing: 0.03em; }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      backdrop-filter: blur(12px);
-    }
-    html.light .glass-card {
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(15, 23, 42, 0.12);
-    }
-    .court-bg {
-      background:
-        radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.12), transparent 60%),
-        linear-gradient(90deg, #9a4a16 0%, #c26520 50%, #9a4a16 100%);
-      border: 3px solid #f8fafc;
-      position: relative;
-      overflow: hidden;
-    }
-    .court-bg::before {
-      content: '';
-      position: absolute;
-      top: 0; bottom: 0; left: 50%;
-      width: 2px; background: rgba(255,255,255,0.75);
-      transform: translateX(-50%);
-    }
-    .court-bg::after {
-      content: '';
-      position: absolute;
-      top: 50%; left: 50%;
-      width: 68px; height: 68px;
-      border-radius: 9999px;
-      border: 2px solid rgba(255,255,255,0.75);
-      transform: translate(-50%, -50%);
-    }
-    .player-dot {
-      position: absolute;
-      width: 22px; height: 22px;
-      border-radius: 9999px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 9px; font-weight: 900;
-      transition: left 0.45s ease, top 0.45s ease;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
-      transform: translate(-50%, -50%);
-      z-index: 2;
-    }
-    .ball-dot {
-      position: absolute;
-      width: 12px; height: 12px;
-      border-radius: 9999px;
-      background: #fb923c;
-      border: 1.5px solid #1e1b18;
-      transition: left 0.35s ease, top 0.35s ease;
-      transform: translate(-50%, -50%);
-      z-index: 4;
-      box-shadow: 0 0 8px rgba(251,146,60,0.9);
-    }
-  </style>
-</head>
-<body class="antialiased">
-  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl px-4 py-3 text-sm font-semibold shadow-2xl border"></div>
-
-  <!-- MODAL LOGIN -->
-  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-    <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-display text-3xl text-orange-400">Conta do GM</h3>
-        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
-      </div>
-      <div class="flex gap-2 mb-4">
-        <button id="tabLogin" onclick="setAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-orange-500 text-white">Entrar</button>
-        <button id="tabRegister" onclick="setAuthTab('register')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-slate-800 text-slate-300">Criar Conta</button>
-      </div>
-      <div class="space-y-3">
-        <input id="authEmail" type="email" placeholder="seu@email.com" class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
-        <input id="authPassword" type="password" placeholder="Senha (mín. 6 caracteres)" class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
-        <button id="authSubmitBtn" onclick="submitEmailAuth()" class="w-full rounded-xl bg-orange-500 hover:bg-orange-400 py-2.5 text-sm font-extrabold text-white transition">Entrar com E-mail</button>
-        <button onclick="loginWithGoogle()" class="w-full rounded-xl bg-white hover:bg-slate-100 text-slate-900 py-2.5 text-sm font-extrabold transition flex items-center justify-center gap-2">
-          <span>G</span> Continuar com Google
-        </button>
-        <button onclick="loginAnonymously()" class="w-full rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 text-xs font-bold transition">
-          Entrar como Convidado (Anônimo)
-        </button>
-        <p id="authMsg" class="text-xs text-center text-amber-400 min-h-[16px]"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL REGRAS -->
-  <div id="rulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-    <div class="glass-card w-full max-w-lg rounded-2xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="font-display text-3xl text-orange-400">Regras do Draft 100</h3>
-        <button onclick="toggleRules(false)" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
-      </div>
-      <ul class="space-y-2 text-sm text-slate-300 list-disc pl-5">
-        <li><b>Orçamento:</b> Cada GM começa com <b>$100M</b> para montar <b>5 titulares</b> (PG, SG, SF, PF, C). Reserve sempre $1M por vaga aberta.</li>
-        <li><b>Trava Anti-Inflação:</b> Quando ativa, o lance máximo por jogador é <b>$45M</b> e cada salto de lance sobe no máximo <b>+$5M</b>.</li>
-        <li><b>Pulo Automático:</b> Se todos os participantes ativos (humanos e bots) passarem no jogador sem lance aberto, o leilão avança imediatamente.</li>
-        <li><b>Repescagem:</b> Utiliza apenas jogadores restantes da <b>própria liga</b> escolhida (lendas ficam isoladas na liga <b>LENDAS</b>).</li>
-        <li><b>Formato da Liga (2 a 10 times):</b> Todos contra todos em pontos corridos → <b>Semifinal (1º×4º e 2º×3º)</b> → <b>Grande Final</b>. (Com 2 ou 3 times, os 2 melhores vão direto para a Final.)</li>
-        <li><b>Bots Neutros:</b> Sem personalidades fixas; avaliam apenas OVR, necessidade de posição e teto anti-inflação.</li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- HEADER -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
-    <div class="mx-auto max-w-7xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-xl shadow-lg shadow-orange-500/20">🏀</div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-display text-3xl leading-none tracking-wide text-white">DRAFT <span class="text-orange-400">100</span></h1>
-            <span id="headerLeagueBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/30">NBA</span>
-          </div>
-          <p class="text-[11px] text-slate-400">Leilão • Repescagem • Todos vs Todos • Semifinal &amp; Final</p>
-        </div>
-      </div>
-
-      <div id="phaseNav" class="hidden md:flex items-center gap-1 text-xs font-bold">
-        <span data-phase="lobby" class="px-2.5 py-1 rounded-lg bg-orange-500 text-white">1. Lobby</span>
-        <span class="text-slate-600">→</span>
-        <span data-phase="auction" class="px-2.5 py-1 rounded-lg text-slate-400">2. Leilão ($100M)</span>
-        <span class="text-slate-600">→</span>
-        <span data-phase="waivers" class="px-2.5 py-1 rounded-lg text-slate-400">3. Repescagem</span>
-        <span class="text-slate-600">→</span>
-        <span data-phase="league" class="px-2.5 py-1 rounded-lg text-slate-400">4. Liga &amp; Playoffs</span>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <a href="https://instagram.com/cristiano_rocha08" target="_blank" rel="noopener noreferrer" title="Criado por @cristiano_rocha08" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 transition">
-          @cristiano_rocha08
-        </a>
-        <a href="https://discord.gg/EmbZuWzd8W" target="_blank" rel="noopener noreferrer" title="Comunidade no Discord" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-300 transition">
-          Discord
-        </a>
-        <button id="authHeaderBtn" onclick="openAuthModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">
-          Entrar / Login
-        </button>
-        <button onclick="toggleTheme()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300">
-          <span id="themeIcon">☀️ Claro</span>
-        </button>
-        <button onclick="toggleRules(true)" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">
-          Regras
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="mx-auto max-w-7xl px-4 py-6">
-    <!-- 1. LOBBY -->
-    <section id="screen-lobby" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
-        <div class="flex items-center justify-between">
-          <h2 class="font-display text-3xl text-white">1. CONFIGURAÇÃO DA FRANQUIA &amp; LIGA</h2>
-          <span class="text-xs font-extrabold text-emerald-400">Cap: $100M</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nome da sua Franquia / GM</label>
-            <input id="gmName" type="text" value="Brasil All-Stars" maxlength="24" class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-white outline-none focus:border-orange-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Escudo</label>
-            <select id="gmEmoji" class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-orange-500">
-              <option value="🔥">🔥 Fogo</option>
-              <option value="⚡">⚡ Raio</option>
-              <option value="👑">👑 Coroa</option>
-              <option value="🐺">🐺 Lobo</option>
-              <option value="🦅">🦅 Águia</option>
-              <option value="🐉">🐉 Dragão</option>
-              <option value="🛡️">🛡️ Escudo</option>
-              <option value="🏀">🏀 Bola</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-2">Escolha a Competição / Pool de Jogadores</label>
-          <div id="leagueGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="rounded-xl bg-slate-900/70 border border-slate-700/80 p-3">
-            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Total de Times (2 a 10)</label>
-            <div class="flex items-center gap-2">
-              <input id="maxTeamsInput" type="range" min="2" max="10" value="4" class="flex-1 accent-orange-500" oninput="document.getElementById('maxTeamsVal').textContent=this.value" />
-              <span id="maxTeamsVal" class="font-display text-2xl text-orange-400 w-7 text-right">4</span>
-            </div>
-            <p class="text-[10px] text-slate-400 mt-1">Vagas vazias viram Bots neutros.</p>
-          </div>
-
-          <label class="rounded-xl bg-emerald-950/30 border border-emerald-500/30 p-3 flex items-start justify-between gap-2 cursor-pointer">
-            <div>
-              <div class="text-xs font-extrabold text-emerald-300">🛡️ Trava Anti-Inflação</div>
-              <div class="text-[10px] text-slate-300 mt-0.5">Teto de $45M por atleta e salto máx. de +$5M por lance.</div>
-            </div>
-            <input id="antiInflationToggle" type="checkbox" checked class="mt-1 h-4 w-4 accent-emerald-500" />
-          </label>
-
-          <label class="rounded-xl bg-slate-900/70 border border-slate-700/80 p-3 flex items-start justify-between gap-2 cursor-pointer">
-            <div>
-              <div class="text-xs font-extrabold text-purple-300">🕵️ Ocultar OVR</div>
-              <div class="text-[10px] text-slate-300 mt-0.5">Esconde as notas até o início dos Playoffs.</div>
-            </div>
-            <input id="fogOfWarToggle" type="checkbox" class="mt-1 h-4 w-4 accent-purple-500" />
-          </label>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-display text-3xl text-white">2. MODO DE JOGO</h2>
-          <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-700">
-            <button id="modeSoloBtn" onclick="setGameMode('solo')" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-orange-500 text-white">Solo (vs IA)</button>
-            <button id="modeOnlineBtn" onclick="setGameMode('online')" class="px-3 py-1 rounded-lg text-xs font-extrabold text-slate-300">🌐 Online</button>
-          </div>
-        </div>
-
-        <div id="soloPanel" class="space-y-4">
-          <p class="text-xs text-slate-300 leading-relaxed">
-            Jogue imediatamente contra <b>bots neutros</b> (sem personalidade fixa). Eles dão lances com base apenas em OVR, necessidade da posição e teto anti-inflação.
-          </p>
-          <button onclick="startSoloGame()" class="w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 py-3.5 text-base font-black text-white shadow-lg shadow-orange-500/25 transition">
-            COMEÇAR DRAFT SOLO 🚀
-          </button>
-        </div>
-
-        <div id="onlinePanel" class="hidden space-y-4">
-          <div class="rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 flex items-center justify-between text-xs">
-            <span class="text-slate-400 font-semibold">Status Online:</span>
-            <span id="onlineStatus" class="font-extrabold text-amber-400">Conectando...</span>
-          </div>
-
-          <div class="flex items-center gap-2 rounded-xl bg-slate-900/80 border border-slate-700 p-1.5">
-            <span class="text-[11px] font-bold text-slate-400 px-2">Visibilidade:</span>
-            <button id="visPublicBtn" type="button" onclick="setRoomVisibility('public')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 transition">🌐 Pública</button>
-            <button id="visPrivateBtn" type="button" onclick="setRoomVisibility('private')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition">🔒 Privada</button>
-          </div>
-
-          <div class="flex gap-2">
-            <button onclick="createOnlineRoom()" class="flex-1 rounded-xl bg-sky-500 hover:bg-sky-400 py-3 text-sm font-black text-white transition">+ CRIAR SALA</button>
-            <input id="joinCodeInput" type="text" placeholder="CÓDIGO" maxlength="6" class="w-28 uppercase text-center rounded-xl bg-slate-900 border border-slate-700 px-2 text-sm font-extrabold tracking-widest text-white outline-none focus:border-sky-500" />
-            <button onclick="joinOnlineRoom()" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-4 text-xs font-black text-white">ENTRAR</button>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase text-slate-400">Salas Abertas Agora</span>
-              <span id="openRoomsCount" class="text-[11px] text-slate-500">0 salas</span>
-            </div>
-            <div id="openRoomsList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-              <div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">Nenhuma sala aberta no momento.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. SALA DE ESPERA ONLINE -->
-    <section id="screen-waiting" class="hidden glass-card rounded-2xl p-6 max-w-4xl mx-auto space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div class="flex flex-wrap items-center gap-2 mb-1">
-            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">SALA MULTIPLAYER</span>
-            <span id="waitVisBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">🌐 PÚBLICA</span>
-            <span id="waitLeagueBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-orange-500/20 text-orange-300">NBA</span>
-            <span id="waitAntiBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">ANTI-INFLAÇÃO</span>
-          </div>
-          <h2 class="font-display text-4xl text-white">AGUARDANDO JOGADORES</h2>
-        </div>
-        <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2">
-          <div>
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Código da Sala</div>
-            <div id="waitRoomCode" class="font-display text-3xl text-orange-400 tracking-widest leading-none">------</div>
-          </div>
-          <button onclick="copyRoomCode()" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-bold text-white">Copiar</button>
-        </div>
-      </div>
-
-      <div id="waitPlayersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-        <p class="text-xs text-slate-400">Vagas restantes até o limite escolhido serão preenchidas por bots neutros ao iniciar.</p>
-        <div class="flex gap-2">
-          <button onclick="leaveOnlineRoom()" class="rounded-xl bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700/50 px-4 py-2.5 text-xs font-extrabold text-rose-200">Sair da Sala</button>
-          <button id="hostStartBtn" onclick="hostStartOnlineAuction()" class="hidden rounded-xl bg-emerald-500 hover:bg-emerald-400 px-6 py-2.5 text-sm font-black text-slate-950 transition">
-            COMEÇAR LEILÃO AGORA 🚀
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. LEILÃO -->
-    <section id="screen-auction" class="hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-8 space-y-4">
-          <div class="glass-card rounded-2xl p-5">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div class="flex items-center gap-2">
-                <span id="auctionRoundBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300">Jogador 1</span>
-                <span id="auctionAntiBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300">🛡️ Teto $45M • Salto +$5M</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs text-slate-400 font-bold">Tempo:</span>
-                <span id="auctionTimer" class="font-display text-4xl leading-none text-amber-400 w-10 text-right">15</span>
-                <button onclick="resetToLobby()" class="ml-2 rounded-lg bg-rose-900/60 hover:bg-rose-800/80 border border-rose-700/60 px-3 py-1.5 text-xs font-extrabold text-rose-200 transition">Sair da Sala</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-              <div class="sm:col-span-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700 p-5 text-center">
-                <div class="flex items-center justify-between mb-2">
-                  <span id="cardPos" class="text-xs font-black px-2 py-0.5 rounded bg-orange-500 text-white">PG</span>
-                  <span id="cardLeague" class="text-[11px] font-bold text-slate-400">NBA</span>
-                </div>
-                <div id="cardName" class="font-display text-4xl text-white leading-tight mt-2">Jogador</div>
-                <div id="cardTeam" class="text-xs text-slate-400 mb-3">Time</div>
-                <div class="flex justify-center gap-3">
-                  <div class="rounded-xl bg-slate-950/70 px-4 py-2 border border-slate-700">
-                    <div class="text-[10px] font-bold text-slate-400">OVR</div>
-                    <div id="cardOvr" class="font-display text-4xl leading-none text-emerald-400">90</div>
-                  </div>
-                  <div class="rounded-xl bg-slate-950/70 px-3 py-2 border border-slate-700">
-                    <div class="text-[10px] font-bold text-slate-400">ATQ / DEF</div>
-                    <div id="cardAtkDef" class="font-display text-2xl leading-none text-slate-200 mt-1.5">88 / 82</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="sm:col-span-7 space-y-3">
-                <div class="rounded-xl bg-slate-900/90 border border-slate-700 p-4 flex items-center justify-between">
-                  <div>
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Lance Atual</div>
-                    <div id="currentBidVal" class="font-display text-5xl leading-none text-emerald-400">$1M</div>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Maior Lance</div>
-                    <div id="currentBidderName" class="text-sm font-black text-white">Ninguém ainda</div>
-                    <div id="passCountText" class="text-[11px] text-slate-400 mt-0.5">Passaram: 0/4</div>
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                  <button id="bidBtn1" onclick="placeBidIncrement(1)" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed py-2.5 text-sm font-black text-white">+$1M</button>
-                  <button id="bidBtn3" onclick="placeBidIncrement(3)" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed py-2.5 text-sm font-black text-white">+$3M</button>
-                  <button id="bidBtn5" onclick="placeBidIncrement(5)" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed py-2.5 text-sm font-black text-white">+$5M</button>
-                  <button id="passBtn" onclick="passCurrentPlayer()" class="rounded-xl bg-rose-700 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed px-5 py-2.5 text-sm font-black text-white">Passar</button>
-                </div>
-
-                <div class="flex gap-2 items-center">
-                  <input id="customBidInput" type="number" min="1" max="100" placeholder="Valor personalizado ($M)" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-bold text-white outline-none focus:border-emerald-500 disabled:opacity-40" onkeydown="if(event.key==='Enter') submitCustomBid()" />
-                  <button id="customBidBtn" onclick="submitCustomBid()" class="rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2 text-xs font-black text-white">Dar Lance</button>
-                </div>
-                <p id="bidHint" class="text-[11px] text-slate-400"></p>
-              </div>
-            </div>
-          </div>
-
-          <!-- LOG DO LEILÃO -->
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-xs font-extrabold uppercase text-slate-400 mb-2">Log do Leilão</div>
-            <div id="auctionLog" class="space-y-1 text-xs text-slate-300 max-h-36 overflow-y-auto"></div>
-          </div>
-        </div>
-
-        <!-- COLUNA DIREITA: CHAT AO VIVO -->
-        <div class="lg:col-span-4 space-y-4">
-          <div class="glass-card rounded-2xl p-4 flex flex-col h-[390px]">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-xs font-extrabold uppercase text-slate-200">Chat ao Vivo</span>
-              </div>
-              <span id="chatModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">Local</span>
-            </div>
-            <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
-              <div class="text-slate-500 text-center py-4">Nenhuma mensagem ainda. Dê um salve para os GMs!</div>
-            </div>
-            <div class="mt-3 flex gap-2">
-              <input id="chatInput" type="text" maxlength="160" placeholder="Digite sua mensagem..." class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-medium text-white outline-none focus:border-orange-500" onkeydown="if(event.key==='Enter') sendChatMessage()" />
-              <button onclick="sendChatMessage()" class="rounded-xl bg-orange-500 hover:bg-orange-400 px-3.5 py-2 text-xs font-black text-white transition">Enviar</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PAINEL VISÍVEL: TIMES SE FORMANDO & SALDO DE TODOS -->
-      <div class="glass-card rounded-2xl p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div class="flex items-center gap-2">
-            <h3 class="font-display text-3xl text-white leading-none">TIMES SE FORMANDO &amp; SALDO DE TODOS</h3>
-            <span id="teamsCountBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-orange-500/20 text-orange-300">0 times</span>
-          </div>
-          <div class="text-[11px] text-slate-400">Acompanhe os elencos, vagas abertas e o orçamento restante em tempo real</div>
-        </div>
-        <div id="teamsFormationGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
-      </div>
-    </section>
-
-    <!-- 4. REPESCAGEM -->
-    <section id="screen-waivers" class="hidden glass-card rounded-2xl p-6 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-display text-4xl text-white">REPESCAGEM (JOGADORES DA PRÓPRIA LIGA)</h2>
-          <p class="text-xs text-slate-400">Troque até 1 jogador do seu quinteto por um atleta restante da liga atual, usando seu saldo restante.</p>
-        </div>
-        <button onclick="finishWaiversAndStartLeague()" class="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-2.5 text-sm font-black text-slate-950">Ir para Liga &amp; Playoffs →</button>
-      </div>
-      <div id="waiverPoolGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-    </section>
-
-    <!-- 5. LIGA, PLAYOFFS & PARTIDA ANIMADA -->
-    <section id="screen-league" class="hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 glass-card rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="font-display text-3xl text-white">TABELA — TODOS CONTRA TODOS</h2>
-            <span id="leagueStageBadge" class="text-xs font-extrabold px-2.5 py-1 rounded bg-orange-500/20 text-orange-300">Fase de Grupos</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="text-slate-400 uppercase border-b border-slate-800">
-                <tr>
-                  <th class="py-2 pr-2">#</th>
-                  <th class="py-2">Time</th>
-                  <th class="py-2 text-center">J</th>
-                  <th class="py-2 text-center">V</th>
-                  <th class="py-2 text-center">D</th>
-                  <th class="py-2 text-center">PF</th>
-                  <th class="py-2 text-center">PC</th>
-                  <th class="py-2 text-center">SP</th>
-                </tr>
-              </thead>
-              <tbody id="standingsBody" class="divide-y divide-slate-800/70"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
-          <h2 class="font-display text-3xl text-white">PRÓXIMOS CONFRONTOS &amp; PLAYOFFS</h2>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Ritmo</label>
-              <select id="tacticPace" class="w-full mt-1 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 font-bold text-white">
-                <option value="fast">Run &amp; Gun</option>
-                <option value="balanced" selected>Equilibrado</option>
-                <option value="slow">Meia-Quadra</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[10px] font-bold text-slate-400 uppercase">Plano Tático</label>
-              <select id="tacticPlan" class="w-full mt-1 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 font-bold text-white">
-                <option value="three">Chuva de 3</option>
-                <option value="paint">Garrafão</option>
-                <option value="defense" selected>Muralha Def.</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button id="simNextBtn" onclick="playNextScheduledGame(true)" class="flex-1 rounded-xl bg-orange-500 hover:bg-orange-400 py-2.5 text-xs font-black text-white">Assistir Próximo Jogo</button>
-            <button onclick="simulateAllRegularSeason()" class="rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2.5 text-xs font-black text-white border border-slate-700">Simular Fase</button>
-          </div>
-
-          <div id="playoffsBox" class="space-y-2 text-xs"></div>
-          <div id="matchesList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs pr-1"></div>
-        </div>
-      </div>
-
-      <!-- QUADRA ANIMADA -->
-      <div id="matchArena" class="hidden glass-card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-4">
-            <div class="text-right">
-              <div id="arenaHomeName" class="text-sm font-black text-white">Casa</div>
-              <div id="arenaHomeScore" class="font-display text-5xl leading-none text-orange-400">0</div>
-            </div>
-            <div class="text-center px-3 py-1 rounded-xl bg-slate-900 border border-slate-700">
-              <div id="arenaQuarter" class="text-xs font-black text-amber-400">Q1</div>
-              <div id="arenaClock" class="font-display text-2xl leading-none text-white">12:00</div>
-            </div>
-            <div>
-              <div id="arenaAwayName" class="text-sm font-black text-white">Fora</div>
-              <div id="arenaAwayScore" class="font-display text-5xl leading-none text-sky-400">0</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="setMatchSpeed(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">1x</button>
-            <button onclick="setMatchSpeed(2)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">2x</button>
-            <button onclick="setMatchSpeed(4)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">4x</button>
-            <button onclick="skipMatchAnimation()" class="px-3 py-1 rounded-lg bg-orange-500 text-xs font-black text-white">Pular</button>
-          </div>
-        </div>
-        <div id="courtCanvas" class="court-bg w-full h-56 sm:h-64 rounded-2xl"></div>
-        <div id="arenaPlayByPlay" class="text-xs text-slate-300 text-center font-semibold"></div>
-      </div>
-
-      <div class="text-center">
-        <button onclick="resetToLobby()" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-6 py-2.5 text-xs font-black text-white">↺ Voltar ao Lobby</button>
-      </div>
-    </section>
-  </main>
-
-  <!-- FOOTER: CRÉDITOS E COMUNIDADE -->
-  <footer class="border-t border-slate-800/80 bg-slate-950/70 mt-10 py-5 px-4">
-    <div class="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+<!-- ... existing code ... -->
       <div class="flex items-center gap-2">
         <span>Criado por</span>
         <a href="https://instagram.com/cristiano_rocha08" target="_blank" rel="noopener noreferrer" class="font-extrabold text-orange-400 hover:text-orange-300 transition flex items-center gap-1">
           <span>@cristiano_rocha08</span>
         </a>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">v2.1</span>
       </div>
-      <div class="flex items-center gap-2">
-        <span>Mais informações e novos jogos:</span>
-        <a href="https://discord.gg/EmbZuWzd8W" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 px-3 py-1.5 font-extrabold text-indigo-300 transition">
-          <span>Discord</span>
-        </a>
-      </div>
-    </div>
-  </footer>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-    import {
-      getAuth, signInAnonymously, signInWithEmailAndPassword,
-      createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup,
-      signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-    import {
-      getDatabase, ref, set, get, update, onValue, push, remove, onDisconnect
-    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
-
-    // =========================================================================
-    // CONFIGURAÇÃO DO SEU FIREBASE (draft-626f6)
-    // =========================================================================
-    const CUSTOM_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAUWnin1yOBVUvZTQsj__2oxeitx-sJsjs",
-      authDomain: "draft-626f6.firebaseapp.com",
-      databaseURL: "https://draft-626f6-default-rtdb.firebaseio.com",
-      projectId: "draft-626f6",
-      storageBucket: "draft-626f6.firebasestorage.app",
-      messagingSenderId: "1000834928028",
-      appId: "1:1000834928028:web:c00240082011a680a88c59"
-    };
-
-    const app = initializeApp(CUSTOM_FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-
-    // =========================================================================
-    // LIGAS E JOGADORES (OVR calibrado no padrão NBA 2K + estatísticas reais)
-    // =========================================================================
-    const LEAGUES = [
-      { id: 'NBA', label: 'NBA', sub: 'Liga Americana', icon: '🇺🇸' },
-      { id: 'NBB', label: 'NBB', sub: 'Basquete Brasil', icon: '🇧🇷' },
-      { id: 'FIBA', label: 'FIBA', sub: 'Seleções Mundiais', icon: '🌍' },
-      { id: 'EUROLEAGUE', label: 'EUROLEAGUE', sub: 'Clubes da Euroliga', icon: '🏆' },
-      { id: 'LENDAS', label: 'LENDAS', sub: 'Ícones Históricos', icon: '👑' },
-      { id: 'MUNDIAL', label: 'MUNDIAL', sub: 'Todas as Ligas Atuais', icon: '🌐' }
-    ];
-
-    const PLAYER_DB = {
-      NBA: [
-        { name: 'Nikola Jokic', pos: 'C', team: 'DEN', ovr: 97, atk: 98, def: 86 },
-        { name: 'Giannis Antetokounmpo', pos: 'PF', team: 'MIL', ovr: 96, atk: 95, def: 93 },
-        { name: 'Luka Doncic', pos: 'PG', team: 'DAL', ovr: 96, atk: 98, def: 78 },
-        { name: 'Shai Gilgeous-Alexander', pos: 'PG', team: 'OKC', ovr: 95, atk: 95, def: 88 },
-        { name: 'Joel Embiid', pos: 'C', team: 'PHI', ovr: 95, atk: 95, def: 91 },
-        { name: 'Jayson Tatum', pos: 'SF', team: 'BOS', ovr: 94, atk: 93, def: 89 },
-        { name: 'LeBron James', pos: 'SF', team: 'LAL', ovr: 94, atk: 94, def: 85 },
-        { name: 'Stephen Curry', pos: 'PG', team: 'GSW', ovr: 94, atk: 97, def: 79 },
-        { name: 'Kevin Durant', pos: 'SF', team: 'PHX', ovr: 93, atk: 96, def: 84 },
-        { name: 'Anthony Edwards', pos: 'SG', team: 'MIN', ovr: 92, atk: 92, def: 86 },
-        { name: 'Anthony Davis', pos: 'PF', team: 'LAL', ovr: 92, atk: 89, def: 95 },
-        { name: 'Devin Booker', pos: 'SG', team: 'PHX', ovr: 91, atk: 93, def: 80 },
-        { name: 'Victor Wembanyama', pos: 'C', team: 'SAS', ovr: 91, atk: 87, def: 96 },
-        { name: 'Jalen Brunson', pos: 'PG', team: 'NYK', ovr: 90, atk: 92, def: 78 },
-        { name: 'Jaylen Brown', pos: 'SG', team: 'BOS', ovr: 90, atk: 90, def: 87 },
-        { name: 'Donovan Mitchell', pos: 'SG', team: 'CLE', ovr: 90, atk: 92, def: 82 },
-        { name: 'Bam Adebayo', pos: 'C', team: 'MIA', ovr: 89, atk: 83, def: 93 },
-        { name: 'Ja Morant', pos: 'PG', team: 'MEM', ovr: 89, atk: 91, def: 77 },
-        { name: 'Tyrese Haliburton', pos: 'PG', team: 'IND', ovr: 88, atk: 91, def: 76 },
-        { name: 'Kyrie Irving', pos: 'SG', team: 'DAL', ovr: 88, atk: 92, def: 76 },
-        { name: 'Kawhi Leonard', pos: 'SF', team: 'LAC', ovr: 88, atk: 89, def: 90 },
-        { name: 'Domantas Sabonis', pos: 'C', team: 'SAC', ovr: 88, atk: 89, def: 82 },
-        { name: 'Pascal Siakam', pos: 'PF', team: 'IND', ovr: 86, atk: 87, def: 84 },
-        { name: 'Paolo Banchero', pos: 'PF', team: 'ORL', ovr: 86, atk: 87, def: 81 },
-        { name: 'Jimmy Butler', pos: 'SF', team: 'MIA', ovr: 86, atk: 86, def: 88 },
-        { name: 'Derrick White', pos: 'SG', team: 'BOS', ovr: 84, atk: 82, def: 89 },
-        { name: 'Aaron Gordon', pos: 'PF', team: 'DEN', ovr: 83, atk: 81, def: 86 },
-        { name: 'Mikal Bridges', pos: 'SF', team: 'NYK', ovr: 83, atk: 82, def: 87 },
-        { name: 'Jrue Holiday', pos: 'PG', team: 'BOS', ovr: 84, atk: 80, def: 90 },
-        { name: 'Evan Mobley', pos: 'PF', team: 'CLE', ovr: 84, atk: 80, def: 91 },
-        { name: 'Alperen Sengun', pos: 'C', team: 'HOU', ovr: 84, atk: 87, def: 79 },
-        { name: 'Jaren Jackson Jr.', pos: 'PF', team: 'MEM', ovr: 84, atk: 81, def: 91 },
-        { name: 'Franz Wagner', pos: 'SF', team: 'ORL', ovr: 83, atk: 84, def: 83 },
-        { name: 'Lauri Markkanen', pos: 'PF', team: 'UTA', ovr: 85, atk: 88, def: 79 },
-        { name: 'De’Aaron Fox', pos: 'PG', team: 'SAC', ovr: 87, atk: 89, def: 81 },
-        { name: 'Chet Holmgren', pos: 'C', team: 'OKC', ovr: 85, atk: 83, def: 90 },
-        { name: 'OG Anunoby', pos: 'SF', team: 'NYK', ovr: 82, atk: 78, def: 90 },
-        { name: 'Austin Reaves', pos: 'SG', team: 'LAL', ovr: 80, atk: 83, def: 75 },
-        { name: 'Alex Caruso', pos: 'SG', team: 'OKC', ovr: 80, atk: 74, def: 91 },
-        { name: 'Rudy Gobert', pos: 'C', team: 'MIN', ovr: 84, atk: 74, def: 94 },
-        { name: 'Jarrett Allen', pos: 'C', team: 'CLE', ovr: 82, atk: 78, def: 88 },
-        { name: 'Fred VanVleet', pos: 'PG', team: 'HOU', ovr: 81, atk: 82, def: 80 },
-        { name: 'Desmond Bane', pos: 'SG', team: 'MEM', ovr: 84, atk: 86, def: 80 },
-        { name: 'Julius Randle', pos: 'PF', team: 'MIN', ovr: 83, atk: 86, def: 77 },
-        { name: 'Klay Thompson', pos: 'SG', team: 'DAL', ovr: 79, atk: 84, def: 74 },
-        { name: 'Andrew Wiggins', pos: 'SF', team: 'GSW', ovr: 79, atk: 79, def: 81 },
-        { name: 'Josh Hart', pos: 'SG', team: 'NYK', ovr: 80, atk: 77, def: 84 },
-        { name: 'Herb Jones', pos: 'SF', team: 'NOP', ovr: 80, atk: 75, def: 90 },
-        { name: 'Brook Lopez', pos: 'C', team: 'MIL', ovr: 79, atk: 77, def: 86 },
-        { name: 'Naz Reid', pos: 'PF', team: 'MIN', ovr: 79, atk: 82, def: 77 },
-        { name: 'Chris Paul', pos: 'PG', team: 'SAS', ovr: 78, atk: 81, def: 77 },
-        { name: 'Draymond Green', pos: 'PF', team: 'GSW', ovr: 80, atk: 74, def: 89 }
-      ],
-      NBB: [
-        { name: 'Lucas Dias', pos: 'PF', team: 'Franca', ovr: 81, atk: 83, def: 78 },
-        { name: 'Georginho de Paula', pos: 'PG', team: 'Franca', ovr: 81, atk: 82, def: 80 },
-        { name: 'Franco Balbi', pos: 'PG', team: 'Flamengo', ovr: 79, atk: 81, def: 76 },
-        { name: 'Gabriel Jaú', pos: 'PF', team: 'Flamengo', ovr: 78, atk: 79, def: 77 },
-        { name: 'Gui Deodato', pos: 'SF', team: 'Flamengo', ovr: 78, atk: 80, def: 76 },
-        { name: 'Elinho Corazza', pos: 'PG', team: 'Corinthians', ovr: 77, atk: 79, def: 74 },
-        { name: 'Alexey Borges', pos: 'PG', team: 'Flamengo', ovr: 79, atk: 81, def: 76 },
-        { name: 'Didi Louzada', pos: 'SG', team: 'Franca', ovr: 78, atk: 78, def: 79 },
-        { name: 'David Jackson', pos: 'SG', team: 'Franca', ovr: 79, atk: 82, def: 75 },
-        { name: 'Lucas Mariano', pos: 'C', team: 'São Paulo', ovr: 78, atk: 81, def: 74 },
-        { name: 'Bennett', pos: 'PG', team: 'São Paulo', ovr: 77, atk: 79, def: 74 },
-        { name: 'Tyrone Curnell', pos: 'PF', team: 'São Paulo', ovr: 77, atk: 78, def: 76 },
-        { name: 'Betinho', pos: 'SF', team: 'São Paulo', ovr: 75, atk: 76, def: 74 },
-        { name: 'Lucas Faggiano', pos: 'PG', team: 'Bauru', ovr: 76, atk: 77, def: 75 },
-        { name: 'Alex Garcia', pos: 'SG', team: 'Bauru', ovr: 76, atk: 75, def: 78 },
-        { name: 'Gemerson', pos: 'PF', team: 'Bauru', ovr: 74, atk: 75, def: 73 },
-        { name: 'Ruan Miranda', pos: 'C', team: 'Flamengo', ovr: 75, atk: 74, def: 77 },
-        { name: 'Léo Meindl', pos: 'SF', team: 'Seleção', ovr: 80, atk: 81, def: 79 },
-        { name: 'Mãozinha Pereira', pos: 'PF', team: 'Seleção', ovr: 76, atk: 75, def: 78 },
-        { name: 'Rafael Hettsheimeir', pos: 'C', team: 'Franca', ovr: 76, atk: 78, def: 74 },
-        { name: 'Yago Mateus', pos: 'PG', team: 'Seleção', ovr: 80, atk: 83, def: 74 },
-        { name: 'Bruno Caboclo', pos: 'C', team: 'Seleção', ovr: 82, atk: 82, def: 83 },
-        { name: 'Marcelinho Huertas', pos: 'PG', team: 'Seleção', ovr: 81, atk: 85, def: 73 },
-        { name: 'Raulzinho Neto', pos: 'PG', team: 'Pinheiros', ovr: 78, atk: 80, def: 76 },
-        { name: 'Shaq Johnson', pos: 'SG', team: 'Flamengo', ovr: 78, atk: 81, def: 74 },
-        { name: 'Charles Hinkle', pos: 'SF', team: 'Franca', ovr: 77, atk: 79, def: 74 },
-        { name: 'Márcio Santos', pos: 'C', team: 'Franca', ovr: 76, atk: 76, def: 76 },
-        { name: 'Caio Pacheco', pos: 'PG', team: 'Corinthians', ovr: 75, atk: 77, def: 73 },
-        { name: 'Cauê Borges', pos: 'SG', team: 'Minas', ovr: 75, atk: 76, def: 74 },
-        { name: 'Alexandre Paranhos', pos: 'C', team: 'Minas', ovr: 75, atk: 75, def: 76 },
-        { name: 'Danilo Fuzaro', pos: 'SG', team: 'Minas', ovr: 76, atk: 78, def: 74 },
-        { name: 'Rafael Mineiro', pos: 'PF', team: 'Minas', ovr: 75, atk: 74, def: 77 },
-        { name: 'Cristian', pos: 'SF', team: 'Vasco', ovr: 73, atk: 74, def: 72 },
-        { name: 'Marquinhos', pos: 'SF', team: 'Vasco', ovr: 76, atk: 79, def: 72 },
-        { name: 'Paulichi', pos: 'PF', team: 'Vasco', ovr: 74, atk: 73, def: 76 },
-        { name: 'Eugeniuz', pos: 'PG', team: 'Vasco', ovr: 73, atk: 75, def: 71 },
-        { name: 'Jhonatan Luz', pos: 'SF', team: 'Franca', ovr: 75, atk: 74, def: 77 },
-        { name: 'Nathan Mariano', pos: 'PF', team: 'Franca', ovr: 73, atk: 73, def: 74 },
-        { name: 'Wesley Ferreira', pos: 'C', team: 'Franca', ovr: 74, atk: 74, def: 75 },
-        { name: 'André Bresolin', pos: 'SG', team: 'Bauru', ovr: 73, atk: 74, def: 72 }
-      ],
-      EUROLEAGUE: [
-        { name: 'Mike James', pos: 'PG', team: 'Monaco', ovr: 87, atk: 90, def: 78 },
-        { name: 'Facundo Campazzo', pos: 'PG', team: 'Real Madrid', ovr: 86, atk: 88, def: 83 },
-        { name: 'Kendrick Nunn', pos: 'SG', team: 'Panathinaikos', ovr: 86, atk: 89, def: 79 },
-        { name: 'Sasha Vezenkov', pos: 'PF', team: 'Olympiacos', ovr: 87, atk: 90, def: 81 },
-        { name: 'Walter Tavares', pos: 'C', team: 'Real Madrid', ovr: 86, atk: 81, def: 93 },
-        { name: 'Mathias Lessort', pos: 'C', team: 'Panathinaikos', ovr: 86, atk: 85, def: 87 },
-        { name: 'Kostas Sloukas', pos: 'PG', team: 'Panathinaikos', ovr: 85, atk: 88, def: 77 },
-        { name: 'Shane Larkin', pos: 'PG', team: 'Efes', ovr: 86, atk: 89, def: 78 },
-        { name: 'Mario Hezonja', pos: 'SF', team: 'Real Madrid', ovr: 85, atk: 87, def: 82 },
-        { name: 'Dzanan Musa', pos: 'SF', team: 'Real Madrid', ovr: 84, atk: 87, def: 78 },
-        { name: 'Kevin Punter', pos: 'SG', team: 'Barcelona', ovr: 85, atk: 88, def: 77 },
-        { name: 'Nikola Mirotic', pos: 'PF', team: 'Milano', ovr: 85, atk: 89, def: 78 },
-        { name: 'Nigel Hayes-Davis', pos: 'PF', team: 'Fenerbahçe', ovr: 85, atk: 86, def: 84 },
-        { name: 'Wade Baldwin IV', pos: 'PG', team: 'Fenerbahçe', ovr: 84, atk: 86, def: 80 },
-        { name: 'Evan Fournier', pos: 'SG', team: 'Olympiacos', ovr: 84, atk: 86, def: 78 },
-        { name: 'Chima Moneke', pos: 'PF', team: 'Baskonia', ovr: 83, atk: 84, def: 82 },
-        { name: 'Markus Howard', pos: 'PG', team: 'Baskonia', ovr: 83, atk: 88, def: 72 },
-        { name: 'Jan Vesely', pos: 'C', team: 'Barcelona', ovr: 83, atk: 82, def: 85 },
-        { name: 'Jabari Parker', pos: 'PF', team: 'Barcelona', ovr: 83, atk: 86, def: 77 },
-        { name: 'Lorenzo Brown', pos: 'PG', team: 'Panathinaikos', ovr: 83, atk: 85, def: 79 },
-        { name: 'Elie Okobo', pos: 'SG', team: 'Monaco', ovr: 82, atk: 84, def: 77 },
-        { name: 'Jordan Loyd', pos: 'SG', team: 'Monaco', ovr: 82, atk: 83, def: 79 },
-        { name: 'Tornike Shengelia', pos: 'PF', team: 'Virtus', ovr: 83, atk: 84, def: 81 },
-        { name: 'Shavon Shields', pos: 'SF', team: 'Milano', ovr: 83, atk: 84, def: 81 },
-        { name: 'Nikola Milutinov', pos: 'C', team: 'Olympiacos', ovr: 83, atk: 81, def: 85 },
-        { name: 'Thomas Walkup', pos: 'PG', team: 'Olympiacos', ovr: 82, atk: 78, def: 88 },
-        { name: 'Gabriel Deck', pos: 'SF', team: 'Real Madrid', ovr: 82, atk: 81, def: 83 },
-        { name: 'Vincent Poirier', pos: 'C', team: 'Efes', ovr: 82, atk: 80, def: 85 },
-        { name: 'Darius Thompson', pos: 'PG', team: 'Efes', ovr: 81, atk: 82, def: 79 },
-        { name: 'Carlik Jones', pos: 'PG', team: 'Partizan', ovr: 82, atk: 84, def: 77 },
-        { name: 'Tyrique Jones', pos: 'C', team: 'Partizan', ovr: 81, atk: 80, def: 82 },
-        { name: 'Cedi Osman', pos: 'SF', team: 'Panathinaikos', ovr: 81, atk: 82, def: 80 },
-        { name: 'Juancho Hernangomez', pos: 'PF', team: 'Panathinaikos', ovr: 81, atk: 80, def: 82 },
-        { name: 'Nicolo Melli', pos: 'PF', team: 'Fenerbahçe', ovr: 80, atk: 77, def: 85 },
-        { name: 'Marko Guduric', pos: 'SG', team: 'Fenerbahçe', ovr: 81, atk: 82, def: 79 }
-      ],
-      FIBA: [
-        { name: 'Nikola Jokic', pos: 'C', team: 'Sérvia', ovr: 97, atk: 98, def: 86 },
-        { name: 'Shai Gilgeous-Alexander', pos: 'PG', team: 'Canadá', ovr: 95, atk: 95, def: 88 },
-        { name: 'Giannis Antetokounmpo', pos: 'PF', team: 'Grécia', ovr: 96, atk: 95, def: 93 },
-        { name: 'Luka Doncic', pos: 'PG', team: 'Eslovênia', ovr: 96, atk: 98, def: 78 },
-        { name: 'Stephen Curry', pos: 'PG', team: 'EUA', ovr: 94, atk: 97, def: 79 },
-        { name: 'LeBron James', pos: 'SF', team: 'EUA', ovr: 94, atk: 94, def: 85 },
-        { name: 'Kevin Durant', pos: 'SF', team: 'EUA', ovr: 93, atk: 96, def: 84 },
-        { name: 'Victor Wembanyama', pos: 'C', team: 'França', ovr: 91, atk: 87, def: 96 },
-        { name: 'Dennis Schröder', pos: 'PG', team: 'Alemanha', ovr: 85, atk: 87, def: 81 },
-        { name: 'Franz Wagner', pos: 'SF', team: 'Alemanha', ovr: 85, atk: 86, def: 84 },
-        { name: 'Bogdan Bogdanovic', pos: 'SG', team: 'Sérvia', ovr: 85, atk: 88, def: 79 },
-        { name: 'Jamal Murray', pos: 'PG', team: 'Canadá', ovr: 87, atk: 89, def: 79 },
-        { name: 'RJ Barrett', pos: 'SF', team: 'Canadá', ovr: 83, atk: 85, def: 79 },
-        { name: 'Josh Giddey', pos: 'PG', team: 'Austrália', ovr: 82, atk: 84, def: 78 },
-        { name: 'Patty Mills', pos: 'SG', team: 'Austrália', ovr: 79, atk: 82, def: 75 },
-        { name: 'Rudy Gobert', pos: 'C', team: 'França', ovr: 84, atk: 74, def: 94 },
-        { name: 'Evan Fournier', pos: 'SG', team: 'França', ovr: 82, atk: 85, def: 77 },
-        { name: 'Guerschon Yabusele', pos: 'PF', team: 'França', ovr: 82, atk: 83, def: 81 },
-        { name: 'Bruno Caboclo', pos: 'C', team: 'Brasil', ovr: 82, atk: 82, def: 83 },
-        { name: 'Yago Mateus', pos: 'PG', team: 'Brasil', ovr: 80, atk: 83, def: 74 },
-        { name: 'Marcelinho Huertas', pos: 'PG', team: 'Brasil', ovr: 80, atk: 84, def: 72 },
-        { name: 'Léo Meindl', pos: 'SF', team: 'Brasil', ovr: 79, atk: 80, def: 78 },
-        { name: 'Santi Aldama', pos: 'PF', team: 'Espanha', ovr: 82, atk: 83, def: 80 },
-        { name: 'Willy Hernangomez', pos: 'C', team: 'Espanha', ovr: 81, atk: 83, def: 77 },
-        { name: 'Rui Hachimura', pos: 'PF', team: 'Japão', ovr: 82, atk: 84, def: 79 },
-        { name: 'Lauri Markkanen', pos: 'PF', team: 'Finlândia', ovr: 86, atk: 89, def: 79 },
-        { name: 'Domantas Sabonis', pos: 'C', team: 'Lituânia', ovr: 88, atk: 89, def: 82 },
-        { name: 'Jonas Valanciunas', pos: 'C', team: 'Lituânia', ovr: 81, atk: 83, def: 79 },
-        { name: 'Alperen Sengun', pos: 'C', team: 'Turquia', ovr: 84, atk: 87, def: 79 },
-        { name: 'Facundo Campazzo', pos: 'PG', team: 'Argentina', ovr: 84, atk: 86, def: 82 },
-        { name: 'Carlik Jones', pos: 'PG', team: 'Sudão do Sul', ovr: 81, atk: 83, def: 77 },
-        { name: 'Wenyen Gabriel', pos: 'C', team: 'Sudão do Sul', ovr: 77, atk: 75, def: 81 },
-        { name: 'Dillon Brooks', pos: 'SF', team: 'Canadá', ovr: 81, atk: 77, def: 88 },
-        { name: 'Daniel Theis', pos: 'C', team: 'Alemanha', ovr: 79, atk: 77, def: 83 },
-        { name: 'Vasilije Micic', pos: 'PG', team: 'Sérvia', ovr: 82, atk: 84, def: 76 }
-      ],
-      LENDAS: [
-        { name: 'Michael Jordan', pos: 'SG', team: 'Bulls 96', ovr: 99, atk: 99, def: 97 },
-        { name: 'Kareem Abdul-Jabbar', pos: 'C', team: 'Lakers 80', ovr: 98, atk: 98, def: 94 },
-        { name: 'Magic Johnson', pos: 'PG', team: 'Lakers 87', ovr: 97, atk: 98, def: 86 },
-        { name: 'Larry Bird', pos: 'SF', team: 'Celtics 86', ovr: 97, atk: 98, def: 88 },
-        { name: 'Shaquille O’Neal', pos: 'C', team: 'Lakers 00', ovr: 97, atk: 98, def: 92 },
-        { name: 'Tim Duncan', pos: 'PF', team: 'Spurs 03', ovr: 97, atk: 94, def: 98 },
-        { name: 'Kobe Bryant', pos: 'SG', team: 'Lakers 08', ovr: 97, atk: 97, def: 92 },
-        { name: 'Hakeem Olajuwon', pos: 'C', team: 'Rockets 94', ovr: 96, atk: 95, def: 98 },
-        { name: 'Wilt Chamberlain', pos: 'C', team: 'Sixers 67', ovr: 96, atk: 97, def: 93 },
-        { name: 'Bill Russell', pos: 'C', team: 'Celtics 62', ovr: 95, atk: 83, def: 99 },
-        { name: 'Oscar Robertson', pos: 'PG', team: 'Royals 62', ovr: 95, atk: 96, def: 85 },
-        { name: 'Julius Erving', pos: 'SF', team: 'Sixers 81', ovr: 94, atk: 95, def: 88 },
-        { name: 'Dirk Nowitzki', pos: 'PF', team: 'Mavs 11', ovr: 94, atk: 97, def: 82 },
-        { name: 'Kevin Garnett', pos: 'PF', team: 'Wolves 04', ovr: 95, atk: 92, def: 98 },
-        { name: 'Dwyane Wade', pos: 'SG', team: 'Heat 06', ovr: 94, atk: 95, def: 90 },
-        { name: 'Allen Iverson', pos: 'PG', team: 'Sixers 01', ovr: 93, atk: 96, def: 79 },
-        { name: 'Isiah Thomas', pos: 'PG', team: 'Pistons 89', ovr: 93, atk: 94, def: 86 },
-        { name: 'Scottie Pippen', pos: 'SF', team: 'Bulls 96', ovr: 93, atk: 89, def: 97 },
-        { name: 'Karl Malone', pos: 'PF', team: 'Jazz 97', ovr: 94, atk: 95, def: 88 },
-        { name: 'John Stockton', pos: 'PG', team: 'Jazz 95', ovr: 93, atk: 94, def: 89 },
-        { name: 'Charles Barkley', pos: 'PF', team: 'Suns 93', ovr: 94, atk: 95, def: 85 },
-        { name: 'David Robinson', pos: 'C', team: 'Spurs 95', ovr: 94, atk: 92, def: 96 },
-        { name: 'Steve Nash', pos: 'PG', team: 'Suns 06', ovr: 92, atk: 96, def: 74 },
-        { name: 'Jason Kidd', pos: 'PG', team: 'Nets 02', ovr: 92, atk: 89, def: 93 },
-        { name: 'Ray Allen', pos: 'SG', team: 'Sonics 05', ovr: 91, atk: 94, def: 82 },
-        { name: 'Reggie Miller', pos: 'SG', team: 'Pacers 98', ovr: 91, atk: 94, def: 81 },
-        { name: 'Gary Payton', pos: 'PG', team: 'Sonics 96', ovr: 92, atk: 88, def: 97 },
-        { name: 'Patrick Ewing', pos: 'C', team: 'Knicks 94', ovr: 92, atk: 91, def: 93 },
-        { name: 'Tracy McGrady', pos: 'SG', team: 'Magic 03', ovr: 92, atk: 96, def: 82 },
-        { name: 'Vince Carter', pos: 'SF', team: 'Raptors 01', ovr: 90, atk: 93, def: 80 },
-        { name: 'Paul Pierce', pos: 'SF', team: 'Celtics 08', ovr: 90, atk: 92, def: 84 },
-        { name: 'Oscar Schmidt', pos: 'SF', team: 'Brasil', ovr: 93, atk: 98, def: 74 },
-        { name: 'Manu Ginóbili', pos: 'SG', team: 'Spurs 05', ovr: 91, atk: 92, def: 87 },
-        { name: 'Tony Parker', pos: 'PG', team: 'Spurs 07', ovr: 90, atk: 92, def: 81 },
-        { name: 'Pau Gasol', pos: 'PF', team: 'Lakers 09', ovr: 91, atk: 92, def: 86 }
-      ]
-    };
-
-    const BOT_NAMES = [
-      'Bot Alpha', 'Bot Beta', 'Bot Gamma', 'Bot Delta', 'Bot Epsilon',
-      'Bot Zeta', 'Bot Eta', 'Bot Theta', 'Bot Iota'
-    ];
-    const BOT_EMOJIS = ['🤖', '🛡️', '⚡', '🐺', '🦅', '🐉', '🔥', '👑', '🏀'];
-    const POSITIONS = ['PG', 'SG', 'SF', 'PF', 'C'];
-    const CAP = 100;
-    const ANTI_MAX_BID = 45;
-    const ANTI_MAX_JUMP = 5;
-
-    // =========================================================================
-    // ESTADO GLOBAL
-    // =========================================================================
-    let currentUser = null;
-    let isLightMode = false;
-    let authTab = 'login';
-    let gameMode = 'solo';
-    let selectedLeague = 'NBA';
-    let antiInflation = true;
-    let fogOfWar = false;
-    let maxTeams = 4;
-    let roomVisibility = 'public';
-
-    let roomCode = null;
-    let isHost = false;
-    let roomUnsub = null;
-    let roomsListUnsub = null;
-    let chatUnsub = null;
-    let presenceRef = null;
+<!-- ... existing code ... -->
     let auctionTimerInt = null;
     let botBidTimeout = null;
     let matchAnimInt = null;
     let matchSpeed = 1;
-
-    let state = {
-      phase: 'lobby',
-      teams: [],
-      pool: [],
-      waiverPool: [],
-      currentPlayerIndex: 0,
-      currentBid: 1,
-      currentBidderId: null,
-      passedIds: [],
-      timer: 15,
-      log: [],
-      chat: [],
-      matches: [],
-      playoffs: { semis: [], final: null, champion: null }
-    };
-
-    // =========================================================================
-    // HELPERS UI & TOAST
-    // =========================================================================
+    let isResolving = false;
+    let lastBotTriggerKey = '';
+    let lastPlayerIndex = -1;
+    let confirmLogoutTimeout = null;
+    let pendingLogoutConfirm = false;
+// ... existing code ...
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -866,6 +24,12 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function toArray(val) {
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (val && typeof val === 'object') return Object.values(val).filter(Boolean);
+      return [];
     }
 
     function showToast(msg, type = 'info') {
@@ -877,280 +41,62 @@
          'bg-slate-900/95 border-orange-500 text-orange-100');
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3800);
     }
 
-    window.toggleTheme = () => {
-      isLightMode = !isLightMode;
-      document.documentElement.classList.toggle('light', isLightMode);
-      document.documentElement.classList.toggle('dark', !isLightMode);
-      document.getElementById('themeIcon').textContent = isLightMode ? '🌙 Escuro' : '☀️ Claro';
-    };
-
-    window.toggleRules = (show) => {
-      const m = document.getElementById('rulesModal');
-      m.classList.toggle('hidden', !show);
-      m.classList.toggle('flex', show);
-    };
-
-    function showScreen(name) {
-      ['lobby', 'waiting', 'auction', 'waivers', 'league'].forEach(s => {
-        document.getElementById('screen-' + s).classList.toggle('hidden', s !== name);
-      });
-      const navPhase = name === 'waiting' ? 'lobby' : name;
-      document.querySelectorAll('#phaseNav [data-phase]').forEach(el => {
-        const active = el.dataset.phase === navPhase;
-        el.className = active
-          ? 'px-2.5 py-1 rounded-lg bg-orange-500 text-white'
-          : 'px-2.5 py-1 rounded-lg text-slate-400';
-      });
-    }
-
-    function renderLeagueCards() {
-      const grid = document.getElementById('leagueGrid');
-      grid.innerHTML = LEAGUES.map(l => `
-        <button onclick="selectLeague('${l.id}')" class="rounded-xl p-3 text-left border transition ${
-          selectedLeague === l.id
-            ? 'bg-orange-500/15 border-orange-500 shadow-lg shadow-orange-500/10'
-            : 'bg-slate-900/70 border-slate-700/80 hover:border-slate-500'
-        }">
-          <div class="text-sm mb-0.5">${l.icon}</div>
-          <div class="font-display text-2xl leading-none text-white">${l.label}</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${l.sub}</div>
-        </button>
-      `).join('');
-      document.getElementById('headerLeagueBadge').textContent = selectedLeague;
-    }
-
-    window.selectLeague = (id) => {
-      selectedLeague = id;
-      renderLeagueCards();
-    };
-
-    window.setGameMode = (mode) => {
-      gameMode = mode;
-      document.getElementById('soloPanel').classList.toggle('hidden', mode !== 'solo');
-      document.getElementById('onlinePanel').classList.toggle('hidden', mode !== 'online');
-      document.getElementById('modeSoloBtn').className = mode === 'solo'
-        ? 'px-3 py-1 rounded-lg text-xs font-extrabold bg-orange-500 text-white'
-        : 'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-300';
-      document.getElementById('modeOnlineBtn').className = mode === 'online'
-        ? 'px-3 py-1 rounded-lg text-xs font-extrabold bg-sky-500 text-white'
-        : 'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-300';
-      if (mode === 'online') listenOpenRooms();
-    };
-
-    window.setRoomVisibility = (vis) => {
-      roomVisibility = vis === 'private' ? 'private' : 'public';
-      const pubBtn = document.getElementById('visPublicBtn');
-      const privBtn = document.getElementById('visPrivateBtn');
-      if (pubBtn && privBtn) {
-        pubBtn.className = roomVisibility === 'public'
-          ? 'flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 transition'
-          : 'flex-1 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition';
-        privBtn.className = roomVisibility === 'private'
-          ? 'flex-1 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 transition'
-          : 'flex-1 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition';
+    // Exibe erros inesperados de JavaScript na tela para evitar travamentos silenciosos
+    window.addEventListener('error', (ev) => {
+      if (ev && ev.message) {
+        console.error('Draft 100 Error:', ev.error || ev.message);
+        showToast('Erro no jogo: ' + ev.message, 'error');
       }
-    };
-
-    // =========================================================================
-    // AUTENTICAÇÃO (E-mail/Senha, Google ou Anônimo)
-    // =========================================================================
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      const msg = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : '';
+      if (msg && !msg.includes('popup-closed')) {
+        console.error('Draft 100 Promise Error:', ev.reason);
+        showToast('Erro de conexão/execução: ' + msg, 'error');
+      }
+    });
+// ... existing code ...
     window.openAuthModal = () => {
       if (currentUser && !currentUser.isAnonymous) {
-        if (confirm('Deseja sair da conta ' + (currentUser.email || '') + '?')) {
-          signOut(auth).then(() => signInAnonymously(auth));
+        if (!pendingLogoutConfirm) {
+          pendingLogoutConfirm = true;
+          showToast('Clique novamente em "' + (currentUser.displayName || currentUser.email.split('@')[0]) + '" para sair da conta.', 'info');
+          clearTimeout(confirmLogoutTimeout);
+          confirmLogoutTimeout = setTimeout(() => { pendingLogoutConfirm = false; }, 4000);
+          return;
         }
+        pendingLogoutConfirm = false;
+        clearTimeout(confirmLogoutTimeout);
+        signOut(auth).then(() => signInAnonymously(auth)).catch((e) => {
+          showToast('Erro ao sair da conta: ' + e.message, 'error');
+        });
         return;
       }
       document.getElementById('authModal').classList.remove('hidden');
       document.getElementById('authModal').classList.add('flex');
     };
-
-    window.closeAuthModal = () => {
-      document.getElementById('authModal').classList.add('hidden');
-      document.getElementById('authModal').classList.remove('flex');
-    };
-
-    window.setAuthTab = (tab) => {
-      authTab = tab;
-      document.getElementById('tabLogin').className = tab === 'login' ? 'flex-1 py-2 rounded-lg text-sm font-bold bg-orange-500 text-white' : 'flex-1 py-2 rounded-lg text-sm font-bold bg-slate-800 text-slate-300';
-      document.getElementById('tabRegister').className = tab === 'register' ? 'flex-1 py-2 rounded-lg text-sm font-bold bg-orange-500 text-white' : 'flex-1 py-2 rounded-lg text-sm font-bold bg-slate-800 text-slate-300';
-      document.getElementById('authSubmitBtn').textContent = tab === 'login' ? 'Entrar com E-mail' : 'Criar Conta';
-    };
-
-    window.submitEmailAuth = async () => {
-      const email = document.getElementById('authEmail').value.trim();
-      const pass = document.getElementById('authPassword').value;
-      const msg = document.getElementById('authMsg');
-      msg.textContent = '';
-      try {
-        if (authTab === 'login') {
-          await signInWithEmailAndPassword(auth, email, pass);
-        } else {
-          await createUserWithEmailAndPassword(auth, email, pass);
-        }
-        closeAuthModal();
-        showToast('Login realizado com sucesso!', 'success');
-      } catch (e) {
-        msg.textContent = 'Erro: ' + (e.code || e.message);
-      }
-    };
-
-    window.loginWithGoogle = async () => {
-      const msg = document.getElementById('authMsg');
-      msg.textContent = 'Abrindo login do Google...';
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      try {
-        await signInWithPopup(auth, provider);
-        msg.textContent = '';
-        closeAuthModal();
-        showToast('Conectado com Google!', 'success');
-      } catch (e) {
-        const code = e.code || '';
-        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-          msg.textContent = 'Pop-up bloqueado. Redirecionando para o Google...';
-          try {
-            await signInWithRedirect(auth, provider);
-          } catch (redirectErr) {
-            msg.textContent = 'Erro no redirecionamento: ' + (redirectErr.code || redirectErr.message);
-          }
-          return;
-        }
-        if (code === 'auth/unauthorized-domain') {
-          msg.textContent = 'Domínio não autorizado! Adicione "' + location.hostname + '" em Firebase Auth → Settings → Authorized domains.';
-        } else if (code === 'auth/operation-not-allowed') {
-          msg.textContent = 'Ative o provedor Google em Firebase Auth → Sign-in method.';
-        } else if (code === 'auth/popup-closed-by-user') {
-          msg.textContent = 'Login cancelado (janela fechada).';
-        } else {
-          msg.textContent = 'Erro ao entrar com Google: ' + (code || e.message);
-        }
-      }
-    };
-
-    getRedirectResult(auth).then((res) => {
-      if (res && res.user) {
-        showToast('Conectado com Google!', 'success');
-      }
-    }).catch((e) => {
-      console.warn('Erro no retorno do login Google:', e);
-    });
-
-    window.loginAnonymously = async () => {
-      try {
-        await signInAnonymously(auth);
-        closeAuthModal();
-        showToast('Entrou como Convidado!', 'success');
-      } catch (e) {
-        document.getElementById('authMsg').textContent = 'Erro: ' + e.message;
-      }
-    };
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      const status = document.getElementById('onlineStatus');
-      const headerBtn = document.getElementById('authHeaderBtn');
-      if (user) {
-        const shortId = user.uid.slice(0, 7);
-        status.textContent = 'Conectado (' + shortId + '...)';
-        status.className = 'font-extrabold text-emerald-400';
-        headerBtn.textContent = user.isAnonymous ? 'Entrar / Login' : (user.displayName || user.email.split('@')[0]);
-      } else {
-        signInAnonymously(auth).catch(() => {
-          status.textContent = 'Erro Auth (verifique Firebase)';
-          status.className = 'font-extrabold text-rose-400';
-        });
-      }
-    });
-
-    // =========================================================================
-    // CONSTRUÇÃO DE POOL (Lendas isoladas; Repescagem da própria liga)
-    // =========================================================================
-    const PLAYERS_PER_TEAM = 7; // Quantidade fixa de jogadores no leilão por participante (5 titulares + 2 de margem)
-
-    function buildPoolForLeague(leagueId, teamCount = 4) {
-      let list = [];
-      if (leagueId === 'MUNDIAL') {
-        list = [...PLAYER_DB.NBA, ...PLAYER_DB.EUROLEAGUE, ...PLAYER_DB.NBB, ...PLAYER_DB.FIBA];
-      } else {
-        list = [...(PLAYER_DB[leagueId] || PLAYER_DB.NBA)];
-      }
-      const seen = new Set();
-      const unique = [];
-      for (const p of list) {
-        if (!seen.has(p.name)) {
-          seen.add(p.name);
-          unique.push({ ...p, league: leagueId === 'MUNDIAL' ? 'MUNDIAL' : leagueId });
-        }
-      }
-      for (let i = unique.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [unique[i], unique[j]] = [unique[j], unique[i]];
-      }
-      const targetSize = Math.min(unique.length, Math.max(teamCount * 5, teamCount * PLAYERS_PER_TEAM));
-      return unique.slice(0, targetSize);
-    }
-
-    function makeTeam(id, name, emoji, isBot) {
-      return { id, name, emoji, isBot, budget: CAP, roster: [], wins: 0, losses: 0, pf: 0, pc: 0 };
-    }
-
-    // =========================================================================
-    // MODO SOLO
-    // =========================================================================
+// ... existing code ...
     window.startSoloGame = () => {
+      clearAuctionTimers();
+      clearInterval(matchAnimInt);
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      if (presenceRef) {
+        onDisconnect(presenceRef).cancel().catch(() => {});
+        presenceRef = null;
+      }
+      roomCode = null;
+      isHost = false;
+      isResolving = false;
+      lastBotTriggerKey = '';
+      lastPlayerIndex = 0;
+
       gameMode = 'solo';
       antiInflation = document.getElementById('antiInflationToggle').checked;
-      fogOfWar = document.getElementById('fogOfWarToggle').checked;
-      maxTeams = parseInt(document.getElementById('maxTeamsInput').value, 10) || 4;
-      const myName = document.getElementById('gmName').value.trim() || 'Brasil All-Stars';
-      const myEmoji = document.getElementById('gmEmoji').value;
-      const myId = currentUser ? currentUser.uid : 'local-me';
-
-      const teams = [makeTeam(myId, myName, myEmoji, false)];
-      for (let i = 1; i < maxTeams; i++) {
-        teams.push(makeTeam('bot-' + i, BOT_NAMES[i - 1], BOT_EMOJIS[i % BOT_EMOJIS.length], true));
-      }
-
-      state = {
-        phase: 'auction',
-        league: selectedLeague,
-        antiInflation,
-        fogOfWar,
-        teams,
-        pool: buildPoolForLeague(selectedLeague, teams.length),
-        waiverPool: [],
-        currentPlayerIndex: 0,
-        currentBid: 1,
-        currentBidderId: null,
-        passedIds: [],
-        timer: 15,
-        log: ['Leilão iniciado com ' + teams.length + ' times na liga ' + selectedLeague + '!'],
-        chat: [{ senderId: 'system', senderName: 'Draft 100', emoji: '📢', text: 'Leilão iniciado! Use o chat ao vivo enquanto acompanha os times se formando.', ts: Date.now() }],
-        matches: [],
-        playoffs: { semis: [], final: null, champion: null }
-      };
-
-      showScreen('auction');
-      renderAuction();
-      renderChat();
-      startAuctionTimer();
-      scheduleBots();
-    };
-
-    // =========================================================================
-    // MODO ONLINE (FIREBASE REALTIME DATABASE)
-    // =========================================================================
-    function generateCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let out = '';
-      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
-    }
-
+// ... existing code ...
     function listenOpenRooms() {
       if (roomsListUnsub) roomsListUnsub();
       roomsListUnsub = onValue(ref(db, 'rooms'), (snap) => {
@@ -1185,88 +131,19 @@
             </div>
           `;
         }).join('');
+      }, (err) => {
+        showToast('Erro ao listar salas (verifique regras do Firebase): ' + (err.code || err.message), 'error');
       });
     }
-
-    async function registerPresence(code) {
-      if (!code || !currentUser) return;
-      try {
-        if (presenceRef) {
-          onDisconnect(presenceRef).cancel().catch(() => {});
-        }
-        presenceRef = ref(db, `rooms/${code}/presence/${currentUser.uid}`);
-        await set(presenceRef, { online: true, joinedAt: Date.now() });
-        onDisconnect(presenceRef).remove();
-      } catch (e) {
-        console.warn('Falha ao registrar presença:', e);
-      }
-    }
-
-    async function cleanupRoomIfEmpty(code, leavingUid = null) {
-      if (!code) return;
-      try {
-        const snap = await get(ref(db, 'rooms/' + code));
-        if (!snap.exists()) return;
-        const r = snap.val();
-        const presence = r.presence ? { ...r.presence } : {};
-        if (leavingUid) delete presence[leavingUid];
-
-        const teams = r.teams ? { ...r.teams } : {};
-        if (leavingUid && r.phase === 'waiting') delete teams[leavingUid];
-
-        const activePresenceUids = Object.keys(presence);
-        const remainingHumansInTeams = Object.values(teams).filter(t => t && !t.isBot && (!leavingUid || t.id !== leavingUid));
-
-        if (activePresenceUids.length === 0 && remainingHumansInTeams.length === 0) {
-          await remove(ref(db, 'rooms/' + code));
-        } else if (leavingUid && r.phase === 'waiting') {
-          const updates = {};
-          updates[`rooms/${code}/teams/${leavingUid}`] = null;
-          updates[`rooms/${code}/presence/${leavingUid}`] = null;
-          if (r.hostId === leavingUid) {
-            const nextHost = activePresenceUids[0] || remainingHumansInTeams[0]?.id || null;
-            if (nextHost) updates[`rooms/${code}/hostId`] = nextHost;
-          }
-          await update(ref(db), updates);
-        } else if (leavingUid) {
-          await remove(ref(db, `rooms/${code}/presence/${leavingUid}`));
-        }
-      } catch (e) {
-        console.warn('Erro ao limpar sala:', e);
-      }
-    }
-
-    window.createOnlineRoom = async () => {
-      if (!currentUser) { showToast('Aguardando conexão com Firebase...', 'error'); return; }
-      antiInflation = document.getElementById('antiInflationToggle').checked;
-      fogOfWar = document.getElementById('fogOfWarToggle').checked;
-      maxTeams = parseInt(document.getElementById('maxTeamsInput').value, 10) || 4;
-      const myName = document.getElementById('gmName').value.trim() || 'Brasil All-Stars';
-      const myEmoji = document.getElementById('gmEmoji').value;
-      const code = generateCode();
-      const isPriv = roomVisibility === 'private';
-
-      const roomData = {
-        code,
-        hostId: currentUser.uid,
-        hostName: myName,
-        league: selectedLeague,
-        visibility: roomVisibility,
-        isPrivate: isPriv,
-        antiInflation,
-        fogOfWar,
-        maxTeams,
-        phase: 'waiting',
-        createdAt: Date.now(),
-        teams: { [currentUser.uid]: makeTeam(currentUser.uid, myName, myEmoji, false) },
-        presence: { [currentUser.uid]: { online: true, joinedAt: Date.now() } },
-        log: ['Sala ' + (isPriv ? 'privada ' : 'pública ') + code + ' criada.']
-      };
-
+// ... existing code ...
       try {
         await set(ref(db, 'rooms/' + code), roomData);
+        gameMode = 'online';
         roomCode = code;
         isHost = true;
+        isResolving = false;
+        lastBotTriggerKey = '';
+        lastPlayerIndex = -1;
         await registerPresence(code);
         subscribeToRoom(code);
         subscribeToChat(code);
@@ -1276,34 +153,16 @@
         showToast('Erro ao criar sala: ' + e.message, 'error');
       }
     };
-
-    window.joinOnlineRoom = async (forcedCode) => {
-      if (!currentUser) { showToast('Aguardando conexão com Firebase...', 'error'); return; }
-      const raw = forcedCode || document.getElementById('joinCodeInput').value;
-      const code = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (!code || code.length < 4) {
-        showToast('Digite um código de sala válido.', 'error');
-        return;
-      }
-      try {
-        const snap = await get(ref(db, 'rooms/' + code));
-        if (!snap.exists()) {
-          showToast('Sala "' + code + '" não encontrada.', 'error');
-          return;
-        }
-        const room = snap.val();
-        const myName = document.getElementById('gmName').value.trim() || 'GM Convidado';
-        const myEmoji = document.getElementById('gmEmoji').value;
-        const currentTeams = room.teams || {};
-        if (!currentTeams[currentUser.uid] && Object.keys(currentTeams).length >= (room.maxTeams || 10)) {
-          showToast('Sala já está cheia!', 'error');
-          return;
-        }
+// ... existing code ...
         await update(ref(db, 'rooms/' + code + '/teams'), {
           [currentUser.uid]: currentTeams[currentUser.uid] || makeTeam(currentUser.uid, myName, myEmoji, false)
         });
+        gameMode = 'online';
         roomCode = code;
         isHost = room.hostId === currentUser.uid;
+        isResolving = false;
+        lastBotTriggerKey = '';
+        lastPlayerIndex = -1;
         await registerPresence(code);
         subscribeToRoom(code);
         subscribeToChat(code);
@@ -1323,19 +182,39 @@
           if (chatUnsub) { chatUnsub(); chatUnsub = null; }
           roomCode = null;
           isHost = false;
+          isResolving = false;
+          lastBotTriggerKey = '';
+          lastPlayerIndex = -1;
           showToast('A sala foi fechada porque não há mais jogadores reais.', 'info');
           showScreen('lobby');
           return;
         }
         const r = snap.val();
-        isHost = currentUser && r.hostId === currentUser.uid;
-        const teamsArr = r.teams ? Object.values(r.teams) : [];
-        const hasAnyRealPresence = r.presence ? Object.keys(r.presence).length > 0 : teamsArr.some(t => t && !t.isBot);
+        gameMode = 'online';
+        const presenceKeys = r.presence ? Object.keys(r.presence) : [];
+        const teamsArr = toArray(r.teams).map(t => ({
+          ...t,
+          roster: toArray(t.roster),
+          budget: typeof t.budget === 'number' && !isNaN(t.budget) ? t.budget : CAP
+        }));
+        const humanIdsInTeams = teamsArr.filter(t => !t.isBot && t.id).map(t => t.id);
+        const onlineHumanIds = presenceKeys.length ? presenceKeys : humanIdsInTeams;
 
-        if (!hasAnyRealPresence) {
+        if (!onlineHumanIds.length) {
           remove(ref(db, 'rooms/' + code)).catch(() => {});
           return;
         }
+
+        // Failover automático de host caso o anfitrião desconecte durante o leilão
+        let effectiveHostId = r.hostId;
+        if (currentUser && !onlineHumanIds.includes(r.hostId) && onlineHumanIds.includes(currentUser.uid)) {
+          const promotedId = onlineHumanIds.slice().sort()[0];
+          if (promotedId === currentUser.uid) {
+            effectiveHostId = currentUser.uid;
+            update(ref(db, 'rooms/' + code), { hostId: currentUser.uid }).catch(() => {});
+          }
+        }
+        isHost = !!(currentUser && effectiveHostId === currentUser.uid);
 
         if (r.phase === 'waiting') {
           document.getElementById('waitRoomCode').textContent = code;
@@ -1359,7 +238,7 @@
                 <span class="text-2xl">${t.emoji}</span>
                 <div>
                   <div class="text-sm font-black text-white">${escapeHtml(t.name)}</div>
-                  <div class="text-[10px] font-bold text-emerald-400">${t.id === r.hostId ? '👑 Anfitrião' : 'Conectado'}</div>
+                  <div class="text-[10px] font-bold text-emerald-400">${t.id === effectiveHostId ? '👑 Anfitrião' : 'Conectado'}</div>
                 </div>
               </div>` : `
               <div class="rounded-xl bg-slate-900/40 border border-dashed border-slate-700 p-3 flex items-center gap-3 text-slate-500">
@@ -1373,29 +252,48 @@
           document.getElementById('waitPlayersGrid').innerHTML = html;
           showScreen('waiting');
         } else {
+          const incomingPlayerIdx = typeof r.currentPlayerIndex === 'number' ? r.currentPlayerIndex : 0;
+          if (incomingPlayerIdx !== lastPlayerIndex) {
+            lastPlayerIndex = incomingPlayerIdx;
+            isResolving = false;
+          }
+          const passedIds = r.passedIds ? Object.keys(r.passedIds).filter(k => r.passedIds[k]) : [];
           state = {
             ...state,
             phase: r.phase,
-            league: r.league,
+            league: r.league || state.league || 'NBA',
             antiInflation: !!r.antiInflation,
             fogOfWar: !!r.fogOfWar,
             teams: teamsArr,
-            pool: r.pool || [],
-            waiverPool: r.waiverPool || [],
-            currentPlayerIndex: r.currentPlayerIndex || 0,
-            currentBid: r.currentBid || 1,
+            pool: toArray(r.pool),
+            waiverPool: toArray(r.waiverPool),
+            currentPlayerIndex: incomingPlayerIdx,
+            currentBid: typeof r.currentBid === 'number' && !isNaN(r.currentBid) ? r.currentBid : 1,
             currentBidderId: r.currentBidderId || null,
-            passedIds: r.passedIds ? Object.keys(r.passedIds) : [],
-            timer: typeof r.timer === 'number' ? r.timer : 15,
-            log: r.log || [],
-            matches: r.matches || [],
-            playoffs: r.playoffs || { semis: [], final: null, champion: null }
+            passedIds,
+            timer: typeof r.timer === 'number' && !isNaN(r.timer) ? r.timer : 15,
+            log: toArray(r.log),
+            matches: toArray(r.matches),
+            playoffs: r.playoffs
+              ? { semis: toArray(r.playoffs.semis), final: r.playoffs.final || null, champion: r.playoffs.champion ?? null }
+              : { semis: [], final: null, champion: null }
           };
           if (r.phase === 'auction') {
             showScreen('auction');
             renderAuction();
             renderChat();
-            if (isHost && !auctionTimerInt) { startAuctionTimer(); scheduleBots(); }
+            if (isHost) {
+              if (!auctionTimerInt) startAuctionTimer();
+              if (shouldAutoResolveRound()) {
+                resolveCurrentPlayer(!state.currentBidderId);
+              } else {
+                const triggerKey = `${state.currentPlayerIndex}|${state.currentBidderId || 'none'}|${state.passedIds.length}`;
+                if (triggerKey !== lastBotTriggerKey) {
+                  lastBotTriggerKey = triggerKey;
+                  scheduleBots();
+                }
+              }
+            }
           } else if (r.phase === 'waivers') {
             clearAuctionTimers();
             showScreen('waivers');
@@ -1406,27 +304,17 @@
             renderLeague();
           }
         }
+      }, (err) => {
+        showToast('Erro ao sincronizar sala: ' + (err.code || err.message), 'error');
       });
     }
-
-    window.copyRoomCode = () => {
-      if (!roomCode) return;
-      navigator.clipboard?.writeText(roomCode);
-      showToast('Código ' + roomCode + ' copiado!', 'success');
-    };
-
-    window.leaveOnlineRoom = async () => {
-      const leavingCode = roomCode;
-      const leavingUid = currentUser ? currentUser.uid : null;
-      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
-      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
-      if (presenceRef) {
-        onDisconnect(presenceRef).cancel().catch(() => {});
-        presenceRef = null;
-      }
+// ... existing code ...
       clearAuctionTimers();
       roomCode = null;
       isHost = false;
+      isResolving = false;
+      lastBotTriggerKey = '';
+      lastPlayerIndex = -1;
       if (leavingCode) {
         await cleanupRoomIfEmpty(leavingCode, leavingUid);
       }
@@ -1435,147 +323,246 @@
 
     window.hostStartOnlineAuction = async () => {
       if (!isHost || !roomCode) return;
-      const snap = await get(ref(db, 'rooms/' + roomCode));
-      const r = snap.val();
-      const teams = r.teams || {};
-      const count = Object.keys(teams).length;
-      const total = r.maxTeams || 4;
-      for (let i = count; i < total; i++) {
-        const bid = 'bot-' + i;
-        teams[bid] = makeTeam(bid, BOT_NAMES[(i - 1) % BOT_NAMES.length], BOT_EMOJIS[i % BOT_EMOJIS.length], true);
+      try {
+        const snap = await get(ref(db, 'rooms/' + roomCode));
+        const r = snap.val();
+        if (!r) { showToast('Sala não encontrada.', 'error'); return; }
+        const teams = r.teams ? { ...r.teams } : {};
+        const count = Object.keys(teams).length;
+        const total = r.maxTeams || 4;
+        for (let i = count; i < total; i++) {
+          const bid = 'bot-' + i;
+          teams[bid] = makeTeam(bid, BOT_NAMES[(i - 1) % BOT_NAMES.length], BOT_EMOJIS[i % BOT_EMOJIS.length], true);
+        }
+        const totalTeamsCount = Object.keys(teams).length;
+        const pool = buildPoolForLeague(r.league || 'NBA', totalTeamsCount);
+        isResolving = false;
+        lastBotTriggerKey = '';
+        lastPlayerIndex = -1;
+        await update(ref(db, 'rooms/' + roomCode), {
+          teams,
+          pool,
+          phase: 'auction',
+          currentPlayerIndex: 0,
+          currentBid: 1,
+          currentBidderId: null,
+          passedIds: null,
+          timer: 15,
+          log: ['Leilão iniciado com ' + totalTeamsCount + ' times e ' + pool.length + ' jogadores!']
+        });
+      } catch (e) {
+        showToast('Erro ao iniciar leilão: ' + (e.code || e.message), 'error');
       }
-      const totalTeamsCount = Object.keys(teams).length;
-      const pool = buildPoolForLeague(r.league || 'NBA', totalTeamsCount);
-      await update(ref(db, 'rooms/' + roomCode), {
-        teams,
-        pool,
-        phase: 'auction',
-        currentPlayerIndex: 0,
-        currentBid: 1,
-        currentBidderId: null,
-        passedIds: null,
-        timer: 15,
-        log: ['Leilão iniciado com ' + totalTeamsCount + ' times e ' + pool.length + ' jogadores!']
-      });
     };
+// ... existing code ...
+    function startAuctionTimer() {
+      clearInterval(auctionTimerInt);
+      auctionTimerInt = setInterval(() => {
+        if (state.phase !== 'auction') { clearAuctionTimers(); return; }
+        if (gameMode === 'online' && !isHost) { clearInterval(auctionTimerInt); auctionTimerInt = null; return; }
+        if (isResolving) return;
 
-    // =========================================================================
-    // LÓGICA DO LEILÃO (ANTI-INFLAÇÃO + PULO AUTOMÁTICO + BOTS NEUTROS)
-    // =========================================================================
-    function getMyTeam() {
-      const myId = currentUser ? currentUser.uid : 'local-me';
-      return state.teams.find(t => t.id === myId) || state.teams[0];
+        const cur = typeof state.timer === 'number' && !isNaN(state.timer) ? state.timer : 15;
+        state.timer = Math.max(0, cur - 1);
+        const timerEl = document.getElementById('auctionTimer');
+        if (timerEl) timerEl.textContent = state.timer;
+
+        if (gameMode === 'online' && isHost && roomCode) {
+          update(ref(db, 'rooms/' + roomCode), { timer: state.timer }).catch((e) => {
+            showToast('Erro ao atualizar tempo no Firebase: ' + (e.code || e.message), 'error');
+          });
+        }
+        if (state.timer <= 0) {
+          resolveCurrentPlayer(!state.currentBidderId);
+        }
+      }, 1000);
     }
 
-    function subscribeToChat(code) {
-      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
-      if (!code) return;
-      const badge = document.getElementById('chatModeBadge');
-      if (badge) badge.textContent = 'Online';
+    function getActiveParticipantsCount() {
+      return state.teams.filter(t => (t.roster?.length || 0) < 5).length;
+    }
+
+    function shouldAutoResolveRound() {
+      const activeTeams = state.teams.filter(t => (t.roster?.length || 0) < 5);
+      if (!activeTeams.length) return true;
+      const passedSet = new Set(state.passedIds || []);
+      if (!state.currentBidderId) {
+        return activeTeams.every(t => passedSet.has(t.id));
+      }
+      // Se já existe um maior lance e todos os demais times ativos passaram, encerra logo a rodada
+      const remainingCompetitors = activeTeams.filter(t => t.id !== state.currentBidderId && !passedSet.has(t.id));
+      return remainingCompetitors.length === 0;
+    }
+
+    function scheduleBots() {
+      clearTimeout(botBidTimeout);
+      if (gameMode === 'online' && !isHost) return;
+      if (state.phase !== 'auction' || isResolving) return;
+      const roundIdx = state.currentPlayerIndex;
+
+      botBidTimeout = setTimeout(() => {
+        if (state.phase !== 'auction' || isResolving || state.currentPlayerIndex !== roundIdx) return;
+        const p = state.pool[state.currentPlayerIndex];
+        if (!p) return;
+
+        const bots = state.teams.filter(t => t.isBot && (t.roster?.length || 0) < 5 && !state.passedIds.includes(t.id) && t.id !== state.currentBidderId);
+        for (const bot of bots) {
+          const needsPos = !(bot.roster || []).some(rp => rp.pos === p.pos);
+          const maxB = getMaxAllowedBid(bot);
+          const target = Math.round(((p.ovr - 65) * 1.15) + (needsPos ? 4 : -4));
+          const capTarget = state.antiInflation ? Math.min(target, ANTI_MAX_BID) : target;
+          const nextBid = state.currentBidderId ? state.currentBid + 1 : 1;
+
+          if (nextBid <= capTarget && nextBid <= maxB) {
+            applyBid(bot.id, nextBid);
+            return;
+          } else {
+            applyPass(bot.id);
+            return;
+          }
+        }
+      }, 1100);
+    }
+
+    function applyBid(teamId, amount) {
+      if (isResolving || state.phase !== 'auction') return false;
+      const team = state.teams.find(t => t.id === teamId);
+      if (!team || (team.roster?.length || 0) >= 5) {
+        if (team && !team.isBot) showToast('Seu elenco de 5 jogadores já está completo!', 'error');
+        return false;
+      }
+      if (state.passedIds.includes(teamId)) {
+        if (!team.isBot) showToast('Você já passou neste jogador e não pode mais dar lances nesta rodada!', 'error');
+        return false;
+      }
+      if (state.currentBidderId === teamId) {
+        if (!team.isBot) showToast('Você já está com o maior lance! Aguarde outro GM cobrir.', 'error');
+        return false;
+      }
+      const minBid = state.currentBidderId ? state.currentBid + 1 : 1;
+      const maxBid = getMaxAllowedBid(team);
+      if (amount < minBid) {
+        if (!team.isBot) showToast(`Lance mínimo atual é $${minBid}M.`, 'error');
+        return false;
+      }
+      if (amount > maxBid) {
+        if (!team.isBot) showToast(`Lance acima do seu limite ($${maxBid}M). Reserve $1M por vaga aberta!`, 'error');
+        return false;
+      }
+      if (state.antiInflation && state.currentBidderId && (amount - state.currentBid) > ANTI_MAX_JUMP) {
+        if (!team.isBot) showToast('Trava Anti-Inflação: salto máximo de +$' + ANTI_MAX_JUMP + 'M por lance!', 'error');
+        return false;
+      }
+
+      const nextLog = [`${team.emoji} ${team.name} deu lance de $${amount}M`, ...toArray(state.log)].slice(0, 25);
+
+      if (gameMode === 'online' && roomCode) {
+        update(ref(db, 'rooms/' + roomCode), {
+          currentBid: amount,
+          currentBidderId: teamId,
+          timer: 12,
+          log: nextLog
+        }).catch((e) => {
+          showToast('Erro ao enviar lance: ' + (e.code || e.message), 'error');
+        });
+      } else {
+        state.currentBid = amount;
+        state.currentBidderId = teamId;
+        state.timer = 12;
+        state.passedIds = state.passedIds.filter(id => id !== teamId);
+        state.log = nextLog;
+        renderAuction();
+        if (shouldAutoResolveRound()) {
+          resolveCurrentPlayer(false);
+        } else {
+          scheduleBots();
+        }
+      }
+      return true;
+    }
+
+    function applyPass(teamId) {
+      if (isResolving || state.phase !== 'auction') return;
+      if (state.passedIds.includes(teamId)) return;
+      if (state.currentBidderId === teamId) return;
+
+      if (gameMode === 'online' && roomCode) {
+        const nextPassed = [...state.passedIds, teamId];
+        update(ref(db, 'rooms/' + roomCode + '/passedIds'), { [teamId]: true }).catch((e) => {
+          showToast('Erro ao registrar passe: ' + (e.code || e.message), 'error');
+        });
+        if (isHost) {
+          state.passedIds = nextPassed;
+          if (shouldAutoResolveRound()) {
+            resolveCurrentPlayer(!state.currentBidderId);
+          }
+        }
+      } else {
+        state.passedIds.push(teamId);
+        renderAuction();
+        if (shouldAutoResolveRound()) {
+          resolveCurrentPlayer(!state.currentBidderId);
+        } else {
+          scheduleBots();
+        }
+      }
+    }
+// ... existing code ...
       chatUnsub = onValue(ref(db, `rooms/${code}/chat`), (snap) => {
         const val = snap.val() || {};
         state.chat = Object.values(val).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-80);
         renderChat();
+      }, (err) => {
+        showToast('Erro no chat ao vivo: ' + (err.code || err.message), 'error');
       });
     }
-
-    function renderChat() {
-      const el = document.getElementById('chatMessages');
-      if (!el) return;
-      const badge = document.getElementById('chatModeBadge');
-      if (badge) badge.textContent = (gameMode === 'online' && roomCode) ? 'Online' : 'Local';
-      const msgs = state.chat || [];
-      if (!msgs.length) {
-        el.innerHTML = '<div class="text-slate-500 text-center py-4">Nenhuma mensagem ainda. Dê um salve para os GMs!</div>';
-        return;
-      }
-      el.innerHTML = msgs.map(m => {
-        const isSys = m.senderId === 'system';
-        if (isSys) {
-          return `<div class="rounded-lg bg-orange-500/10 border border-orange-500/20 px-2.5 py-1.5 text-[11px] text-orange-300 text-center">${escapeHtml(m.text)}</div>`;
-        }
-        return `
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-1.5">
-            <div class="flex items-center gap-1.5 mb-0.5">
-              <span>${m.emoji || '💬'}</span>
-              <span class="font-extrabold text-[11px] text-white">${escapeHtml(m.senderName || 'GM')}</span>
-            </div>
-            <div class="text-slate-200 break-words">${escapeHtml(m.text)}</div>
-          </div>
-        `;
-      }).join('');
-      el.scrollTop = el.scrollHeight;
-    }
-
-    window.sendChatMessage = async () => {
-      const input = document.getElementById('chatInput');
-      if (!input) return;
-      const text = input.value.trim();
-      if (!text) return;
-      const me = getMyTeam();
-      const msg = {
-        senderId: me ? me.id : (currentUser ? currentUser.uid : 'local-me'),
-        senderName: me ? me.name : (document.getElementById('gmName')?.value.trim() || 'GM'),
-        emoji: me ? me.emoji : (document.getElementById('gmEmoji')?.value || '🔥'),
-        text,
-        ts: Date.now()
-      };
-      input.value = '';
-      if (gameMode === 'online' && roomCode) {
-        try {
-          await push(ref(db, `rooms/${roomCode}/chat`), msg);
-        } catch (e) {
-          showToast('Erro ao enviar mensagem: ' + e.message, 'error');
-        }
-      } else {
-        state.chat = state.chat || [];
-        state.chat.push(msg);
-        if (state.chat.length > 80) state.chat.shift();
-        renderChat();
-      }
-    };
-
-    window.submitCustomBid = () => {
-      const me = getMyTeam();
-      const val = parseInt(document.getElementById('customBidInput').value, 10);
-      if (!val || isNaN(val)) { showToast('Digite um valor válido em milhões.', 'error'); return; }
-      if (applyBid(me.id, val)) document.getElementById('customBidInput').value = '';
-    };
-
-    window.passCurrentPlayer = () => {
-      const me = getMyTeam();
-      if (!me) return;
-      applyPass(me.id);
-    };
-
+// ... existing code ...
     function resolveCurrentPlayer(skipped = false) {
       if (gameMode === 'online' && !isHost) return;
+      if (isResolving || state.phase !== 'auction') return;
       const p = state.pool[state.currentPlayerIndex];
-      if (!skipped && state.currentBidderId && p) {
-        const winner = state.teams.find(t => t.id === state.currentBidderId);
-        if (winner) {
-          winner.budget -= state.currentBid;
-          winner.roster = winner.roster || [];
-          winner.roster.push({ ...p, salary: state.currentBid });
-          state.log.unshift(`🔨 ${winner.emoji} ${winner.name} arrematou ${p.name} por $${state.currentBid}M!`);
-        }
-      } else if (p) {
-        state.log.unshift(`⏭️ Todos passaram em ${p.name}. Pulando automático!`);
-      }
+      if (!p) return;
 
-      const allFull = state.teams.every(t => (t.roster?.length || 0) >= 5);
+      isResolving = true;
+      clearTimeout(botBidTimeout);
+      botBidTimeout = null;
+
+      const nextTeams = state.teams.map(t => ({ ...t, roster: toArray(t.roster).map(r => ({ ...r })) }));
+      const nextLog = toArray(state.log);
+
+      if (!skipped && state.currentBidderId) {
+        const winner = nextTeams.find(t => t.id === state.currentBidderId);
+        if (winner) {
+          winner.budget = Math.max(0, winner.budget - state.currentBid);
+          winner.roster.push({ ...p, salary: state.currentBid });
+          nextLog.unshift(`🔨 ${winner.emoji} ${winner.name} arrematou ${p.name} por $${state.currentBid}M!`);
+        }
+      } else {
+        nextLog.unshift(`⏭️ Todos passaram em ${p.name}. Pulando automático!`);
+      }
+      if (nextLog.length > 25) nextLog.length = 25;
+
+      const allFull = nextTeams.every(t => (t.roster?.length || 0) >= 5);
       const nextIdx = state.currentPlayerIndex + 1;
 
       if (allFull || nextIdx >= state.pool.length) {
-        const draftedNames = new Set(state.teams.flatMap(t => (t.roster || []).map(x => x.name)));
+        const draftedNames = new Set(nextTeams.flatMap(t => (t.roster || []).map(x => x.name)));
         const waiverPool = state.pool.filter(x => !draftedNames.has(x.name)).slice(0, 12);
-        state.phase = 'waivers';
-        state.waiverPool = waiverPool;
+
         if (gameMode === 'online' && roomCode) {
           const teamsObj = {};
-          state.teams.forEach(t => teamsObj[t.id] = t);
-          update(ref(db, 'rooms/' + roomCode), { phase: 'waivers', teams: teamsObj, waiverPool, log: state.log });
+          nextTeams.forEach(t => teamsObj[t.id] = t);
+          update(ref(db, 'rooms/' + roomCode), { phase: 'waivers', teams: teamsObj, waiverPool, log: nextLog })
+            .catch((e) => {
+              isResolving = false;
+              showToast('Erro ao avançar para Repescagem: ' + (e.code || e.message), 'error');
+            });
         } else {
+          state.teams = nextTeams;
+          state.log = nextLog;
+          state.phase = 'waivers';
+          state.waiverPool = waiverPool;
+          isResolving = false;
           clearAuctionTimers();
           showScreen('waivers');
           renderWaivers();
@@ -1583,25 +570,30 @@
         return;
       }
 
-      state.currentPlayerIndex = nextIdx;
-      state.currentBid = 1;
-      state.currentBidderId = null;
-      state.passedIds = [];
-      state.timer = 15;
-
       if (gameMode === 'online' && roomCode) {
         const teamsObj = {};
-        state.teams.forEach(t => teamsObj[t.id] = t);
+        nextTeams.forEach(t => teamsObj[t.id] = t);
         update(ref(db, 'rooms/' + roomCode), {
           teams: teamsObj,
-          currentPlayerIndex: state.currentPlayerIndex,
+          currentPlayerIndex: nextIdx,
           currentBid: 1,
           currentBidderId: null,
           passedIds: null,
           timer: 15,
-          log: state.log
+          log: nextLog
+        }).catch((e) => {
+          isResolving = false;
+          showToast('Erro ao avançar jogador: ' + (e.code || e.message), 'error');
         });
       } else {
+        state.teams = nextTeams;
+        state.log = nextLog;
+        state.currentPlayerIndex = nextIdx;
+        state.currentBid = 1;
+        state.currentBidderId = null;
+        state.passedIds = [];
+        state.timer = 15;
+        isResolving = false;
         renderAuction();
         scheduleBots();
       }
@@ -1628,12 +620,20 @@
       const me = getMyTeam();
       const maxB = getMaxAllowedBid(me);
       const minB = state.currentBidderId ? state.currentBid + 1 : 1;
+      const base = state.currentBidderId ? state.currentBid : 0;
       const isMeLeading = me && state.currentBidderId === me.id;
       const hasMePassed = me && state.passedIds.includes(me.id);
       const isMyRosterFull = me && (me.roster?.length || 0) >= 5;
       const disableBid = !me || isMeLeading || hasMePassed || isMyRosterFull || minB > maxB;
 
-      ['bidBtn1', 'bidBtn3', 'bidBtn5', 'customBidBtn', 'customBidInput'].forEach(id => {
+      [1, 3, 5].forEach(inc => {
+        const el = document.getElementById('bidBtn' + inc);
+        if (!el) return;
+        const target = Math.max(1, base + inc);
+        const jumpTooBig = state.antiInflation && state.currentBidderId && inc > ANTI_MAX_JUMP;
+        el.disabled = disableBid || target > maxB || jumpTooBig;
+      });
+      ['customBidBtn', 'customBidInput'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = disableBid;
       });
@@ -1644,106 +644,11 @@
         : isMyRosterFull ? 'Seu elenco de 5 titulares já está completo!'
         : hasMePassed ? '⏭️ Você passou neste jogador e não pode mais dar lances nesta rodada.'
         : isMeLeading ? '✅ Você já está com o maior lance! Aguarde outro GM cobrir.'
+        : minB > maxB ? `⚠️ Sem saldo suficiente para cobrir ($${minB}M > teto $${maxB}M).`
         : `Seu teto para este lance: $${minB}M até $${maxB}M (Saldo: $${me.budget}M)`;
 
-      document.getElementById('auctionLog').innerHTML = (state.log || []).map(l => `<div>${escapeHtml(l)}</div>`).join('');
-
-      const countBadge = document.getElementById('teamsCountBadge');
-      if (countBadge) countBadge.textContent = `${state.teams.length} time${state.teams.length === 1 ? '' : 's'}`;
-
-      const grid = document.getElementById('teamsFormationGrid');
-      if (grid) {
-        grid.innerHTML = state.teams.map(t => {
-          const roster = t.roster || [];
-          const isLeading = state.currentBidderId === t.id;
-          const hasPassed = state.passedIds.includes(t.id);
-          const budgetPct = Math.max(0, Math.min(100, (t.budget / CAP) * 100));
-          const maxAllow = getMaxAllowedBid(t);
-          const usedIdx = new Set();
-
-          const slotsHtml = POSITIONS.map(pos => {
-            const foundIdx = roster.findIndex((rp, idx) => !usedIdx.has(idx) && rp.pos === pos);
-            if (foundIdx !== -1) {
-              usedIdx.add(foundIdx);
-              const rp = roster[foundIdx];
-              return `
-                <div class="flex items-center justify-between text-[11px] rounded-lg bg-slate-800/90 border border-slate-700/70 px-2 py-1">
-                  <div class="flex items-center gap-1.5 truncate">
-                    <span class="font-black text-orange-400 w-5">${pos}</span>
-                    <span class="font-semibold text-white truncate">${escapeHtml(rp.name)}</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0 ml-1">
-                    <span class="text-[10px] font-bold text-slate-400">${state.fogOfWar ? '??' : rp.ovr}</span>
-                    <span class="text-[10px] font-extrabold text-emerald-400">$${rp.salary || 1}M</span>
-                  </div>
-                </div>
-              `;
-            }
-            return `
-              <div class="flex items-center justify-between text-[11px] rounded-lg bg-slate-950/40 border border-dashed border-slate-700/80 px-2 py-1 text-slate-500">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-black w-5">${pos}</span>
-                  <span>Vaga aberta</span>
-                </div>
-                <span class="text-[10px]">—</span>
-              </div>
-            `;
-          }).join('');
-
-          return `
-            <div class="rounded-2xl p-3.5 border transition ${
-              isLeading
-                ? 'bg-emerald-950/25 border-emerald-500 shadow-lg shadow-emerald-500/10'
-                : 'bg-slate-900/85 border-slate-700/80'
-            }">
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-base">${t.emoji}</span>
-                    <span class="text-xs font-black text-white truncate">${escapeHtml(t.name)}</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 mt-0.5">
-                    <span class="text-[10px] text-slate-400">${roster.length}/5 atletas</span>
-                    ${isLeading ? '<span class="text-[9px] font-black px-1.5 py-0.2 rounded bg-emerald-500 text-slate-950">MAIOR LANCE</span>' : ''}
-                    ${(!isLeading && hasPassed) ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">Passou</span>' : ''}
-                  </div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div class="font-display text-2xl leading-none text-emerald-400">$${t.budget}M</div>
-                  <div class="text-[9px] text-slate-400">Teto: $${maxAllow}M</div>
-                </div>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mb-2.5">
-                <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width:${budgetPct}%"></div>
-              </div>
-              <div class="space-y-1">
-                ${slotsHtml}
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    // =========================================================================
-    // REPESCAGEM
-    // =========================================================================
-    function renderWaivers() {
-      const grid = document.getElementById('waiverPoolGrid');
-      const me = getMyTeam();
-      grid.innerHTML = (state.waiverPool || []).map((p, idx) => `
-        <div class="rounded-xl bg-slate-900/90 border border-slate-700 p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-white">${p.pos}</span>
-            <span class="text-xs font-extrabold text-emerald-400">OVR ${state.fogOfWar ? '??' : p.ovr}</span>
-          </div>
-          <div class="text-sm font-black text-white">${escapeHtml(p.name)}</div>
-          <div class="text-[11px] text-slate-400">${escapeHtml(p.team)} • ${p.league}</div>
-          <button onclick="claimWaiver(${idx})" class="w-full rounded-lg bg-sky-600 hover:bg-sky-500 py-1.5 text-xs font-bold text-white" ${!me || me.budget < 2 ? 'disabled' : ''}>Trocar (-$2M)</button>
-        </div>
-      `).join('') || '<div class="text-sm text-slate-400">Nenhum jogador disponível na repescagem.</div>';
-    }
-
+      document.getElementById('auctionLog').innerHTML = toArray(state.log).map(l => `<div>${escapeHtml(l)}</div>`).join('');
+// ... existing code ...
     window.claimWaiver = (idx) => {
       const me = getMyTeam();
       const p = state.waiverPool[idx];
@@ -1753,240 +658,23 @@
       me.roster.push({ ...p, salary: 2 });
       me.budget -= 2;
       state.waiverPool.splice(idx, 1);
+      if (gameMode === 'online' && roomCode) {
+        const teamsObj = {};
+        state.teams.forEach(t => teamsObj[t.id] = t);
+        update(ref(db, 'rooms/' + roomCode), { teams: teamsObj, waiverPool: state.waiverPool }).catch(() => {});
+      }
       showToast(`Trocou ${removed.name} por ${p.name}!`, 'success');
       renderWaivers();
     };
-
-    window.finishWaiversAndStartLeague = () => {
-      const matches = [];
-      for (let i = 0; i < state.teams.length; i++) {
-        for (let j = i + 1; j < state.teams.length; j++) {
-          matches.push({ home: i, away: j, played: false, hs: 0, as: 0, stage: 'regular' });
-        }
-      }
-      state.matches = matches;
-      state.playoffs = { semis: [], final: null, champion: null };
-      state.phase = 'league';
-      state.fogOfWar = false;
-
-      if (gameMode === 'online' && roomCode) {
-        update(ref(db, 'rooms/' + roomCode), { phase: 'league', matches, playoffs: state.playoffs, fogOfWar: false });
-      }
-      showScreen('league');
-      renderLeague();
-    };
-
-    // =========================================================================
-    // LIGA TODOS CONTRA TODOS -> SEMIFINAL -> FINAL
-    // =========================================================================
-    function teamPower(t, isHome) {
-      const r = t.roster || [];
-      const avgOvr = r.length ? r.reduce((s, p) => s + p.ovr, 0) / r.length : 72;
-      const pace = isHome ? (document.getElementById('tacticPace')?.value || 'balanced') : 'balanced';
-      const bonus = pace === 'fast' ? 1.5 : pace === 'slow' ? -0.5 : 0;
-      return avgOvr + bonus + (Math.random() * 8 - 4);
-    }
-
-    function simScore(t1, t2) {
-      const p1 = teamPower(t1, true);
-      const p2 = teamPower(t2, false);
-      const s1 = Math.max(78, Math.round(96 + (p1 - p2) * 1.4 + Math.random() * 14));
-      const s2 = Math.max(76, Math.round(96 + (p2 - p1) * 1.4 + Math.random() * 14));
-      return s1 === s2 ? [s1 + 2, s2] : [s1, s2];
-    }
-
-    function getStandings() {
-      return state.teams
-        .map((t, idx) => ({ ...t, idx }))
-        .sort((a, b) => (b.wins - a.wins) || ((b.pf - b.pc) - (a.pf - a.pc)) || (b.pf - a.pf));
-    }
-
-    function renderLeague() {
-      const st = getStandings();
-      document.getElementById('standingsBody').innerHTML = st.map((t, rank) => `
-        <tr class="${rank < 4 && state.teams.length >= 4 ? 'bg-emerald-950/20' : rank < 2 ? 'bg-emerald-950/20' : ''}">
-          <td class="py-2 pr-2 font-black text-slate-400">${rank + 1}º</td>
-          <td class="py-2 font-bold text-white">${t.emoji} ${escapeHtml(t.name)}</td>
-          <td class="py-2 text-center">${t.wins + t.losses}</td>
-          <td class="py-2 text-center font-bold text-emerald-400">${t.wins}</td>
-          <td class="py-2 text-center text-rose-400">${t.losses}</td>
-          <td class="py-2 text-center">${t.pf}</td>
-          <td class="py-2 text-center">${t.pc}</td>
-          <td class="py-2 text-center font-bold">${t.pf - t.pc}</td>
-        </tr>
-      `).join('');
-
-      document.getElementById('matchesList').innerHTML = state.matches.map(m => {
-        const h = state.teams[m.home], a = state.teams[m.away];
-        return `<div class="rounded-lg bg-slate-900/70 border border-slate-800 px-3 py-1.5 flex justify-between">
-          <span>${h.emoji} ${escapeHtml(h.name)} vs ${a.emoji} ${escapeHtml(a.name)}</span>
-          <span class="font-bold ${m.played ? 'text-emerald-400' : 'text-slate-500'}">${m.played ? `${m.hs} x ${m.as}` : 'Pendente'}</span>
-        </div>`;
-      }).join('');
-
-      const pBox = document.getElementById('playoffsBox');
-      if (state.playoffs.champion !== null) {
-        const champ = state.teams[state.playoffs.champion];
-        document.getElementById('leagueStageBadge').textContent = 'CAMPEÃO!';
-        pBox.innerHTML = `<div class="rounded-xl bg-amber-500/20 border border-amber-400 p-3 text-center">
-          <div class="text-xs font-bold text-amber-300">🏆 CAMPEÃO DO DRAFT 100</div>
-          <div class="font-display text-3xl text-white">${champ.emoji} ${escapeHtml(champ.name)}</div>
-        </div>`;
-      } else if (state.playoffs.final) {
-        document.getElementById('leagueStageBadge').textContent = 'Grande Final';
-        const f = state.playoffs.final;
-        pBox.innerHTML = `<div class="rounded-xl bg-orange-500/20 border border-orange-400 p-3">
-          <div class="font-black text-orange-300 mb-1">GRANDE FINAL</div>
-          <div>${escapeHtml(state.teams[f.home].name)} vs ${escapeHtml(state.teams[f.away].name)}</div>
-        </div>`;
-      } else if (state.playoffs.semis.length) {
-        document.getElementById('leagueStageBadge').textContent = 'Semifinais';
-        pBox.innerHTML = state.playoffs.semis.map((s, i) => `
-          <div class="rounded-lg bg-slate-900 border border-orange-500/40 px-3 py-1.5 flex justify-between">
-            <span><b>Semi ${i + 1}:</b> ${escapeHtml(state.teams[s.home].name)} vs ${escapeHtml(state.teams[s.away].name)}</span>
-            <span class="font-bold text-amber-400">${s.played ? `${s.hs} x ${s.as}` : 'A jogar'}</span>
-          </div>`).join('');
-      } else {
-        document.getElementById('leagueStageBadge').textContent = 'Todos vs Todos';
-        pBox.innerHTML = '';
-      }
-    }
-
-    function applyMatchResult(m, hs, as, isRegular = true) {
-      m.played = true; m.hs = hs; m.as = as;
-      if (isRegular) {
-        const h = state.teams[m.home], a = state.teams[m.away];
-        h.pf += hs; h.pc += as; a.pf += as; a.pc += hs;
-        if (hs > as) { h.wins++; a.losses++; } else { a.wins++; h.losses++; }
-      }
-    }
-
-    function checkAdvanceStage() {
-      const regDone = state.matches.every(m => m.played);
-      if (!regDone) return;
-      const st = getStandings();
-      if (!state.playoffs.semis.length && !state.playoffs.final) {
-        if (state.teams.length >= 4) {
-          state.playoffs.semis = [
-            { home: st[0].idx, away: st[3].idx, played: false, hs: 0, as: 0 },
-            { home: st[1].idx, away: st[2].idx, played: false, hs: 0, as: 0 }
-          ];
-        } else {
-          state.playoffs.final = { home: st[0].idx, away: st[1].idx, played: false, hs: 0, as: 0 };
-        }
-      } else if (state.playoffs.semis.length && state.playoffs.semis.every(s => s.played) && !state.playoffs.final) {
-        const w1 = state.playoffs.semis[0].hs > state.playoffs.semis[0].as ? state.playoffs.semis[0].home : state.playoffs.semis[0].away;
-        const w2 = state.playoffs.semis[1].hs > state.playoffs.semis[1].as ? state.playoffs.semis[1].home : state.playoffs.semis[1].away;
-        state.playoffs.final = { home: w1, away: w2, played: false, hs: 0, as: 0 };
-      } else if (state.playoffs.final && state.playoffs.final.played) {
-        const f = state.playoffs.final;
-        state.playoffs.champion = f.hs > f.as ? f.home : f.away;
-      }
-    }
-
-    window.simulateAllRegularSeason = () => {
-      state.matches.forEach(m => {
-        if (!m.played) {
-          const [hs, as] = simScore(state.teams[m.home], state.teams[m.away]);
-          applyMatchResult(m, hs, as, true);
-        }
-      });
-      checkAdvanceStage();
-      renderLeague();
-    };
-
-    window.playNextScheduledGame = () => {
-      let target = state.matches.find(m => !m.played);
-      let isReg = true;
-      if (!target && state.playoffs.semis.length) { target = state.playoffs.semis.find(s => !s.played); isReg = false; }
-      if (!target && state.playoffs.final && !state.playoffs.final.played) { target = state.playoffs.final; isReg = false; }
-      if (!target) { showToast('Campeonato encerrado!', 'success'); return; }
-      const [hs, as] = simScore(state.teams[target.home], state.teams[target.away]);
-      startMatchAnimation(target, hs, as, isReg);
-    };
-
-    let pendingMatch = null;
-    function startMatchAnimation(matchObj, finalHs, finalAs, isReg) {
-      pendingMatch = { matchObj, finalHs, finalAs, isReg };
-      const arena = document.getElementById('matchArena');
-      arena.classList.remove('hidden');
-      const h = state.teams[matchObj.home], a = state.teams[matchObj.away];
-      document.getElementById('arenaHomeName').textContent = `${h.emoji} ${h.name}`;
-      document.getElementById('arenaAwayName').textContent = `${a.emoji} ${a.name}`;
-
-      const court = document.getElementById('courtCanvas');
-      let dots = '<div id="ballDot" class="ball-dot" style="left:50%;top:50%;"></div>';
-      for (let i = 0; i < 5; i++) {
-        dots += `<div id="hDot${i}" class="player-dot bg-orange-500 text-white border border-white" style="left:${20 + i*5}%;top:${20 + i*15}%;">H${i+1}</div>`;
-        dots += `<div id="aDot${i}" class="player-dot bg-sky-500 text-white border border-white" style="left:${80 - i*5}%;top:${20 + i*15}%;">A${i+1}</div>`;
-      }
-      court.innerHTML = dots;
-
-      let step = 0;
-      const totalSteps = 16;
-      clearInterval(matchAnimInt);
-      matchAnimInt = setInterval(() => {
-        step++;
-        const q = Math.min(4, Math.ceil((step / totalSteps) * 4));
-        const prog = step / totalSteps;
-        document.getElementById('arenaQuarter').textContent = `Q${q}`;
-        document.getElementById('arenaClock').textContent = `${Math.max(0, 12 - (step % 4) * 3)}:00`;
-        document.getElementById('arenaHomeScore').textContent = Math.round(finalHs * prog);
-        document.getElementById('arenaAwayScore').textContent = Math.round(finalAs * prog);
-
-        const homeAttack = step % 2 === 1;
-        const bx = homeAttack ? 78 + Math.random() * 14 : 8 + Math.random() * 14;
-        const by = 20 + Math.random() * 60;
-        const ball = document.getElementById('ballDot');
-        if (ball) { ball.style.left = bx + '%'; ball.style.top = by + '%'; }
-        for (let i = 0; i < 5; i++) {
-          const hd = document.getElementById('hDot' + i);
-          const ad = document.getElementById('aDot' + i);
-          if (hd) { hd.style.left = (homeAttack ? 55 + Math.random()*30 : 15 + Math.random()*30) + '%'; hd.style.top = (15 + Math.random()*70) + '%'; }
-          if (ad) { ad.style.left = (!homeAttack ? 15 + Math.random()*30 : 55 + Math.random()*30) + '%'; ad.style.top = (15 + Math.random()*70) + '%'; }
-        }
-        document.getElementById('arenaPlayByPlay').textContent = homeAttack ? `${h.name} no ataque!` : `${a.name} no contra-ataque!`;
-
-        if (step >= totalSteps) finishMatchAnimation();
-      }, Math.max(120, 500 / matchSpeed));
-    }
-
-    window.setMatchSpeed = (s) => { matchSpeed = s; };
-    window.skipMatchAnimation = () => finishMatchAnimation();
-
-    function finishMatchAnimation() {
-      clearInterval(matchAnimInt);
-      if (!pendingMatch) return;
-      const { matchObj, finalHs, finalAs, isReg } = pendingMatch;
-      pendingMatch = null;
-      applyMatchResult(matchObj, finalHs, finalAs, isReg);
-      checkAdvanceStage();
-      document.getElementById('arenaHomeScore').textContent = finalHs;
-      document.getElementById('arenaAwayScore').textContent = finalAs;
-      document.getElementById('arenaPlayByPlay').textContent = 'Fim de jogo!';
-      renderLeague();
-    }
-
-    window.resetToLobby = async () => {
-      const leavingCode = roomCode;
-      const leavingUid = currentUser ? currentUser.uid : null;
-      clearAuctionTimers();
-      clearInterval(matchAnimInt);
-      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
-      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
-      if (presenceRef) {
-        onDisconnect(presenceRef).cancel().catch(() => {});
-        presenceRef = null;
-      }
+// ... existing code ...
       roomCode = null;
       isHost = false;
+      isResolving = false;
+      lastBotTriggerKey = '';
+      lastPlayerIndex = -1;
       if (leavingCode) {
         await cleanupRoomIfEmpty(leavingCode, leavingUid);
       }
       showScreen('lobby');
     };
-
-    renderLeagueCards();
-  </script>
-</body>
-</html>
+// ... existing code ...
