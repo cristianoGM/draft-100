@@ -1615,6 +1615,19 @@
         : hasMePassed ? '⏭️ Você passou neste jogador e não pode mais dar lances nesta rodada.'
         : isMeLeading ? '✅ Você já está com o maior lance! Aguarde outro GM cobrir.'
         : `Seu teto para este lance: $${minB}M até $${maxB}M (Saldo: $${me.budget}M)`;
+
+      document.getElementById('auctionLog').innerHTML = (state.log || []).map(l => `<div>${escapeHtml(l)}</div>`).join('');
+
+      const countBadge = document.getElementById('teamsCountBadge');
+      if (countBadge) countBadge.textContent = `${state.teams.length} time${state.teams.length === 1 ? '' : 's'}`;
+
+      const grid = document.getElementById('teamsFormationGrid');
+      if (grid) {
+        grid.innerHTML = state.teams.map(t => {
+          const roster = t.roster || [];
+          const isLeading = state.currentBidderId === t.id;
+          const hasPassed = state.passedIds.includes(t.id);
+          const budgetPct = Math.max(0, Math.min(100, (t.budget / CAP) * 100));
           const maxAllow = getMaxAllowedBid(t);
           const usedIdx = new Set();
 
