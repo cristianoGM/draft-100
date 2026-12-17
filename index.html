@@ -59,11 +59,32 @@
       transform: translateY(1px);
     }
 
+    /* Hidden horizontal scrollbar for compact step/header bars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
     ::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.8); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 1); }
+
+    /* Fog of War Mystery Bar */
+    .fog-bar {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(71, 85, 105, 0.55),
+        rgba(71, 85, 105, 0.55) 6px,
+        rgba(100, 116, 139, 0.35) 6px,
+        rgba(100, 116, 139, 0.35) 12px
+      );
+      animation: fogShimmer 2.4s linear infinite;
+      background-size: 200% 100%;
+    }
+    @keyframes fogShimmer {
+      from { background-position: 0 0; }
+      to { background-position: 48px 0; }
+    }
 
     /* Animations */
     @keyframes fadeSlideUp {
@@ -127,6 +148,8 @@
     body.light-mode input,
     body.light-mode select,
     body.light-mode textarea { background-color: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+    body.light-mode .pix-surface { background: linear-gradient(135deg, #ecfdf5, #f0fdfa) !important; border-color: #6ee7b7 !important; }
+    body.light-mode .pix-surface .pix-key-box { background-color: #ffffff !important; border-color: #6ee7b7 !important; color: #065f46 !important; }
     body.light-mode .keep-white,
     body.light-mode .keep-white * { color: #ffffff !important; }
   </style>
@@ -171,8 +194,8 @@
           🛡️ <span class="hidden md:inline">Admin</span>
         </button>
 
-        <button type="button" onclick="openPromoPopup(false)" class="btn-gloss keep-white inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 text-xs font-extrabold text-white shrink-0">
-          💜 <span class="hidden sm:inline">Apoiar</span>
+        <button type="button" onclick="openPromoPopup(false)" class="btn-gloss keep-white inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-xs font-extrabold text-white shrink-0">
+          💜 <span class="hidden sm:inline">Apoiar / Pix</span>
         </button>
 
         <button type="button" onclick="openHallModal()" class="btn-gloss inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-xs font-extrabold text-amber-300 shrink-0">
@@ -195,7 +218,7 @@
 
     <!-- Step Progress Bar -->
     <div class="border-t border-slate-800/70 bg-slate-950/60">
-      <div id="stepBar" class="max-w-7xl mx-auto px-3 py-1.5 flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto text-[11px] font-extrabold whitespace-nowrap">
+      <div id="stepBar" class="max-w-7xl mx-auto px-3 py-1.5 flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar text-[11px] font-extrabold whitespace-nowrap">
         <span data-step="lobby" class="step-pill px-2.5 py-1 rounded-lg bg-orange-500 text-slate-950">1. Lobby</span>
         <span class="text-slate-600">→</span>
         <span data-step="auction" class="step-pill px-2.5 py-1 rounded-lg text-slate-400">2. Leilão ($100M)</span>
@@ -530,7 +553,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Spotlight Card & Bidding -->
         <div class="lg:col-span-7 space-y-4">
-          <div id="auctionPlayerCard" class="glass-card rounded-3xl p-4 sm:p-6 space-y-4 anim-pop"></div>
+          <div id="auctionPlayerCard" class="glass-card rounded-3xl p-4 sm:p-6 space-y-4"></div>
 
           <!-- Bid Controls Panel -->
           <div id="auctionBidControls" class="glass-card rounded-3xl p-4 sm:p-5 space-y-3"></div>
@@ -567,7 +590,10 @@
     <section id="screen-trades" class="hidden space-y-4 anim-in">
       <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-display text-2xl font-bold uppercase text-white">3. Janela de Trocas</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-display text-2xl font-bold uppercase text-white">3. Janela de Trocas</h2>
+            <span id="tradesFogBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 border border-cyan-500/40 text-cyan-300">🌫️ Neblina Ativa</span>
+          </div>
           <p class="text-xs text-slate-400">Negocie jogadores e dinheiro com outros GMs ou Bots para equilibrar suas posições.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -593,14 +619,14 @@
               <div class="text-[11px] font-black uppercase text-emerald-400">Você envia</div>
               <select id="tradeSendPlayer" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-xs font-bold text-white"></select>
               <label class="block text-[10px] font-bold text-slate-400">+ Dinheiro ($M)
-                <input id="tradeSendCash" type="number" min="0" max="50" value="0" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs font-bold text-white" />
+                <input id="tradeSendCash" type="number" min="0" max="100" value="0" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs font-bold text-white" />
               </label>
             </div>
             <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 space-y-2">
               <div class="text-[11px] font-black uppercase text-sky-400">Você recebe</div>
               <select id="tradeReceivePlayer" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-xs font-bold text-white"></select>
               <label class="block text-[10px] font-bold text-slate-400">+ Dinheiro ($M)
-                <input id="tradeReceiveCash" type="number" min="0" max="50" value="0" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs font-bold text-white" />
+                <input id="tradeReceiveCash" type="number" min="0" max="100" value="0" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs font-bold text-white" />
               </label>
             </div>
           </div>
@@ -625,7 +651,10 @@
     <section id="screen-waivers" class="hidden space-y-4 anim-in">
       <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-display text-2xl font-bold uppercase text-white">4. Repescagem &amp; 6º Homem</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-display text-2xl font-bold uppercase text-white">4. Repescagem &amp; 6º Homem</h2>
+            <span id="waiversFogBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 border border-cyan-500/40 text-cyan-300">🌫️ Neblina Ativa</span>
+          </div>
           <p class="text-xs text-slate-400">Atletas dispensados ou livres da mesma liga! Contrate seu <b>6º Homem</b> de luxo ou troque um titular.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -654,7 +683,10 @@
     <section id="screen-strategy" class="hidden space-y-4 anim-in">
       <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-display text-2xl font-bold uppercase text-white">5. Estratégia &amp; Prancheta Tática</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-display text-2xl font-bold uppercase text-white">5. Estratégia &amp; Prancheta Tática</h2>
+            <span id="strategyFogBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 border border-cyan-500/40 text-cyan-300">🌫️ Neblina Ativa</span>
+          </div>
           <p class="text-xs text-slate-400">Defina seu quinteto, ative o 6º Homem e escolha a tática que countera os rivais!</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -672,7 +704,7 @@
             <span id="strategyPowerBadge" class="text-xs font-black px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40">OVR —</span>
           </div>
 
-          <!-- Stylized Basketball Half-Court SVG Container -->
+          <!-- Stylized Basketball Half-Court Container -->
           <div id="strategyCourtBox" class="rounded-2xl bg-gradient-to-b from-amber-950/70 via-slate-900 to-slate-950 border border-amber-700/40 p-3 sm:p-4 relative overflow-hidden"></div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center" id="strategyMetricsRow"></div>
@@ -698,7 +730,10 @@
       <!-- Top Bar -->
       <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-display text-2xl font-bold uppercase text-white">6. Liga &amp; Playoffs</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-display text-2xl font-bold uppercase text-white">6. Liga &amp; Playoffs</h2>
+            <span id="leagueFogBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 border border-cyan-500/40 text-cyan-300">🌫️ Neblina até o fim</span>
+          </div>
           <p id="leagueStatusSub" class="text-xs text-slate-400">Acompanhe a temporada regular, simule posse-a-posse e busque o troféu!</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -769,7 +804,7 @@
         <span>•</span>
         <a href="https://discord.gg/mTmAPgy239" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 font-bold underline">Discord Oficial</a>
         <span>•</span>
-        <button type="button" onclick="openPromoPopup(false)" class="text-fuchsia-400 hover:text-fuchsia-300 font-bold">Apoiar Projeto</button>
+        <button type="button" onclick="openPromoPopup(false)" class="text-emerald-400 hover:text-emerald-300 font-bold">Apoiar / Pix</button>
         <button type="button" id="adminFooterLink" onclick="openAdminModal()" class="hidden text-rose-400 hover:text-rose-300 font-extrabold">• 🛡️ Admin</button>
       </div>
       <div class="flex items-center gap-2">
@@ -785,7 +820,7 @@
 
   <!-- Auth Modal -->
   <div id="authModal" class="hidden fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="glass-card rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 relative anim-pop">
+    <div class="glass-card rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 relative anim-pop max-h-[92vh] overflow-y-auto">
       <button type="button" onclick="closeModal('authModal')" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black">✕</button>
       <div>
         <div class="text-[10px] font-black uppercase tracking-widest text-sky-400">Conta Draft 100</div>
@@ -894,18 +929,57 @@
     </div>
   </div>
 
-  <!-- Promo / Discord Popup -->
+  <!-- Promo / Discord + Pix Popup -->
   <div id="promoModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="glass-card rounded-3xl max-w-md w-full p-6 text-center space-y-4 relative border-fuchsia-500/40 anim-pop">
+    <div class="glass-card rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 text-center space-y-4 relative border-fuchsia-500/40 anim-pop">
       <button type="button" id="promoCloseX" onclick="closePromoPopup()" class="hidden absolute top-3.5 right-3.5 w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black">✕</button>
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-fuchsia-500 flex items-center justify-center text-3xl shadow-xl">🏀</div>
+
+      <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-fuchsia-500 flex items-center justify-center text-3xl shadow-xl">🏀</div>
       <div class="space-y-1">
-        <span class="text-[10px] font-black uppercase tracking-widest text-fuchsia-300">Comunidade Oficial</span>
-        <h3 class="font-display text-3xl font-bold uppercase text-white">Entre no nosso Discord!</h3>
+        <span class="text-[10px] font-black uppercase tracking-widest text-fuchsia-300">Comunidade &amp; Apoio</span>
+        <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">Discord &amp; Apoio via Pix</h3>
         <p class="text-xs text-slate-300 leading-relaxed">
-          Organize campeonatos X1, ache salas cheias, sugira novos elencos e acompanhe as atualizações do <b class="text-white">Draft 100 v2.4</b>.
+          Organize campeonatos X1, ache salas cheias e ajude a manter o <b class="text-white">Draft 100 v2.4</b> online com atualizações constantes.
         </p>
       </div>
+
+      <!-- Bloco de Apoio via Pix -->
+      <div class="pix-surface rounded-2xl bg-gradient-to-br from-emerald-950/80 to-teal-950/70 border border-emerald-500/45 p-3.5 text-left space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/45 flex items-center justify-center shrink-0">
+              <!-- Pix Diamond Icon (Inline SVG) -->
+              <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M11.12 2.46a1.25 1.25 0 0 1 1.76 0l2.84 2.84-2.16 2.16a2.21 2.21 0 0 1-3.12 0L8.28 5.3l2.84-2.84Zm4.26 9.54 3.32-3.32 2.84 2.84a1.25 1.25 0 0 1 0 1.76l-2.84 2.84-3.32-3.32a.57.57 0 0 1 0-.8ZM12.88 21.54a1.25 1.25 0 0 1-1.76 0l-2.84-2.84 2.16-2.16a2.21 2.21 0 0 1 3.12 0l2.16 2.16-2.84 2.84ZM5.3 15.72l-2.84-2.84a1.25 1.25 0 0 1 0-1.76l2.84-2.84 3.32 3.32a.57.57 0 0 1 0 .8L5.3 15.72Z"/>
+                <path d="M12 8.95a1 1 0 0 1 .71.29l2.05 2.05a1 1 0 0 1 0 1.42l-2.05 2.05a1 1 0 0 1-1.42 0l-2.05-2.05a1 1 0 0 1 0-1.42l2.05-2.05a1 1 0 0 1 .71-.29Z" opacity="0.65"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-black text-emerald-300 leading-tight">Apoiar via Pix</div>
+              <div id="pixReceiverText" class="text-[10px] font-bold text-slate-300">Favorecido: Draft 100</div>
+            </div>
+          </div>
+          <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">Voluntário</span>
+        </div>
+
+        <p id="pixNoteText" class="text-[11px] text-slate-300 leading-snug">
+          Qualquer valor ajuda a pagar servidores e desenvolver novos elencos e modos!
+        </p>
+
+        <div class="flex items-center gap-2">
+          <div id="pixKeyDisplay" class="pix-key-box flex-1 min-w-0 rounded-xl bg-slate-950/90 border border-emerald-500/40 px-3 py-2 text-[11px] font-mono font-bold text-emerald-300 truncate" title="Chave Pix">
+            7728f3f9-5040-4def-b1cb-c0156092eb2e
+          </div>
+          <button type="button" id="pixCopyBtn" onclick="copyPixKey()" class="btn-gloss keep-white px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[11px] font-black text-slate-950 shrink-0">
+            📋 Copiar Pix
+          </button>
+        </div>
+
+        <div id="pixSetupHint" class="hidden text-[10px] font-semibold text-amber-300 leading-snug">
+          💡 Para ativar o botão de cópia, defina sua chave real na constante <code class="font-mono bg-slate-900 px-1 rounded">PIX_KEY</code> no topo do <code class="font-mono bg-slate-900 px-1 rounded">&lt;script&gt;</code>.
+        </div>
+      </div>
+
       <div class="space-y-2">
         <a href="https://discord.gg/mTmAPgy239" target="_blank" rel="noopener noreferrer" class="btn-gloss keep-white block w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-sm font-black text-white">
           🎮 Entrar no Discord Oficial
@@ -929,11 +1003,12 @@
       </div>
       <div class="overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed pr-1">
         <p><b class="text-orange-400">1. Lobby &amp; Pool Ampliado:</b> Escolha sua liga (NBA, Euroliga, NBB, Lendas ou Mundial) e defina o tamanho do leilão. No X1 (2 times) você disputa <b class="text-white">30 atletas</b> no modo Padrão, <b class="text-white">40</b> no Ampliado ou até <b class="text-white">60</b> no Gigante!</p>
-        <p><b class="text-emerald-400">2. Leilão às Escuras ($100M):</b> Cada time monta 5 titulares (PG, SG, SF, PF, C) com $100M. Se ninguém der lance enquanto houver sobra de atletas, o jogador é <b class="text-white">dispensado</b> (e pode reaparecer na Repescagem).</p>
-        <p><b class="text-amber-400">3. Modos Anti-Inflação:</b> <b>Sorteio ($40M)</b> trava o teto e gira uma roleta entre interessados; <b>Taxa de Luxo ($35M+)</b> cobra $5M extras; <b>Vickrey</b> usa envelopes secretos onde o vencedor paga o 2º maior lance + $1M.</p>
-        <p><b class="text-sky-400">4. Trocas &amp; Repescagem + 6º Homem:</b> Negocie jogadores ou dinheiro e depois assine um <b class="text-white">6º Homem</b> para fortalecer seu banco e sua rotação.</p>
-        <p><b class="text-purple-400">5. Estratégia &amp; Counters:</b> Ajuste posições e escolha sua tática para explorar counters diretos na simulação posse-a-posse.</p>
-        <p><b class="text-yellow-400">6. Liga &amp; Playoffs:</b> Salas com 2 ou 3 times avançam direto para a <b class="text-white">Grande Final</b> (BO3 ou Jogo Único). Salas com 4+ times fazem Semifinais Top 4 → Final. Ao vencer, baixe seu <b class="text-white">Card de Campeão PNG</b>!</p>
+        <p><b class="text-emerald-400">2. Leilão às Escuras ($100M):</b> Cada time monta 5 titulares (PG, SG, SF, PF, C) com $100M. Quem já detém o maior lance aguarda os rivais (não é possível cobrir o próprio lance). Se ninguém der lance enquanto houver sobra de atletas da posição, o jogador é <b class="text-white">dispensado</b> (e pode reaparecer na Repescagem).</p>
+        <p><b class="text-cyan-400">3. Neblina de Guerra:</b> Quando ativa, oculta o OVR, nível/tier, tag e atributos dos atletas no leilão, na Repescagem, no Scout, nos elencos rivais e na tabela até o campeão ser coroado!</p>
+        <p><b class="text-amber-400">4. Modos Anti-Inflação:</b> <b>Sorteio ($40M)</b> trava o teto e gira uma roleta entre interessados; <b>Taxa de Luxo ($35M+)</b> cobra $5M extras; <b>Vickrey</b> usa envelopes secretos onde o vencedor paga o 2º maior lance + $1M.</p>
+        <p><b class="text-sky-400">5. Trocas &amp; Repescagem + 6º Homem:</b> Negocie jogadores ou dinheiro e depois assine um <b class="text-white">6º Homem</b> para fortalecer seu banco e sua rotação.</p>
+        <p><b class="text-purple-400">6. Estratégia &amp; Counters:</b> Ajuste posições e escolha sua tática para explorar counters diretos na simulação.</p>
+        <p><b class="text-yellow-400">7. Liga &amp; Playoffs:</b> Salas com 2 ou 3 times avançam direto para a <b class="text-white">Grande Final</b> (BO3 ou Jogo Único). Salas com 4+ times fazem Semifinais Top 4 → Final. Ao vencer, baixe seu <b class="text-white">Card de Campeão PNG</b>!</p>
       </div>
     </div>
   </div>
@@ -977,7 +1052,7 @@
     </div>
   </div>
 
-  <!-- Box Score & Possession Replay Modal -->
+  <!-- Box Score Modal -->
   <div id="boxScoreModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="glass-card rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col p-5 space-y-3 anim-pop">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -1013,6 +1088,12 @@
     const APP_ID = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'draft100-v24';
     const ADMIN_UID = '2PUSVIeQXnVO487mGPXel7c7gWk2';
     const DISCORD_URL = 'https://discord.gg/mTmAPgy239';
+
+    // CONFIGURAÇÃO DO PIX: Cole sua chave Pix real abaixo (CPF, e-mail, telefone ou chave aleatória)
+    const PIX_KEY = '7728f3f9-5040-4def-b1cb-c0156092eb2e';
+    const PIX_RECEIVER = 'Draft 100';
+    const PIX_NOTE = 'Qualquer valor ajuda a pagar servidores e desenvolver novos elencos e modos!';
+
     const MAX_ROOM_TEAMS = 12;
     const WAIVER_ROUNDS = 2;
     const WAIVER_ITEMS_PER_ROUND = 4;
@@ -1044,15 +1125,7 @@
       off:     { short: 'Livre', hint: '🔥 Sem trava: cada GM dá o lance que quiser dentro do seu saldo seguro.' }
     };
 
-    const TACTICS = [
-      { id: 'pace',     name: 'Run & Gun',    icon: '⚡', beats: 'zone',     desc: '+Ataque e transição veloz' },
-      { id: 'defense',  name: 'Lockdown',     icon: '🛡️', beats: 'pace',     desc: '+Defesa física e steals' },
-      { id: 'three',    name: 'Chuva de 3PT', icon: '🎯', beats: 'post',     desc: 'Explosão do perímetro' },
-      { id: 'post',     name: 'Garrafão',     icon: '🧱', beats: 'defense',  desc: 'Domínio nos rebotes e tinta' },
-      { id: 'iso',      name: 'Hero Ball',    icon: '👑', beats: 'three',    desc: 'Potencializa seu craque maior OVR' },
-      { id: 'balanced', name: 'Equilibrado',  icon: '⚖️', beats: 'none',     desc: 'Bônus de química e estabilidade' }
-    ];
-    // Add zone compatibility mapping
+    // Sistema unificado de Counters Táticos
     const TACTIC_COUNTER_MAP = {
       pace: 'balanced',
       defense: 'pace',
@@ -1061,6 +1134,15 @@
       iso: 'three',
       balanced: 'none'
     };
+
+    const TACTICS = [
+      { id: 'pace',     name: 'Run & Gun',    icon: '⚡', beats: 'balanced', desc: '+Ataque e transição veloz (vence Equilibrado)' },
+      { id: 'defense',  name: 'Lockdown',     icon: '🛡️', beats: 'pace',     desc: '+Defesa física e steals (vence Run & Gun)' },
+      { id: 'three',    name: 'Chuva de 3PT', icon: '🎯', beats: 'post',     desc: 'Explosão do perímetro (vence Garrafão)' },
+      { id: 'post',     name: 'Garrafão',     icon: '🧱', beats: 'defense',  desc: 'Domínio nos rebotes e tinta (vence Lockdown)' },
+      { id: 'iso',      name: 'Hero Ball',    icon: '👑', beats: 'three',    desc: 'Potencializa seu craque (vence Chuva de 3PT)' },
+      { id: 'balanced', name: 'Equilibrado',  icon: '⚖️', beats: 'none',     desc: 'Bônus de química e estabilidade (+6%)' }
+    ];
 
     const BOT_PROFILES = [
       { name: 'Cyber Bulls', emoji: '🐂' },
@@ -1336,6 +1418,7 @@
     let sfxEnabled = true;
     let timerInterval = null;
     let botTimeout = null;
+    let resolvingLot = false; // Mutex to prevent double lot resolution race conditions
     let confirmResolver = null;
     let promoCountdownTimer = null;
     let promoCanClose = false;
@@ -1346,7 +1429,7 @@
     let fbApp = null;
     let fbAuth = null;
     let fbDb = null;
-    let fbMod = null; // Holds Firebase Auth + Firestore dynamic functions
+    let fbMod = null;
     let currentUser = null;
     let currentUserUid = 'guest_' + Math.random().toString(36).slice(2, 10);
     let isCloudConnected = false;
@@ -1357,9 +1440,11 @@
     let hallOfFameCache = [];
     let roomsCache = [];
     let lastStateSig = '';
+    let lastChatSig = '';
+    let lastAuctionLotKey = '';
     let lastProcessedRevealKey = '';
 
-    // Local Multi-Tab Sync Fallback (in-memory + BroadcastChannel; NO localStorage!)
+    // Local Multi-Tab Sync Fallback (in-memory + BroadcastChannel)
     const localRoomsMem = new Map();
     const bc = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('draft100_v24_sync') : null;
 
@@ -1476,24 +1561,42 @@
       return ANTI_MODES[getInflationMode()].short;
     }
 
+    // Complete visual state signature WITHOUT timer & chat so timer ticks don't reset inputs!
     function getStateSig(s) {
+      const tradesSig = toArray(s.trades).map(t => `${t.id}:${t.status}`).join(',');
+      const teamsSig = toArray(s.teams).map(t => `${t.id}:${t.budget}:${t.tactic || ''}:${toArray(t.roster).map(p => `${p.id}${p.isSixth ? 'B' : 'S'}`).join('.')}`).join(';');
+      const semisPlayed = toArray(s.playoffs?.semis).filter(m => m.played).length;
+      const finalsCount = toArray(s.playoffs?.finalSeries).length;
+      const blindSig = Object.entries(s.blindBids || {}).sort().map(([k, v]) => `${k}=${v}`).join(',');
       return [
         s.phase,
         s.paused ? 1 : 0,
         s.poolMode || 'balanced',
+        s.fogOfWar ? 1 : 0,
         s.currentPlayerIndex,
         s.currentBid,
         s.currentBidderId || '',
-        toArray(s.capContestIds).length,
-        Object.keys(s.blindBids || {}).length,
-        toArray(s.passedIds).length,
-        toArray(s.teams).length,
+        toArray(s.capContestIds).slice().sort().join(','),
+        blindSig,
+        toArray(s.passedIds).slice().sort().join(','),
+        teamsSig,
         s.waiverRound,
         s.waiverTurnIdx,
-        toArray(s.trades).length,
+        toArray(s.waiverPool).length,
+        toArray(s.strategyReadyIds).length,
+        tradesSig,
         toArray(s.schedule).filter(m => m.played).length,
-        s.playoffs?.champion?.id || ''
+        toArray(s.playoffs?.semis).length,
+        semisPlayed,
+        finalsCount,
+        s.playoffs?.champion?.id || '',
+        toArray(s.log)[0] || ''
       ].join('|');
+    }
+
+    function getChatSig(s) {
+      const arr = toArray(s.chat);
+      return `${arr.length}|${arr[arr.length - 1]?.ts || 0}`;
     }
 
     function showToast(msg, type = 'info') {
@@ -1542,6 +1645,47 @@
     };
     window.copyShareGameLink = () => {
       copyTextSafe(`${location.origin}${location.pathname}`, 'Link do Draft 100 copiado!');
+    };
+
+    /* Pix Support Configuration Renderer & Copy Handler */
+    function isPixConfigured() {
+      const k = String(PIX_KEY || '').trim();
+      return Boolean(k && !k.toUpperCase().startsWith('COLE_'));
+    }
+
+    function renderPixBlock() {
+      const keyEl = document.getElementById('pixKeyDisplay');
+      const recEl = document.getElementById('pixReceiverText');
+      const noteEl = document.getElementById('pixNoteText');
+      const hintEl = document.getElementById('pixSetupHint');
+      const copyBtn = document.getElementById('pixCopyBtn');
+
+      if (recEl) recEl.textContent = `Favorecido: ${PIX_RECEIVER || 'Draft 100'}`;
+      if (noteEl) noteEl.textContent = PIX_NOTE;
+
+      if (isPixConfigured()) {
+        if (keyEl) {
+          keyEl.textContent = PIX_KEY.trim();
+          keyEl.title = PIX_KEY.trim();
+        }
+        if (hintEl) hintEl.classList.add('hidden');
+        if (copyBtn) copyBtn.disabled = false;
+      } else {
+        if (keyEl) {
+          keyEl.textContent = 'Chave Pix não configurada';
+          keyEl.title = 'Defina PIX_KEY no script para ativar';
+        }
+        if (hintEl) hintEl.classList.remove('hidden');
+        if (copyBtn) copyBtn.disabled = false;
+      }
+    }
+
+    window.copyPixKey = () => {
+      if (!isPixConfigured()) {
+        showToast('Configure sua chave real em PIX_KEY no código antes de receber Pix.', 'warn');
+        return;
+      }
+      copyTextSafe(PIX_KEY.trim(), 'Chave Pix copiada! Obrigado pelo apoio 💚');
     };
 
     /* Sound Effects (Web Audio API synth — zero external files!) */
@@ -1636,6 +1780,7 @@
 
     /* Promo Popup (5s delay on auto open) */
     window.openPromoPopup = (isAuto = false) => {
+      renderPixBlock();
       const modal = document.getElementById('promoModal');
       const btn = document.getElementById('promoCloseBtn');
       const xBtn = document.getElementById('promoCloseX');
@@ -1761,7 +1906,7 @@
             syncLocalRoomsCache();
             if (gameMode === 'online' && roomCode === msg.code && !isCloudConnected) {
               showToast('A sala foi encerrada pelo Admin.', 'warn');
-              leaveOnlineRoom();
+              leaveOnlineRoomLocalReset();
             }
           } else if (msg.type === 'req_rooms') {
             localRoomsMem.forEach(r => bc.postMessage({ type: 'room_update', room: r }));
@@ -1793,7 +1938,6 @@
         fbAuth = fbMod.getAuth(fbApp);
         fbDb = fbMod.getFirestore(fbApp);
 
-        // Auth before any Firestore query (custom token priority, then existing session, then anonymous)
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await fbMod.signInWithCustomToken(fbAuth, __initial_auth_token);
         } else {
@@ -1839,7 +1983,6 @@
       if (unsubRoomsList) { unsubRoomsList(); unsubRoomsList = null; }
       if (unsubHall) { unsubHall(); unsubHall = null; }
 
-      // Listen to all public rooms (no compound queries!)
       const roomsCol = fbMod.collection(fbDb, 'artifacts', APP_ID, 'public', 'data', 'rooms');
       unsubRoomsList = fbMod.onSnapshot(roomsCol, (snap) => {
         const list = [];
@@ -1857,7 +2000,6 @@
         }
       });
 
-      // Listen to Hall of Fame (graceful permission-denied fallback!)
       const hallCol = fbMod.collection(fbDb, 'artifacts', APP_ID, 'public', 'data', 'hall_of_fame');
       unsubHall = fbMod.onSnapshot(hallCol, (snap) => {
         hallPermissionBlocked = false;
@@ -2119,7 +2261,6 @@
       hint.textContent = (ANTI_MODES[sel.value] || ANTI_MODES.lottery).hint;
     };
 
-    // Pool escalado: no X1 de 2 times entrega 30 (Padrão), 40 (Ampliado) ou até 60 (Gigante)!
     function computePoolPerPosition(teamCount, poolMode = 'balanced', leagueId = 'NBA') {
       const tc = Math.max(2, Number(teamCount) || 2);
       const baseMax = leagueId === 'Mundial'
@@ -2292,6 +2433,7 @@
       const opts = getLobbyOptions();
       gameMode = 'solo';
       roomCode = null;
+      resolvingLot = false;
       const human = createHumanTeam(currentUserUid, opts.name, opts.emoji, true);
       const bots = shuffleCopy(BOT_PROFILES).slice(0, opts.teamCount - 1).map((b, i) => createBotTeam(b, i));
       const teams = [human, ...bots];
@@ -2318,6 +2460,9 @@
       };
 
       lastStateSig = '';
+      lastChatSig = '';
+      lastAuctionLotKey = '';
+      lastProcessedRevealKey = '';
       renderAll();
       startPhaseTimers();
       playSfx('sold');
@@ -2351,6 +2496,9 @@
       try {
         gameMode = 'online';
         roomCode = code;
+        lastStateSig = '';
+        lastChatSig = '';
+        lastAuctionLotKey = '';
         await dbSetRoom(code, newRoom);
         subscribeToRoom(code);
         showToast(`Sala ${code} criada!`, 'success');
@@ -2386,6 +2534,9 @@
 
       gameMode = 'online';
       roomCode = code;
+      lastStateSig = '';
+      lastChatSig = '';
+      lastAuctionLotKey = '';
 
       if (!alreadyIn && room.phase === 'waiting') {
         if (existing.length >= MAX_ROOM_TEAMS) {
@@ -2430,6 +2581,18 @@
       }
     }
 
+    function updateTimerBoxesOnly() {
+      const tbAuction = document.getElementById('auctionTimerBox');
+      if (tbAuction && state.phase === 'auction') {
+        tbAuction.textContent = state.paused ? 'PAUSA' : `${state.timer}s`;
+        tbAuction.className = `px-3.5 py-1.5 rounded-xl bg-slate-900 border font-display text-xl font-bold min-w-[68px] text-center ${state.timer <= 5 && !state.paused ? 'border-rose-500 text-rose-400 anim-urgent' : 'border-orange-500/50 text-orange-400'}`;
+      }
+      const tbTrades = document.getElementById('tradesTimerBox');
+      if (tbTrades && state.phase === 'trades') tbTrades.textContent = `${Math.max(0, Number(state.timer) || 0)}s`;
+      const tbStrat = document.getElementById('strategyTimerBox');
+      if (tbStrat && state.phase === 'strategy') tbStrat.textContent = `${Math.max(0, Number(state.timer) || 0)}s`;
+    }
+
     function applyIncomingRoomState(room) {
       if (toArray(room.kickedIds).includes(currentUserUid)) {
         showToast('Você foi expulso desta sala.', 'error');
@@ -2438,9 +2601,24 @@
       }
       state = { ...createEmptyState(), ...room };
       const sig = getStateSig(state);
+      const chatSig = getChatSig(state);
       const changed = sig !== lastStateSig;
+      const chatChanged = chatSig !== lastChatSig;
       lastStateSig = sig;
-      renderAll();
+      lastChatSig = chatSig;
+
+      // Always keep timer visually synced without destroying form inputs
+      updateTimerBoxesOnly();
+
+      if (chatChanged) {
+        renderChatList('waitingChatList');
+        renderChatList('auctionChatList');
+      }
+
+      if (changed) {
+        renderAll();
+        startPhaseTimers();
+      }
 
       // Trigger reveal modal once for everyone if new lottery/blind reveal
       if (state.lastReveal && state.lastReveal.key && state.lastReveal.key !== lastProcessedRevealKey) {
@@ -2448,16 +2626,26 @@
         showRevealModal(state.lastReveal);
       }
 
-      if (changed) startPhaseTimers();
+      // Host auto-starts league if all humans confirmed strategy online
+      if (state.phase === 'strategy' && isHostOrAdminInteract()) {
+        const humans = toArray(state.teams).filter(t => !t.isBot);
+        const ready = toArray(state.strategyReadyIds);
+        if (humans.length > 0 && humans.every(h => ready.includes(h.id))) {
+          startLeaguePhase();
+        }
+      }
     }
 
     function leaveOnlineRoomLocalReset() {
       stopAllTimers();
+      resolvingLot = false;
       if (unsubActiveRoom) { unsubActiveRoom(); unsubActiveRoom = null; }
       gameMode = 'solo';
       roomCode = null;
       state = createEmptyState();
       lastStateSig = '';
+      lastChatSig = '';
+      lastAuctionLotKey = '';
       showScreen('lobby');
     }
 
@@ -2518,7 +2706,7 @@
                 <span class="font-mono text-xs font-black text-sky-400">${escHtml(r.code)}</span>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${phaseNames[r.phase] || r.phase}</span>
               </div>
-              <div class="text-[10px] text-slate-400 truncate mt-0.5">${escHtml(r.league || 'NBA')} • ${members.length}/${MAX_ROOM_TEAMS} GMs • ~${est} atletas</div>
+              <div class="text-[10px] text-slate-400 truncate mt-0.5">${escHtml(r.league || 'NBA')} • ${members.length}/${MAX_ROOM_TEAMS} GMs • ~${est} atletas${r.fogOfWar ? ' • 🌫️' : ''}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="joinOnlineRoom('${escHtml(r.code)}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[11px] font-black text-slate-950">${r.phase === 'waiting' ? 'Entrar' : 'Ver'}</button>
@@ -2605,6 +2793,7 @@
         showToast('Adicione pelo menos 1 bot ou aguarde outro GM entrar!', 'warn');
         return;
       }
+      resolvingLot = false;
       const poolMode = state.poolMode || 'balanced';
       const pool = buildDraftPool(state.league || 'NBA', members.length, poolMode);
       const waiverStock = buildWaiverStock(state.league || 'NBA', members, pool);
@@ -2636,7 +2825,7 @@
       document.getElementById('waitingFlagsBadge').textContent = [
         `${estPlayers} atletas no leilão`,
         getInflationModeLabel(),
-        state.fogOfWar ? 'Neblina' : '',
+        state.fogOfWar ? '🌫️ Neblina' : '',
         state.strictPosTrades ? 'Pos. Rígida' : '',
         state.bo3Finals ? 'Final BO3' : ''
       ].filter(Boolean).join(' • ');
@@ -2714,7 +2903,7 @@
     };
 
     /* =======================================================
-       11. AUCTION PHASE (True Free Skips + Modes + Bots + Vickrey)
+       11. AUCTION PHASE (No Self-Overbid + Strict Fog of War + Fixed Solo Bots)
        ======================================================= */
     function getCurrentAuctionPlayer() {
       const pool = toArray(state.pool);
@@ -2752,22 +2941,30 @@
       const pool = toArray(state.pool);
       const teams = toArray(state.teams);
       const me = getMyTeam();
+      const fog = Boolean(state.fogOfWar);
 
       document.getElementById('auctionLeagueBadge').textContent = state.league || 'NBA';
       document.getElementById('auctionFlagsBadge').textContent = [
         getInflationModeLabel(),
-        state.fogOfWar ? 'Neblina' : ''
+        fog ? '🌫️ Neblina Ativa' : ''
       ].filter(Boolean).join(' • ');
       document.getElementById('auctionProgressText').textContent = `${Math.min(state.currentPlayerIndex + 1, pool.length)} / ${pool.length}`;
 
+      // Surplus calculation accounting for BOTH total slots AND position scarcity
       const totalOpenSlots = teams.reduce((sum, t) => sum + Math.max(0, 5 - toArray(t.roster).length), 0);
-      const remainingAfter = Math.max(0, pool.length - (state.currentPlayerIndex + 1));
-      const freeSkips = remainingAfter - totalOpenSlots;
+      const remainingPool = pool.slice(state.currentPlayerIndex + 1);
+      const posLeft = pl ? remainingPool.filter(r => r.pos === pl.pos).length : 0;
+      const posNeeded = pl ? teams.filter(t => toArray(t.roster).length < 5 && !hasPosition(t, pl.pos)).length : 0;
+      const posFreeSkips = posLeft - posNeeded;
+      const totalFreeSkips = remainingPool.length - totalOpenSlots;
       const surplusEl = document.getElementById('auctionSurplusBadge');
       if (surplusEl) {
-        if (freeSkips >= 0) {
+        if (posFreeSkips < 0 && pl) {
+          surplusEl.className = 'text-[10px] font-black px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0';
+          surplusEl.textContent = `⚠️ Último ${pl.pos} livre (sem descarte)`;
+        } else if (totalFreeSkips >= 0) {
           surplusEl.className = 'text-[10px] font-black px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
-          surplusEl.textContent = `Descartes livres: ${freeSkips}`;
+          surplusEl.textContent = `Descartes livres: ${Math.min(totalFreeSkips, posFreeSkips)}`;
         } else {
           surplusEl.className = 'text-[10px] font-black px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0';
           surplusEl.textContent = '⚠️ Reta final (sem descarte)';
@@ -2777,9 +2974,7 @@
       document.getElementById('auctionHostControls').classList.toggle('hidden', !isHostOrAdminInteract());
       const pBtn = document.getElementById('btnPauseAuction');
       if (pBtn) pBtn.textContent = state.paused ? '▶ Retomar' : '⏸ Pausar';
-      const tBox = document.getElementById('auctionTimerBox');
-      tBox.textContent = state.paused ? 'PAUSA' : `${state.timer}s`;
-      tBox.className = `px-3.5 py-1.5 rounded-xl bg-slate-900 border font-display text-xl font-bold min-w-[68px] text-center ${state.timer <= 5 && !state.paused ? 'border-rose-500 text-rose-400 anim-urgent' : 'border-orange-500/50 text-orange-400'}`;
+      updateTimerBoxesOnly();
 
       if (!pl) return;
 
@@ -2788,9 +2983,20 @@
       const mode = getInflationMode();
       const capIds = toArray(state.capContestIds);
       const blinded = Object.keys(state.blindBids || {});
+      const lotKey = `${state.currentPlayerIndex}_${pl.id}`;
+      const isNewLot = lotKey !== lastAuctionLotKey;
 
-      // Spotlight card
+      // Preserve typed value when same lot refreshes
+      const prevCustomVal = !isNewLot ? document.getElementById('customBidInput')?.value : '';
+      const prevBlindVal = !isNewLot ? document.getElementById('blindBidInput')?.value : '';
+      lastAuctionLotKey = lotKey;
+
+      // Spotlight card (strictly hides OVR, tier badge, tag hints & attributes when Fog of War is active!)
       const cardEl = document.getElementById('auctionPlayerCard');
+      cardEl.classList.toggle('anim-pop', isNewLot);
+      if (isNewLot) {
+        void cardEl.offsetWidth; // trigger animation cleanly on new player
+      }
       cardEl.innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -2800,31 +3006,40 @@
             </div>
             <div>
               <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                <span class="text-[10px] font-black px-2 py-0.5 rounded-lg border ${ti.cls}">${ti.label}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300">${escHtml(pl.team)} • ${escHtml(pl.tag || pl.league)}</span>
+                ${fog
+                  ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-lg border bg-cyan-500/15 text-cyan-300 border-cyan-500/40">🌫️ Neblina Ativa</span>
+                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300">${escHtml(pl.team)} • ${escHtml(pl.league)}</span>`
+                  : `<span class="text-[10px] font-black px-2 py-0.5 rounded-lg border ${ti.cls}">${ti.label}</span>
+                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300">${escHtml(pl.team)} • ${escHtml(pl.tag || pl.league)}</span>`
+                }
               </div>
               <h2 class="font-display text-2xl sm:text-4xl font-bold uppercase text-white leading-none">${escHtml(pl.name)}</h2>
             </div>
           </div>
-          <div class="text-center rounded-2xl bg-slate-900 border border-slate-700 px-3.5 py-2 shrink-0">
+          <div class="text-center rounded-2xl bg-slate-900 border ${fog ? 'border-cyan-500/40' : 'border-slate-700'} px-3.5 py-2 shrink-0">
             <div class="text-[9px] font-black uppercase text-slate-400">Overall</div>
-            <div class="font-display text-3xl font-bold text-orange-400 leading-none">${pl.ovr}</div>
+            <div class="font-display text-3xl font-bold ${fog ? 'text-cyan-300' : 'text-orange-400'} leading-none">${fog ? '??' : pl.ovr}</div>
           </div>
         </div>
 
-        <!-- Attribute Bars -->
+        <!-- Attribute Bars (masked under Fog of War) -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           ${[['Ataque', pl.off, 'bg-orange-500'], ['Defesa', pl.def, 'bg-sky-500'], ['3 Pontos', pl.tpt, 'bg-emerald-500'], ['QI / Visão', pl.iq, 'bg-purple-500']].map(([lbl, val, col]) => `
             <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
               <div class="flex justify-between text-[10px] font-black uppercase text-slate-400 mb-1">
-                <span>${lbl}</span><span class="text-white">${val}</span>
+                <span>${lbl}</span><span class="${fog ? 'text-cyan-300' : 'text-white'}">${fog ? '??' : val}</span>
               </div>
               <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                <div class="h-full ${col} rounded-full" style="width:${Math.min(100, val)}%"></div>
+                ${fog
+                  ? '<div class="h-full fog-bar rounded-full w-full"></div>'
+                  : `<div class="h-full ${col} rounded-full" style="width:${Math.min(100, val)}%"></div>`
+                }
               </div>
             </div>
           `).join('')}
         </div>
+
+        ${fog ? `<div class="text-[11px] font-bold text-cyan-300/90 bg-cyan-950/30 border border-cyan-500/30 rounded-xl px-3 py-1.5">🌫️ Modo Neblina de Guerra: OVR, nível e atributos permanecem ocultos até você contratar o atleta (rivais ficam ocultos até o fim!).</div>` : ''}
 
         <!-- Bid Banner -->
         <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-2">
@@ -2841,7 +3056,7 @@
             </div>
             <div class="text-right">
               <div class="text-[10px] font-black uppercase text-slate-400">Liderando</div>
-              <div class="text-sm font-black text-white">${bidder ? `${escHtml(bidder.emoji)} ${escHtml(bidder.name)}` : 'Sem lances ainda'}</div>
+              <div class="text-sm font-black ${me && state.currentBidderId === me.id ? 'text-emerald-300' : 'text-white'}">${bidder ? `${escHtml(bidder.emoji)} ${escHtml(bidder.name)}${me && bidder.id === me.id ? ' (VOCÊ)' : ''}` : 'Sem lances ainda'}</div>
               ${mode === 'lottery' && capIds.length > 0 ? `<div class="text-[11px] font-extrabold text-amber-300 mt-0.5">🎲 ${capIds.length} no sorteio de $40M!</div>` : ''}
             </div>
           `}
@@ -2850,7 +3065,6 @@
 
       // Bid Controls
       const ctrl = document.getElementById('auctionBidControls');
-      const eligibleMe = me && toArray(me.roster).length < 5 && !hasPosition(me, pl.pos);
       const passedMe = me && toArray(state.passedIds).includes(me.id);
       const safeMax = me ? getTeamSafeMaxBid(me) : 0;
 
@@ -2862,46 +3076,80 @@
         ctrl.innerHTML = '<div class="text-center text-xs font-bold text-emerald-300 py-3">🎉 Seu quinteto titular já está completo (5/5)!</div>';
       } else if (mode === 'blind') {
         const myBlind = (state.blindBids || {})[me.id];
+        // Never leak OVR via default input value under Fog of War!
+        const defaultBlind = fog ? Math.min(safeMax, 10) : Math.min(safeMax, Math.max(1, Math.round(pl.ovr - 74)));
+        const shownBlind = prevBlindVal !== '' && prevBlindVal !== undefined ? prevBlindVal : (myBlind ?? defaultBlind);
         ctrl.innerHTML = `
           <div class="space-y-2.5">
-            <div class="flex justify-between text-xs font-bold">
+            <div class="flex flex-wrap justify-between gap-2 text-xs font-bold">
               <span class="text-slate-300">Seu saldo: <b class="text-emerald-400">$${me.budget}M</b> (Seguro: $${safeMax}M)</span>
-              ${myBlind !== undefined ? `<span class="text-amber-300">Envelope selado: $${myBlind}M</span>` : ''}
+              ${myBlind !== undefined
+                ? `<span class="text-amber-300">${myBlind === 0 ? 'Passou (envelope $0M)' : `Envelope selado: $${myBlind}M`}</span>`
+                : ''}
             </div>
             <div class="flex gap-2">
-              <input id="blindBidInput" type="number" min="0" max="${safeMax}" value="${myBlind ?? Math.min(safeMax, Math.max(1, Math.round(pl.ovr - 74)))}" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-black text-white" />
+              <input id="blindBidInput" type="number" min="0" max="${safeMax}" value="${escHtml(shownBlind)}"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();submitBlindBid();}"
+                class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-black text-white" />
               <button type="button" onclick="submitBlindBid()" class="btn-gloss keep-white px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-sm font-black text-slate-950">✉️ Selar</button>
               <button type="button" onclick="submitBlindPass()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-slate-200">Passar</button>
             </div>
           </div>
         `;
       } else {
-        const minBid = state.currentBidderId ? state.currentBid + 1 : 1;
+        const hasLeader = Boolean(state.currentBidderId);
+        const isLeading = Boolean(hasLeader && state.currentBidderId === me.id);
+        const minBid = hasLeader ? state.currentBid + 1 : 1;
         const capReached = mode === 'lottery' && state.currentBid >= 40;
         const inLottery = capIds.includes(me.id);
+        const bid1Val = hasLeader ? state.currentBid + 1 : 1;
+        const bid2Val = hasLeader ? state.currentBid + 2 : 2;
+        const bid5Val = hasLeader ? state.currentBid + 5 : 5;
+        const cantAffordMin = !isLeading && !capReached && minBid > safeMax;
+        const disableBidding = passedMe || isLeading;
+
         ctrl.innerHTML = `
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
               <span class="text-slate-300">Saldo: <b class="text-emerald-400">$${me.budget}M</b> • Teto seguro: <b class="text-amber-300">$${safeMax}M</b></span>
               ${mode === 'tax' && minBid > 35 ? '<span class="text-rose-300 font-black">⚠️ Acima de $35M: +$5M Taxa de Luxo!</span>' : ''}
             </div>
+
+            ${isLeading && !capReached ? `
+              <div class="rounded-xl bg-emerald-500/15 border border-emerald-500/45 px-3.5 py-2 text-xs font-black text-emerald-300 flex items-center justify-between gap-2">
+                <span>👑 Você tem o maior lance atual ($${state.currentBid}M)!</span>
+                <span class="text-[10px] font-bold text-emerald-200/80">Aguardando adversários...</span>
+              </div>
+            ` : ''}
+
+            ${cantAffordMin && !passedMe ? `
+              <div class="rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2 text-xs font-bold text-rose-300">
+                💸 Saldo insuficiente para cobrir o lance mínimo de $${minBid}M (seu teto seguro é $${safeMax}M).
+              </div>
+            ` : ''}
+
             ${capReached ? `
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="enterLotteryCap()" ${inLottery || safeMax < 40 ? 'disabled' : ''} class="btn-gloss keep-white flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-sm font-black text-slate-950">
-                  ${inLottery ? '🎲 Você já está no Sorteio!' : (safeMax < 40 ? 'Saldo insuficiente ($40M)' : '🎲 Entrar no Sorteio ($40M)')}
+                <button type="button" onclick="enterLotteryCap()" ${inLottery || passedMe || safeMax < 40 ? 'disabled' : ''} class="btn-gloss keep-white flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-sm font-black text-slate-950">
+                  ${inLottery ? '🎲 Você já está no Sorteio!' : (passedMe ? 'Você passou neste lote ✓' : (safeMax < 40 ? 'Saldo insuficiente ($40M)' : '🎲 Entrar no Sorteio ($40M)'))}
                 </button>
-                <button type="button" onclick="passAuctionTurn()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-slate-200">Passar (P)</button>
+                <button type="button" onclick="passAuctionTurn()" ${inLottery || passedMe ? 'disabled' : ''} class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-45 text-xs font-black text-slate-200">
+                  ${inLottery ? 'No Sorteio' : (passedMe ? 'Passou ✓' : 'Passar (P)')}
+                </button>
               </div>
             ` : `
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button type="button" onclick="placeQuickBid(1)" ${passedMe || minBid > safeMax ? 'disabled' : ''} class="btn-gloss keep-white py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-xs font-black text-white">+$1M ($${state.currentBidderId ? state.currentBid + 1 : 1}M)</button>
-                <button type="button" onclick="placeQuickBid(2)" ${passedMe || (state.currentBidderId ? state.currentBid + 2 : 2) > safeMax ? 'disabled' : ''} class="btn-gloss keep-white py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-xs font-black text-white">+$2M</button>
-                <button type="button" onclick="placeQuickBid(5)" ${passedMe || (state.currentBidderId ? state.currentBid + 5 : 5) > safeMax ? 'disabled' : ''} class="btn-gloss keep-white py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-xs font-black text-slate-950">+$5M</button>
-                <button type="button" onclick="passAuctionTurn()" ${passedMe ? 'disabled' : ''} class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 disabled:opacity-40 text-xs font-black text-slate-200">${passedMe ? 'Passou ✓' : 'Passar (P)'}</button>
+                <button type="button" onclick="placeQuickBid(1)" ${disableBidding || bid1Val > safeMax ? 'disabled' : ''} class="btn-gloss keep-white py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-xs font-black text-white">+$1M ($${bid1Val}M)</button>
+                <button type="button" onclick="placeQuickBid(2)" ${disableBidding || bid2Val > safeMax ? 'disabled' : ''} class="btn-gloss keep-white py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-xs font-black text-white">+$2M ($${bid2Val}M)</button>
+                <button type="button" onclick="placeQuickBid(5)" ${disableBidding || bid5Val > safeMax ? 'disabled' : ''} class="btn-gloss keep-white py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-xs font-black text-slate-950">+$5M ($${bid5Val}M)</button>
+                <button type="button" onclick="passAuctionTurn()" ${disableBidding ? 'disabled' : ''} class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 disabled:opacity-40 text-xs font-black text-slate-200">${isLeading ? 'Liderando 👑' : (passedMe ? 'Passou ✓' : 'Passar (P)')}</button>
               </div>
               <div class="flex gap-2">
-                <input id="customBidInput" type="number" min="${minBid}" max="${safeMax}" placeholder="Lance manual ($M)" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-black text-white" />
-                <button type="button" onclick="placeCustomBid()" ${passedMe ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-xs font-black text-white keep-white">Dar Lance</button>
+                <input id="customBidInput" type="number" min="${minBid}" max="${safeMax}" value="${escHtml(prevCustomVal || '')}" ${disableBidding || cantAffordMin ? 'disabled' : ''}
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();placeCustomBid();}"
+                  placeholder="${isLeading ? 'Você já lidera este lote' : `Lance manual ($${minBid}M - $${safeMax}M)`}"
+                  class="flex-1 rounded-xl bg-slate-900 border border-slate-700 disabled:opacity-45 px-3 py-2 text-xs font-black text-white" />
+                <button type="button" onclick="placeCustomBid()" ${disableBidding || cantAffordMin ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-xs font-black text-white keep-white">Dar Lance</button>
               </div>
             `}
           </div>
@@ -2910,7 +3158,7 @@
 
       document.getElementById('auctionMyBudgetBadge').textContent = me ? `$${me.budget}M` : 'Espectador';
 
-      // All teams sidebar
+      // All teams sidebar (hides opponent OVRs when Fog of War is active)
       const teamsEl = document.getElementById('auctionTeamsGrid');
       teamsEl.innerHTML = teams.map(t => {
         const isMe = t.id === currentUserUid;
@@ -2928,11 +3176,11 @@
               ${POSITIONS.map(pos => {
                 const p = ros.find(r => r.pos === pos && !r.isSixth);
                 if (!p) return `<div class="rounded-lg bg-slate-950/70 border border-dashed border-slate-700 py-1 text-center text-[9px] font-bold text-slate-500">${pos}</div>`;
-                const hideOvr = state.fogOfWar && !isMe;
+                const hideOvr = fog && !isMe;
                 return `<div class="rounded-lg bg-slate-800 border border-slate-700 p-1 text-center" title="${escHtml(p.name)} ($${p.paid || 0}M)">
                   <div class="text-[8px] font-black text-orange-400 leading-none">${pos}</div>
                   <div class="text-[9px] font-bold text-white truncate mt-0.5">${escHtml(p.name.split(' ').slice(-1)[0])}</div>
-                  <div class="text-[8px] text-emerald-300 font-black">${hideOvr ? '??' : p.ovr}</div>
+                  <div class="text-[8px] ${hideOvr ? 'text-cyan-300' : 'text-emerald-300'} font-black">${hideOvr ? '??' : p.ovr}</div>
                 </div>`;
               }).join('')}
             </div>
@@ -2947,31 +3195,57 @@
     }
 
     async function applyBid(teamId, amount, isLotteryEntry = false) {
+      if (state.phase !== 'auction' || state.paused || resolvingLot) return false;
       const mode = getInflationMode();
       const team = getTeamById(teamId);
       const pl = getCurrentAuctionPlayer();
-      if (!team || !pl) return;
+      if (!team || !pl) return false;
+
+      // Eligibility guards
+      if (toArray(team.roster).length >= 5 || hasPosition(team, pl.pos)) return false;
+      if (toArray(state.passedIds).includes(teamId)) return false;
+
       const safe = getTeamSafeMaxBid(team);
-      const bid = Math.min(safe, Math.round(amount));
-      if (bid < 1) return;
+      const capSet = new Set(toArray(state.capContestIds));
+      const bid = Math.round(Number(amount));
+      if (!Number.isFinite(bid) || bid < 1 || bid > safe) return false;
 
-      playSfx('bid');
-
+      // Lottery entry handling ($40M cap)
       if (mode === 'lottery' && (bid >= 40 || isLotteryEntry)) {
-        const capSet = new Set(toArray(state.capContestIds));
+        if (safe < 40) return false;
+        if (capSet.has(teamId)) return false;
+        if (state.currentBidderId === teamId && state.currentBid >= 40) return false;
+
         if (state.currentBidderId && state.currentBid >= 40) capSet.add(state.currentBidderId);
         capSet.add(teamId);
+        playSfx('bid');
+
         const patch = {
           currentBid: 40,
           currentBidderId: teamId,
           capContestIds: Array.from(capSet),
-          timer: Math.max(state.timer, 8),
+          timer: Math.max(state.timer, 10),
           log: [`🎲 ${team.emoji} ${team.name} entrou no sorteio de $40M por ${pl.name}!`, ...toArray(state.log)].slice(0, 26)
         };
-        if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
-        else { state = { ...state, ...patch }; renderAuction(); }
-        return;
+        if (gameMode === 'online' && roomCode) {
+          await dbUpdateRoom(roomCode, patch);
+        } else {
+          state = { ...state, ...patch };
+          renderAuction();
+          scheduleBotAction();
+        }
+        checkInstantLotClose();
+        return true;
       }
+
+      // Prevent self-overbidding!
+      if (state.currentBidderId && state.currentBidderId === teamId) return false;
+
+      // Enforce minimum bid strictly above currentBid
+      const minBid = state.currentBidderId ? state.currentBid + 1 : 1;
+      if (bid < minBid) return false;
+
+      playSfx('bid');
 
       const patch = {
         currentBid: bid,
@@ -2980,50 +3254,127 @@
         passedIds: toArray(state.passedIds).filter(id => id !== teamId),
         log: [`🔨 ${team.emoji} ${team.name} deu $${bid}M por ${pl.name}!`, ...toArray(state.log)].slice(0, 26)
       };
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
-      else { state = { ...state, ...patch }; renderAuction(); }
+      if (gameMode === 'online' && roomCode) {
+        await dbUpdateRoom(roomCode, patch);
+      } else {
+        state = { ...state, ...patch };
+        renderAuction();
+        scheduleBotAction();
+      }
+      checkInstantLotClose();
+      return true;
     }
 
     window.placeQuickBid = (inc) => {
       const me = getMyTeam();
       if (!me) return;
+      if (state.currentBidderId === me.id) {
+        showToast('Você já detém o maior lance deste lote!', 'info');
+        return;
+      }
+      if (toArray(state.passedIds).includes(me.id)) {
+        showToast('Você já passou neste lote.', 'warn');
+        return;
+      }
       const target = state.currentBidderId ? state.currentBid + inc : Math.max(1, inc);
+      const safe = getTeamSafeMaxBid(me);
+      if (target > safe) {
+        showToast(`Saldo seguro insuficiente (máximo $${safe}M).`, 'warn');
+        return;
+      }
       applyBid(me.id, target);
     };
 
     window.placeCustomBid = () => {
       const me = getMyTeam();
-      const val = Number(document.getElementById('customBidInput')?.value);
-      if (!me || !val) return;
+      if (!me) return;
+      if (state.currentBidderId === me.id) {
+        showToast('Você já detém o maior lance deste lote!', 'info');
+        return;
+      }
+      if (toArray(state.passedIds).includes(me.id)) {
+        showToast('Você já passou neste lote.', 'warn');
+        return;
+      }
+      const raw = document.getElementById('customBidInput')?.value;
+      const val = Math.round(Number(raw));
+      if (!Number.isFinite(val) || val < 1) {
+        showToast('Informe um valor válido.', 'warn');
+        return;
+      }
       const min = state.currentBidderId ? state.currentBid + 1 : 1;
-      if (val < min) { showToast(`Lance mínimo agora é $${min}M.`, 'warn'); return; }
+      const safe = getTeamSafeMaxBid(me);
+      if (val < min) {
+        showToast(`Lance mínimo agora é $${min}M.`, 'warn');
+        return;
+      }
+      if (val > safe) {
+        showToast(`Seu teto seguro é $${safe}M (guarde $1M por vaga aberta${getInflationMode() === 'tax' ? ' + $5M taxa se >$35M' : ''}).`, 'warn');
+        return;
+      }
       applyBid(me.id, val);
     };
 
     window.enterLotteryCap = () => {
       const me = getMyTeam();
       if (!me) return;
+      if (toArray(state.capContestIds).includes(me.id)) {
+        showToast('Você já está inscrito no sorteio de $40M!', 'info');
+        return;
+      }
+      if (getTeamSafeMaxBid(me) < 40) {
+        showToast('Saldo seguro insuficiente para $40M.', 'warn');
+        return;
+      }
       applyBid(me.id, 40, true);
     };
 
     window.passAuctionTurn = async () => {
       const me = getMyTeam();
       if (!me) return;
+      if (state.currentBidderId === me.id) {
+        showToast('Você está vencendo este lote — não pode passar seu próprio lance!', 'info');
+        return;
+      }
+      if (getInflationMode() === 'lottery' && toArray(state.capContestIds).includes(me.id)) {
+        showToast('Você já entrou no sorteio de $40M deste lote.', 'info');
+        return;
+      }
       const passed = [...new Set([...toArray(state.passedIds), me.id])];
       const patch = { passedIds: passed };
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
-      else { state = { ...state, ...patch }; renderAuction(); }
+      if (gameMode === 'online' && roomCode) {
+        await dbUpdateRoom(roomCode, patch);
+      } else {
+        state = { ...state, ...patch };
+        renderAuction();
+        scheduleBotAction();
+      }
       checkInstantLotClose();
     };
 
     window.submitBlindBid = async () => {
       const me = getMyTeam();
       if (!me) return;
-      const val = Math.max(0, Math.min(getTeamSafeMaxBid(me), Number(document.getElementById('blindBidInput')?.value) || 0));
+      const safe = getTeamSafeMaxBid(me);
+      const rawVal = Number(document.getElementById('blindBidInput')?.value);
+      if (!Number.isFinite(rawVal) || rawVal < 0) {
+        showToast('Digite um valor entre $0M e seu teto seguro.', 'warn');
+        return;
+      }
+      if (rawVal > safe) {
+        showToast(`Seu teto seguro é $${safe}M.`, 'warn');
+        return;
+      }
+      const val = Math.round(rawVal);
       const nextBlind = { ...(state.blindBids || {}), [me.id]: val };
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { blindBids: nextBlind });
-      else { state.blindBids = nextBlind; renderAuction(); }
-      showToast(`Envelope de $${val}M selado!`, 'success');
+      if (gameMode === 'online' && roomCode) {
+        await dbUpdateRoom(roomCode, { blindBids: nextBlind });
+      } else {
+        state.blindBids = nextBlind;
+        renderAuction();
+        scheduleBotAction();
+      }
+      showToast(val === 0 ? 'Envelope $0M (passe) selado!' : `Envelope de $${val}M selado!`, 'success');
       checkInstantLotClose();
     };
 
@@ -3031,13 +3382,18 @@
       const me = getMyTeam();
       if (!me) return;
       const nextBlind = { ...(state.blindBids || {}), [me.id]: 0 };
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { blindBids: nextBlind });
-      else { state.blindBids = nextBlind; renderAuction(); }
+      if (gameMode === 'online' && roomCode) {
+        await dbUpdateRoom(roomCode, { blindBids: nextBlind });
+      } else {
+        state.blindBids = nextBlind;
+        renderAuction();
+        scheduleBotAction();
+      }
       checkInstantLotClose();
     };
 
     function checkInstantLotClose() {
-      if (!isHostOrAdminInteract() || state.phase !== 'auction') return;
+      if (!isHostOrAdminInteract() || state.phase !== 'auction' || resolvingLot) return;
       const eligible = getEligibleAuctionTeams();
       const mode = getInflationMode();
       if (mode === 'blind') {
@@ -3048,126 +3404,166 @@
         return;
       }
       const passed = new Set(toArray(state.passedIds));
+      const capSet = new Set(toArray(state.capContestIds));
+      if (mode === 'lottery' && state.currentBid >= 40) {
+        const undecided = eligible.filter(t => !capSet.has(t.id) && !passed.has(t.id));
+        if (undecided.length === 0) resolveAuctionLot();
+        return;
+      }
       const activeNonLeaders = eligible.filter(t => t.id !== state.currentBidderId && !passed.has(t.id));
-      if (eligible.length === 0 || (state.currentBidderId && activeNonLeaders.length === 0 && toArray(state.capContestIds).length < 2) || (!state.currentBidderId && eligible.every(t => passed.has(t.id)))) {
+      if (
+        eligible.length === 0 ||
+        (state.currentBidderId && activeNonLeaders.length === 0) ||
+        (!state.currentBidderId && eligible.every(t => passed.has(t.id)))
+      ) {
         resolveAuctionLot();
       }
     }
 
     async function resolveAuctionLot() {
-      if (!isHostOrAdminInteract() || state.phase !== 'auction') return;
-      const pl = getCurrentAuctionPlayer();
-      const pool = toArray(state.pool);
-      if (!pl) { await transitionToTrades(toArray(state.teams)); return; }
+      if (!isHostOrAdminInteract() || state.phase !== 'auction' || resolvingLot) return;
+      resolvingLot = true;
+      try {
+        const pl = getCurrentAuctionPlayer();
+        const pool = toArray(state.pool);
+        if (!pl) { await transitionToTrades(toArray(state.teams)); return; }
 
-      const mode = getInflationMode();
-      const eligible = getEligibleAuctionTeams();
-      const remainingPlayers = pool.slice(state.currentPlayerIndex + 1);
-      const totalOpenSlots = eligible.reduce((sum, t) => sum + Math.max(0, 5 - toArray(t.roster).length), 0);
-      const mustForceAssign = remainingPlayers.length < totalOpenSlots;
-      let teams = toArray(state.teams).map(t => ({ ...t, roster: [...toArray(t.roster)] }));
-      let winnerTeam = null;
-      let paidAmount = 0;
-      let logMsg = '';
-      let revealObj = null;
+        const mode = getInflationMode();
+        const eligible = getEligibleAuctionTeams();
+        const remainingPlayers = pool.slice(state.currentPlayerIndex + 1);
+        let teams = toArray(state.teams).map(t => ({ ...t, roster: [...toArray(t.roster)] }));
 
-      if (mode === 'blind') {
-        const rawEntries = Object.entries(state.blindBids || {})
-          .map(([id, amt]) => ({ id, amt: Number(amt) || 0 }))
-          .filter(e => e.amt > 0 && eligible.some(el => el.id === e.id))
-          .sort((a, b) => b.amt - a.amt);
+        // Accurate forced-assign check: total open slots across ALL teams OR scarce position left
+        const totalOpenSlotsAll = teams.reduce((sum, t) => sum + Math.max(0, 5 - t.roster.length), 0);
+        const remainingOfThisPos = remainingPlayers.filter(r => r.pos === pl.pos).length;
+        const mustForceAssign = (remainingOfThisPos < eligible.length) || (remainingPlayers.length < totalOpenSlotsAll);
 
-        if (rawEntries.length > 0) {
-          const top = rawEntries[0];
-          const secondAmt = rawEntries[1]?.amt || 0;
-          winnerTeam = teams.find(t => t.id === top.id);
-          paidAmount = Math.min(winnerTeam.budget, rawEntries.length > 1 ? Math.min(top.amt, secondAmt + 1) : 1);
-          logMsg = `✉️ Vickrey: ${winnerTeam.emoji} ${winnerTeam.name} levou ${pl.name} por $${paidAmount}M (envelope $${top.amt}M)!`;
-          revealObj = {
-            key: `vick_${state.currentPlayerIndex}_${Date.now()}`,
-            icon: '✉️',
-            title: `Envelopes: ${pl.name}`,
-            lines: rawEntries.map(e => {
-              const tm = getTeamById(e.id);
-              return `${tm?.emoji || ''} ${tm?.name || e.id}: $${e.amt}M`;
-            }),
-            winnerText: `🏆 ${winnerTeam.emoji} ${winnerTeam.name} venceu pagando $${paidAmount}M!`
-          };
+        let winnerTeam = null;
+        let paidAmount = 0;
+        let logMsg = '';
+        let revealObj = null;
+
+        if (mode === 'blind') {
+          // Shuffle first so identical sealed bids break ties randomly (fairly)!
+          const rawEntries = shuffleCopy(
+            Object.entries(state.blindBids || {})
+              .map(([id, amt]) => ({ id, amt: Number(amt) || 0 }))
+              .filter(e => e.amt > 0 && eligible.some(el => el.id === e.id))
+          ).sort((a, b) => b.amt - a.amt);
+
+          if (rawEntries.length > 0) {
+            const top = rawEntries[0];
+            const secondAmt = rawEntries[1]?.amt || 0;
+            const tiedTop = rawEntries.length > 1 && top.amt === secondAmt;
+            winnerTeam = teams.find(t => t.id === top.id) || null;
+            if (winnerTeam) {
+              paidAmount = Math.min(winnerTeam.budget, rawEntries.length > 1 ? Math.min(top.amt, secondAmt + 1) : 1);
+              logMsg = `✉️ Vickrey: ${winnerTeam.emoji} ${winnerTeam.name} levou ${pl.name} por $${paidAmount}M (envelope $${top.amt}M${tiedTop ? ' • desempate' : ''})!`;
+              revealObj = {
+                key: `vick_${state.currentPlayerIndex}_${Date.now()}`,
+                icon: '✉️',
+                title: `Envelopes: ${pl.name}`,
+                lines: rawEntries.map(e => {
+                  const tm = getTeamById(e.id);
+                  return `${tm?.emoji || ''} ${tm?.name || e.id}: $${e.amt}M`;
+                }),
+                winnerText: `🏆 ${winnerTeam.emoji} ${winnerTeam.name} venceu pagando $${paidAmount}M${tiedTop ? ' (no desempate!)' : ''}!`
+              };
+            }
+          }
+        } else if (mode === 'lottery' && toArray(state.capContestIds).length > 1) {
+          const contestants = toArray(state.capContestIds).filter(id => eligible.some(el => el.id === id));
+          if (contestants.length > 0) {
+            const pickId = contestants[Math.floor(Math.random() * contestants.length)];
+            winnerTeam = teams.find(t => t.id === pickId) || null;
+            if (winnerTeam) {
+              paidAmount = Math.min(winnerTeam.budget, 40);
+              logMsg = `🎲 Sorteio $40M: ${winnerTeam.emoji} ${winnerTeam.name} ganhou ${pl.name} na roleta!`;
+              revealObj = {
+                key: `lot_${state.currentPlayerIndex}_${Date.now()}`,
+                icon: '🎲',
+                title: `Roleta $40M: ${pl.name}`,
+                lines: contestants.map(id => {
+                  const tm = getTeamById(id);
+                  return `• ${tm?.emoji || ''} ${tm?.name || id}`;
+                }),
+                winnerText: `🎉 Sorteado: ${winnerTeam.emoji} ${winnerTeam.name} por $${paidAmount}M!`
+              };
+            }
+          }
+        } else if (state.currentBidderId) {
+          winnerTeam = teams.find(t => t.id === state.currentBidderId) || null;
+          if (winnerTeam) {
+            let cost = state.currentBid;
+            let taxTxt = '';
+            if (mode === 'tax' && cost > 35) {
+              cost = Math.min(winnerTeam.budget, cost + 5);
+              taxTxt = ' (incl. $5M taxa)';
+            }
+            paidAmount = Math.min(winnerTeam.budget, cost);
+            logMsg = `✅ Vendido! ${winnerTeam.emoji} ${winnerTeam.name} contratou ${pl.name} por $${paidAmount}M${taxTxt}.`;
+          }
         }
-      } else if (mode === 'lottery' && toArray(state.capContestIds).length > 1) {
-        const contestants = toArray(state.capContestIds).filter(id => eligible.some(el => el.id === id));
-        const pickId = contestants[Math.floor(Math.random() * contestants.length)];
-        winnerTeam = teams.find(t => t.id === pickId);
-        paidAmount = Math.min(winnerTeam.budget, 40);
-        logMsg = `🎲 Sorteio $40M: ${winnerTeam.emoji} ${winnerTeam.name} ganhou ${pl.name} na roleta!`;
-        revealObj = {
-          key: `lot_${state.currentPlayerIndex}_${Date.now()}`,
-          icon: '🎲',
-          title: `Roleta $40M: ${pl.name}`,
-          lines: contestants.map(id => {
-            const tm = getTeamById(id);
-            return `• ${tm?.emoji || ''} ${tm?.name || id}`;
-          }),
-          winnerText: `🎉 Sorteado: ${winnerTeam.emoji} ${winnerTeam.name} por $${paidAmount}M!`
+
+        // Discard player if no bids and safe surplus remains; otherwise force-assign so rosters reach 5/5!
+        if (!winnerTeam && eligible.length) {
+          if (mustForceAssign) {
+            const pick = eligible[Math.floor(Math.random() * eligible.length)];
+            winnerTeam = teams.find(t => t.id === pick.id) || null;
+            if (winnerTeam) {
+              paidAmount = Math.min(1, winnerTeam.budget);
+              logMsg = `🏷️ Reta final sem lances: ${pl.name} caiu para ${winnerTeam.emoji} ${winnerTeam.name} por $${paidAmount}M.`;
+            }
+          } else {
+            const freeLeft = Math.max(0, Math.min(remainingPlayers.length - totalOpenSlotsAll, remainingOfThisPos - eligible.length));
+            logMsg = `🚫 Sem lances: ${pl.name} passou e foi dispensado (${freeLeft} descartes livres restantes).`;
+          }
+        } else if (!winnerTeam && !eligible.length) {
+          logMsg = `⏭️ Todos já têm ${pl.pos} — ${pl.name} foi para a Repescagem.`;
+        }
+
+        if (winnerTeam) {
+          winnerTeam.budget = Math.max(0, winnerTeam.budget - paidAmount);
+          winnerTeam.roster.push({ ...pl, paid: paidAmount });
+        }
+
+        playSfx('sold');
+        if (revealObj) {
+          lastProcessedRevealKey = revealObj.key;
+          showRevealModal(revealObj);
+        }
+
+        const nextIdx = state.currentPlayerIndex + 1;
+        const allTeamsFull = teams.every(t => t.roster.length >= 5);
+        const logList = [logMsg, ...toArray(state.log)].slice(0, 26);
+
+        if (nextIdx >= pool.length || allTeamsFull) {
+          await transitionToTrades(teams, logList, revealObj);
+          return;
+        }
+
+        const patch = {
+          teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams,
+          currentPlayerIndex: nextIdx,
+          currentBid: 1,
+          currentBidderId: null,
+          capContestIds: [],
+          blindBids: {},
+          passedIds: [],
+          timer: 15,
+          lastReveal: revealObj || state.lastReveal,
+          log: logList
         };
-      } else if (state.currentBidderId) {
-        winnerTeam = teams.find(t => t.id === state.currentBidderId);
-        let cost = state.currentBid;
-        let taxTxt = '';
-        if (mode === 'tax' && cost > 35) {
-          cost = Math.min(winnerTeam.budget, cost + 5);
-          taxTxt = ' (incl. $5M taxa)';
-        }
-        paidAmount = Math.min(winnerTeam.budget, cost);
-        logMsg = `✅ Vendido! ${winnerTeam.emoji} ${winnerTeam.name} contratou ${pl.name} por $${paidAmount}M${taxTxt}.`;
-      }
-
-      // Enquanto houver sobra de atletas no leilão, jogador sem lances é descartado (pode voltar na Repescagem!)
-      if (!winnerTeam && eligible.length) {
-        if (mustForceAssign) {
-          const pick = eligible.find(t => !hasPosition(t, pl.pos)) || eligible[0];
-          winnerTeam = teams.find(t => t.id === pick.id);
-          paidAmount = Math.min(1, winnerTeam.budget);
-          logMsg = `🏷️ Reta final sem lances: ${pl.name} caiu para ${winnerTeam.emoji} ${winnerTeam.name} por $${paidAmount}M.`;
+        if (gameMode === 'online' && roomCode) {
+          await dbUpdateRoom(roomCode, patch);
         } else {
-          logMsg = `🚫 Sem lances: ${pl.name} passou e foi dispensado (${Math.max(0, remainingPlayers.length - totalOpenSlots)} descartes livres restantes).`;
+          state = { ...state, ...patch };
+          renderAuction();
+          scheduleBotAction();
         }
+      } finally {
+        resolvingLot = false;
       }
-
-      if (winnerTeam) {
-        winnerTeam.budget = Math.max(0, winnerTeam.budget - paidAmount);
-        winnerTeam.roster.push({ ...pl, paid: paidAmount });
-      }
-
-      playSfx('sold');
-      if (revealObj) {
-        lastProcessedRevealKey = revealObj.key;
-        showRevealModal(revealObj);
-      }
-
-      const nextIdx = state.currentPlayerIndex + 1;
-      const allTeamsFull = teams.every(t => t.roster.length >= 5);
-      const logList = [logMsg, ...toArray(state.log)].slice(0, 26);
-
-      if (nextIdx >= pool.length || allTeamsFull) {
-        await transitionToTrades(teams, logList, revealObj);
-        return;
-      }
-
-      const patch = {
-        teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams,
-        currentPlayerIndex: nextIdx,
-        currentBid: 1,
-        currentBidderId: null,
-        capContestIds: [],
-        blindBids: {},
-        passedIds: [],
-        timer: 15,
-        lastReveal: revealObj || state.lastReveal,
-        log: logList
-      };
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
-      else { state = { ...state, ...patch }; renderAuction(); scheduleBotAction(); }
     }
 
     function showRevealModal(rev) {
@@ -3189,14 +3585,14 @@
       if (!isHostOrAdminInteract()) return;
       const next = !state.paused;
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { paused: next });
-      else { state.paused = next; renderAuction(); }
+      else { state.paused = next; renderAuction(); if (!next) scheduleBotAction(); }
     };
 
     window.addTimerSeconds = async (secs) => {
       if (!isHostOrAdminInteract()) return;
       const next = (Number(state.timer) || 0) + secs;
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { timer: next });
-      else { state.timer = next; renderAll(); }
+      else { state.timer = next; updateTimerBoxesOnly(); }
       showToast(`+${secs}s adicionados!`, 'info');
     };
 
@@ -3204,6 +3600,7 @@
       const base = pl.ovr >= 96 ? 39 : pl.ovr >= 92 ? 31 : pl.ovr >= 88 ? 22 : pl.ovr >= 84 ? 14 : pl.ovr >= 80 ? 8 : 3;
       const jitter = Math.floor(Math.random() * 6) - 2;
       const safe = getTeamSafeMaxBid(team);
+      if (safe <= 0) return 0;
       return Math.max(1, Math.min(safe, base + jitter));
     }
 
@@ -3219,7 +3616,7 @@
         if (!eligibleBots.length) return;
 
         botTimeout = setTimeout(async () => {
-          if (state.phase !== 'auction' || state.paused) return;
+          if (state.phase !== 'auction' || state.paused || resolvingLot) return;
           if (mode === 'blind') {
             const nextBlind = { ...(state.blindBids || {}) };
             let changed = false;
@@ -3238,124 +3635,134 @@
           }
 
           const passed = new Set(toArray(state.passedIds));
-          const candidates = eligibleBots.filter(b => b.id !== state.currentBidderId && !passed.has(b.id));
+          const capSet = new Set(toArray(state.capContestIds));
+          const candidates = eligibleBots.filter(b => {
+            if (mode === 'lottery' && state.currentBid >= 40) return !capSet.has(b.id) && !passed.has(b.id);
+            return b.id !== state.currentBidderId && !passed.has(b.id);
+          });
           if (!candidates.length) return;
           const bot = candidates[Math.floor(Math.random() * candidates.length)];
           const maxVal = estimateBotPlayerValue(bot, pl);
           const minBid = state.currentBidderId ? state.currentBid + 1 : 1;
 
           if (mode === 'lottery' && state.currentBid >= 40) {
-            const capSet = new Set(toArray(state.capContestIds));
             if (!capSet.has(bot.id) && maxVal >= 36 && getTeamSafeMaxBid(bot) >= 40 && Math.random() < 0.55) {
               await applyBid(bot.id, 40, true);
             } else {
               passed.add(bot.id);
               if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { passedIds: Array.from(passed) });
-              else { state.passedIds = Array.from(passed); renderAuction(); }
+              else { state.passedIds = Array.from(passed); renderAuction(); scheduleBotAction(); }
               checkInstantLotClose();
             }
             return;
           }
 
           if (minBid <= maxVal) {
-            const step = maxVal - minBid > 8 ? (Math.random() < 0.4 ? 3 : 2) : 1;
-            await applyBid(bot.id, Math.min(maxVal, minBid + step - 1));
+            const jump = (maxVal - minBid >= 8 && Math.random() < 0.35) ? 3 : (maxVal - minBid >= 4 && Math.random() < 0.45 ? 2 : 1);
+            await applyBid(bot.id, Math.min(maxVal, minBid + jump - 1));
           } else {
             passed.add(bot.id);
             if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { passedIds: Array.from(passed) });
-            else { state.passedIds = Array.from(passed); renderAuction(); }
+            else { state.passedIds = Array.from(passed); renderAuction(); scheduleBotAction(); }
             checkInstantLotClose();
           }
-        }, 900 + Math.random() * 1100);
+        }, 1200 + Math.floor(Math.random() * 1400));
       } else if (state.phase === 'waivers') {
         const order = toArray(state.waiverOrder);
-        const turnTeamId = order[state.waiverTurnIdx];
-        const turnTeam = getTeamById(turnTeamId);
-        if (turnTeam && turnTeam.isBot) {
-          botTimeout = setTimeout(() => executeBotWaiverPick(turnTeam), 1000);
-        }
+        const curTeam = getTeamById(order[state.waiverTurnIdx]);
+        if (!curTeam || !curTeam.isBot) return;
+        botTimeout = setTimeout(() => executeBotWaiverPick(curTeam), 1100);
       }
     }
 
     /* =======================================================
-       12. TRADES PHASE
+       12. TRADES PHASE (Strict Fog of War + Stale Offer Guard)
        ======================================================= */
-    async function transitionToTrades(teams, logList = null, revealObj = null) {
+    async function transitionToTrades(teams, logList = [], revealObj = null) {
+      const waiverStock = buildWaiverStock(state.league || 'NBA', teams, state.pool);
       const patch = {
         phase: 'trades',
         teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams,
+        waiverStock,
         trades: [],
         timer: 60,
         lastReveal: revealObj || state.lastReveal,
-        log: logList || toArray(state.log)
+        log: logList
       };
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
       else { state = { ...state, ...patch }; renderAll(); startPhaseTimers(); }
-      showToast('Leilão encerrado! Hora das Trocas!', 'success');
     }
 
     function renderTrades() {
-      const me = getMyTeam();
       const teams = toArray(state.teams);
-      document.getElementById('tradesTimerBox').textContent = `${state.timer}s`;
-      document.getElementById('tradesPlusBtn').classList.toggle('hidden', !isHostOrAdminInteract());
-      document.getElementById('tradesNextBtn').classList.toggle('hidden', !isHostOrAdminInteract());
+      const me = getMyTeam();
+      const host = isHostOrAdminInteract();
+      const fog = Boolean(state.fogOfWar);
+
+      document.getElementById('tradesFogBadge').classList.toggle('hidden', !fog);
+      updateTimerBoxesOnly();
+      document.getElementById('tradesPlusBtn').classList.toggle('hidden', !host);
+      document.getElementById('tradesNextBtn').classList.toggle('hidden', !host);
       document.getElementById('tradeStrictNotice').classList.toggle('hidden', !state.strictPosTrades);
 
+      // Partner select
       const partnerSel = document.getElementById('tradePartnerSelect');
       const prevPartner = partnerSel.value;
       const others = teams.filter(t => t.id !== currentUserUid);
-      partnerSel.innerHTML = others.map(t => `<option value="${escHtml(t.id)}">${escHtml(t.emoji)} ${escHtml(t.name)} ($${t.budget}M)${t.isBot ? ' [BOT]' : ''}</option>`).join('');
+      partnerSel.innerHTML = others.map(o => `<option value="${escHtml(o.id)}">${escHtml(o.emoji)} ${escHtml(o.name)} ($${o.budget}M)</option>`).join('');
       if (prevPartner && others.some(o => o.id === prevPartner)) partnerSel.value = prevPartner;
-
       renderTradeBuilder();
 
-      // Pending Offers
+      // Offers list (mask opponent player's OVR under Fog of War!)
       const offersBox = document.getElementById('tradeOffersList');
-      const trades = toArray(state.trades);
-      if (!trades.length) {
+      const offers = toArray(state.trades).filter(tr => tr.status === 'pending' && (tr.fromId === currentUserUid || tr.toId === currentUserUid));
+      if (!offers.length) {
         offersBox.innerHTML = '<div class="text-[11px] text-slate-400">Nenhuma proposta pendente.</div>';
       } else {
-        offersBox.innerHTML = trades.map(tr => {
+        offersBox.innerHTML = offers.map(tr => {
           const from = getTeamById(tr.fromId);
           const to = getTeamById(tr.toId);
-          const canRespond = me && tr.toId === me.id && tr.status === 'pending';
+          const isIncoming = tr.toId === currentUserUid;
+          const hideSendOvr = fog && tr.fromId !== currentUserUid;
+          const hideRecvOvr = fog && tr.toId !== currentUserUid;
           return `
-            <div class="rounded-xl bg-slate-900 border border-slate-700 p-2.5 text-[11px] space-y-1.5">
-              <div class="flex justify-between font-black text-white">
-                <span>${escHtml(from?.emoji || '')} ${escHtml(from?.name || '')} → ${escHtml(to?.emoji || '')} ${escHtml(to?.name || '')}</span>
-                <span class="${tr.status === 'accepted' ? 'text-emerald-400' : tr.status === 'rejected' ? 'text-rose-400' : 'text-amber-300'}">${tr.status.toUpperCase()}</span>
-              </div>
-              <div class="text-slate-300">Envia: <b>${escHtml(tr.sendPlayer.name)} (${tr.sendPlayer.pos} ${tr.sendPlayer.ovr})</b>${tr.sendCash > 0 ? ` + $${tr.sendCash}M` : ''}</div>
-              <div class="text-slate-300">Recebe: <b>${escHtml(tr.recvPlayer.name)} (${tr.recvPlayer.pos} ${tr.recvPlayer.ovr})</b>${tr.recvCash > 0 ? ` + $${tr.recvCash}M` : ''}</div>
-              ${canRespond ? `
+            <div class="rounded-xl bg-slate-900 border border-slate-700 p-2.5 space-y-1.5 text-[11px]">
+              <div class="font-black text-white">${escHtml(from?.emoji)} ${escHtml(from?.name)} ⇄ ${escHtml(to?.emoji)} ${escHtml(to?.name)}</div>
+              <div class="text-slate-300">Envia: <b>${escHtml(tr.sendPlayer?.name)}</b> (${escHtml(tr.sendPlayer?.pos)} ${hideSendOvr ? '??' : tr.sendPlayer?.ovr})${tr.sendCash ? ` + $${tr.sendCash}M` : ''}</div>
+              <div class="text-slate-300">Recebe: <b>${escHtml(tr.recvPlayer?.name)}</b> (${escHtml(tr.recvPlayer?.pos)} ${hideRecvOvr ? '??' : tr.recvPlayer?.ovr})${tr.recvCash ? ` + $${tr.recvCash}M` : ''}</div>
+              ${isIncoming ? `
                 <div class="flex gap-1.5 pt-1">
-                  <button type="button" onclick="respondTrade('${tr.id}', true)" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white keep-white font-black">Aceitar</button>
-                  <button type="button" onclick="respondTrade('${tr.id}', false)" class="flex-1 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white keep-white font-black">Recusar</button>
+                  <button type="button" onclick="respondTrade('${escHtml(tr.id)}', true)" class="flex-1 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white keep-white font-black">Aceitar</button>
+                  <button type="button" onclick="respondTrade('${escHtml(tr.id)}', false)" class="flex-1 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white keep-white font-black">Recusar</button>
                 </div>
-              ` : ''}
+              ` : '<div class="text-amber-300 font-bold">Aguardando resposta...</div>'}
             </div>
           `;
         }).join('');
       }
 
-      // All rosters grid
-      document.getElementById('tradesRostersGrid').innerHTML = teams.map(t => `
-        <div class="rounded-2xl bg-slate-900/90 border ${t.id === currentUserUid ? 'border-emerald-500/60' : 'border-slate-800'} p-3 space-y-2">
-          <div class="flex justify-between text-xs font-black text-white">
-            <span>${escHtml(t.emoji)} ${escHtml(t.name)}</span>
-            <span class="text-emerald-400">$${t.budget}M</span>
+      // Rosters grid (mask opponent OVRs under Fog of War!)
+      const grid = document.getElementById('tradesRostersGrid');
+      grid.innerHTML = teams.map(t => {
+        const isMe = t.id === currentUserUid;
+        const hideOvr = fog && !isMe;
+        return `
+          <div class="rounded-2xl bg-slate-900/90 border ${isMe ? 'border-emerald-500/60' : 'border-slate-800'} p-3 space-y-2">
+            <div class="flex justify-between text-xs font-black text-white">
+              <span>${escHtml(t.emoji)} ${escHtml(t.name)}</span>
+              <span class="text-emerald-400">$${t.budget}M</span>
+            </div>
+            <div class="space-y-1">
+              ${toArray(t.roster).map(p => `
+                <div class="flex justify-between text-[11px] bg-slate-950/60 rounded-lg px-2 py-1">
+                  <span class="text-slate-200"><b class="text-orange-400">${p.pos}</b> ${escHtml(p.name)}</span>
+                  <span class="font-black ${hideOvr ? 'text-cyan-300' : 'text-emerald-300'}">${hideOvr ? '??' : p.ovr}</span>
+                </div>
+              `).join('')}
+            </div>
           </div>
-          <div class="space-y-1">
-            ${toArray(t.roster).map(p => `
-              <div class="flex justify-between text-[11px] rounded-lg bg-slate-950/70 px-2 py-1">
-                <span class="text-slate-200"><b class="text-orange-400">${p.pos}</b> ${escHtml(p.name)}</span>
-                <span class="font-black text-emerald-300">${p.ovr}</span>
-              </div>
-            `).join('') || '<div class="text-[11px] text-slate-500">Sem atletas</div>'}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     window.renderTradeBuilder = () => {
@@ -3364,70 +3771,115 @@
       const partner = getTeamById(partnerId);
       const sendSel = document.getElementById('tradeSendPlayer');
       const recvSel = document.getElementById('tradeReceivePlayer');
-      if (!me || !partner) return;
+      if (!sendSel || !recvSel || !me || !partner) return;
+
+      const prevSend = sendSel.value;
+      const prevRecv = recvSel.value;
+      const fog = Boolean(state.fogOfWar);
+
       sendSel.innerHTML = toArray(me.roster).map(p => `<option value="${escHtml(p.id)}">${p.pos} — ${escHtml(p.name)} (${p.ovr})</option>`).join('');
-      recvSel.innerHTML = toArray(partner.roster).map(p => `<option value="${escHtml(p.id)}">${p.pos} — ${escHtml(p.name)} (${p.ovr})</option>`).join('');
+      recvSel.innerHTML = toArray(partner.roster).map(p => `<option value="${escHtml(p.id)}">${p.pos} — ${escHtml(p.name)} (${fog ? '??' : p.ovr})</option>`).join('');
+
+      if (prevSend && toArray(me.roster).some(p => p.id === prevSend)) sendSel.value = prevSend;
+      if (prevRecv && toArray(partner.roster).some(p => p.id === prevRecv)) recvSel.value = prevRecv;
     };
 
     window.proposeTrade = async () => {
       const me = getMyTeam();
-      const partner = getTeamById(document.getElementById('tradePartnerSelect')?.value);
+      const partnerId = document.getElementById('tradePartnerSelect')?.value;
+      const partner = getTeamById(partnerId);
       if (!me || !partner) return;
-      const sendP = toArray(me.roster).find(p => p.id === document.getElementById('tradeSendPlayer')?.value);
-      const recvP = toArray(partner.roster).find(p => p.id === document.getElementById('tradeReceivePlayer')?.value);
-      const sendCash = Math.max(0, Math.min(me.budget, Number(document.getElementById('tradeSendCash')?.value) || 0));
-      const recvCash = Math.max(0, Math.min(partner.budget, Number(document.getElementById('tradeReceiveCash')?.value) || 0));
-      if (!sendP || !recvP) { showToast('Selecione ambos os atletas para trocar.', 'warn'); return; }
+      const sendId = document.getElementById('tradeSendPlayer').value;
+      const recvId = document.getElementById('tradeReceivePlayer').value;
+      const sendCash = Math.max(0, Math.round(Number(document.getElementById('tradeSendCash').value) || 0));
+      const recvCash = Math.max(0, Math.round(Number(document.getElementById('tradeReceiveCash').value) || 0));
+      const sendP = toArray(me.roster).find(p => p.id === sendId);
+      const recvP = toArray(partner.roster).find(p => p.id === recvId);
+      if (!sendP || !recvP) return;
+
       if (state.strictPosTrades && sendP.pos !== recvP.pos) {
-        showToast('Neste modo só são permitidas trocas da mesma posição!', 'warn');
+        showToast('Modo ativo: só é permitido trocar jogadores da mesma posição!', 'warn');
         return;
       }
-
-      const offer = {
-        id: `tr_${Date.now()}`,
-        fromId: me.id,
-        toId: partner.id,
-        sendPlayer: sendP,
-        recvPlayer: recvP,
-        sendCash,
-        recvCash,
-        status: 'pending'
-      };
+      if (sendCash > me.budget) { showToast('Você não tem esse dinheiro disponível.', 'warn'); return; }
+      if (recvCash > partner.budget) { showToast('O parceiro não tem esse dinheiro disponível.', 'warn'); return; }
 
       if (partner.isBot) {
-        const valueForBot = (sendP.ovr - recvP.ovr) * 2.5 + (sendCash - recvCash) * 0.8;
-        if (valueForBot >= -2) {
-          await executeTradeSwap(offer);
+        const gainForBot = (sendP.ovr - recvP.ovr) * 2.5 + (sendCash - recvCash) * 0.8;
+        if (gainForBot >= -1.5) {
+          await executeTradeSwap(me.id, partner.id, sendP.id, recvP.id, sendCash, recvCash, null);
           showToast(`${partner.emoji} ${partner.name} aceitou sua troca!`, 'success');
         } else {
-          offer.status = 'rejected';
-          const nextTrades = [offer, ...toArray(state.trades)].slice(0, 12);
-          if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { trades: nextTrades });
-          else { state.trades = nextTrades; renderTrades(); }
-          showToast(`${partner.emoji} ${partner.name} recusou: quer mais valor ou dinheiro!`, 'warn');
+          showToast(`${partner.emoji} ${partner.name} recusou a proposta.`, 'warn');
         }
         return;
       }
 
-      const nextTrades = [offer, ...toArray(state.trades)].slice(0, 12);
+      const offer = {
+        id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        fromId: me.id, toId: partner.id,
+        sendPlayer: sendP, recvPlayer: recvP,
+        sendCash, recvCash,
+        status: 'pending'
+      };
+      const nextTrades = [...toArray(state.trades), offer];
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { trades: nextTrades });
       else { state.trades = nextTrades; renderTrades(); }
       showToast('Proposta enviada!', 'success');
     };
 
-    async function executeTradeSwap(offer) {
-      const teams = toArray(state.teams).map(t => ({ ...t, roster: [...toArray(t.roster)] }));
-      const from = teams.find(t => t.id === offer.fromId);
-      const to = teams.find(t => t.id === offer.toId);
-      if (!from || !to) return;
-      from.roster = from.roster.filter(p => p.id !== offer.sendPlayer.id);
-      to.roster = to.roster.filter(p => p.id !== offer.recvPlayer.id);
-      from.roster.push(offer.recvPlayer);
-      to.roster.push(offer.sendPlayer);
-      from.budget = Math.max(0, from.budget - offer.sendCash + offer.recvCash);
-      to.budget = Math.max(0, to.budget - offer.recvCash + offer.sendCash);
+    window.respondTrade = async (tradeId, accept) => {
+      const trades = toArray(state.trades).map(t => ({ ...t }));
+      const idx = trades.findIndex(t => t.id === tradeId);
+      if (idx === -1) return;
+      const tr = trades[idx];
+      if (!accept) {
+        trades[idx].status = 'rejected';
+        if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { trades });
+        else { state.trades = trades; renderTrades(); }
+        showToast('Troca recusada.', 'info');
+        return;
+      }
+      await executeTradeSwap(tr.fromId, tr.toId, tr.sendPlayer.id, tr.recvPlayer.id, tr.sendCash, tr.recvCash, tradeId);
+    };
 
-      const trades = [{ ...offer, status: 'accepted' }, ...toArray(state.trades).filter(tr => tr.id !== offer.id)].slice(0, 12);
+    async function executeTradeSwap(fromId, toId, sendPid, recvPid, sendCash, recvCash, tradeId) {
+      const teams = toArray(state.teams).map(t => ({ ...t, roster: [...toArray(t.roster)] }));
+      const from = teams.find(t => t.id === fromId);
+      const to = teams.find(t => t.id === toId);
+      if (!from || !to) return;
+      const sIdx = from.roster.findIndex(p => p.id === sendPid);
+      const rIdx = to.roster.findIndex(p => p.id === recvPid);
+
+      // Guard against stale offers or missing cash
+      if (sIdx === -1 || rIdx === -1 || sendCash > from.budget || recvCash > to.budget) {
+        if (tradeId) {
+          const clean = toArray(state.trades).map(t => t.id === tradeId ? { ...t, status: 'cancelled' } : t);
+          if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { trades: clean });
+          else { state.trades = clean; renderTrades(); }
+        }
+        showToast('Essa proposta expirou (atleta ou saldo indisponível).', 'warn');
+        return;
+      }
+
+      const [sp] = from.roster.splice(sIdx, 1);
+      const [rp] = to.roster.splice(rIdx, 1);
+      from.roster.push(rp);
+      to.roster.push(sp);
+      from.budget = Math.max(0, from.budget - sendCash + recvCash);
+      to.budget = Math.max(0, to.budget - recvCash + sendCash);
+
+      // Cancel any other pending trade referencing the same moved players
+      const trades = toArray(state.trades).map(t => {
+        if (t.id === tradeId) return { ...t, status: 'accepted' };
+        if (t.status === 'pending' && (
+          t.sendPlayer?.id === sendPid || t.recvPlayer?.id === sendPid ||
+          t.sendPlayer?.id === recvPid || t.recvPlayer?.id === recvPid
+        )) {
+          return { ...t, status: 'cancelled' };
+        }
+        return t;
+      });
       const patch = {
         teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams,
         trades
@@ -3437,107 +3889,105 @@
       playSfx('sold');
     }
 
-    window.respondTrade = async (offerId, accept) => {
-      const offer = toArray(state.trades).find(t => t.id === offerId);
-      if (!offer) return;
-      if (accept) {
-        await executeTradeSwap(offer);
-        showToast('Troca concluída!', 'success');
-      } else {
-        const trades = toArray(state.trades).map(tr => tr.id === offerId ? { ...tr, status: 'rejected' } : tr);
-        if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { trades });
-        else { state.trades = trades; renderTrades(); }
-        showToast('Proposta recusada.', 'info');
-      }
-    };
-
     window.advanceFromTrades = async () => {
       if (!isHostOrAdminInteract()) return;
       const teams = toArray(state.teams);
-      const stock = toArray(state.waiverStock).length ? toArray(state.waiverStock) : buildWaiverStock(state.league || 'NBA', teams, state.pool);
-      const roundItems = stock.slice(0, WAIVER_ITEMS_PER_ROUND);
-      const rest = stock.slice(WAIVER_ITEMS_PER_ROUND);
       const order = [...teams].sort((a, b) => calcTeamBaseOvr(a) - calcTeamBaseOvr(b)).map(t => t.id);
-
+      const stock = toArray(state.waiverStock).length ? toArray(state.waiverStock) : buildWaiverStock(state.league, teams, state.pool);
+      const roundPool = stock.slice(0, WAIVER_ITEMS_PER_ROUND);
+      const rest = stock.slice(WAIVER_ITEMS_PER_ROUND);
       const patch = {
         phase: 'waivers',
         waiverRound: 1,
         waiverOrder: order,
         waiverTurnIdx: 0,
-        waiverPool: roundItems,
-        waiverStock: rest,
-        timer: 30
+        waiverPool: roundPool,
+        waiverStock: rest
       };
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
       else { state = { ...state, ...patch }; renderAll(); startPhaseTimers(); }
     };
 
     /* =======================================================
-       13. WAIVERS + 6TH MAN PHASE
+       13. WAIVERS & 6TH MAN PHASE (Strict Fog of War)
        ======================================================= */
     function renderWaivers() {
       const order = toArray(state.waiverOrder);
-      const turnId = order[state.waiverTurnIdx];
-      const turnTeam = getTeamById(turnId);
-      const isMyTurn = turnId === currentUserUid;
-      const pool = toArray(state.waiverPool);
+      const curId = order[state.waiverTurnIdx];
+      const curTeam = getTeamById(curId);
+      const isMyTurn = curId === currentUserUid;
+      const me = getMyTeam();
+      const fog = Boolean(state.fogOfWar);
 
+      document.getElementById('waiversFogBadge').classList.toggle('hidden', !fog);
       document.getElementById('waiverTurnBadge').textContent = `Rodada ${state.waiverRound}/${WAIVER_ROUNDS}`;
       document.getElementById('waiverNextBtn').classList.toggle('hidden', !isHostOrAdminInteract());
       document.getElementById('waiverPassBtn').classList.toggle('hidden', !isMyTurn);
-      document.getElementById('waiverTurnText').textContent = turnTeam
-        ? (isMyTurn ? '🔥 SUA VEZ! Escolha um agente livre para 6º Homem ou trocar um titular.' : `Vez de ${turnTeam.emoji} ${turnTeam.name} escolher...`)
+      document.getElementById('waiverTurnText').textContent = curTeam
+        ? (isMyTurn ? '🟢 Sua vez! Escolha um atleta livre como 6º Homem ou para substituir um titular.' : `⏳ Aguardando ${curTeam.emoji} ${curTeam.name} escolher...`)
         : 'Rodada concluída!';
 
-      document.getElementById('waiverPoolGrid').innerHTML = pool.map(pl => `
-        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 border ${isMyTurn ? 'border-emerald-500/40' : 'border-slate-800'}">
-          <div class="flex justify-between items-start gap-2">
+      const pool = toArray(state.waiverPool);
+      const poolBox = document.getElementById('waiverPoolGrid');
+      poolBox.innerHTML = pool.length ? pool.map(pl => `
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 border ${isMyTurn ? 'border-emerald-500/45' : 'border-slate-800'}">
+          <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-[10px] font-black px-2 py-0.5 rounded bg-orange-500/20 text-orange-300">${pl.pos}</span>
-              <h4 class="font-display text-xl font-bold uppercase text-white mt-1">${escHtml(pl.name)}</h4>
-              <div class="text-[11px] text-slate-400">${escHtml(pl.team)} • ${escHtml(pl.tag || pl.league)}</div>
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-orange-500/20 text-orange-300">${pl.pos}</span>
+                <span class="text-[10px] font-bold text-slate-400">${escHtml(pl.team)}${fog ? '' : ` • ${escHtml(pl.tag || pl.league)}`}</span>
+              </div>
+              <div class="font-display text-xl font-bold uppercase text-white leading-tight">${escHtml(pl.name)}</div>
             </div>
-            <div class="text-right">
-              <div class="text-[9px] font-black uppercase text-slate-500">OVR</div>
-              <div class="font-display text-2xl font-bold text-emerald-400">${pl.ovr}</div>
-            </div>
+            <div class="font-display text-2xl font-bold ${fog ? 'text-cyan-300' : 'text-emerald-400'}">${fog ? '??' : pl.ovr}</div>
           </div>
-          <div class="grid grid-cols-4 gap-1 text-center text-[10px] font-bold">
-            <div class="rounded bg-slate-900 py-1">OFF ${pl.off}</div>
-            <div class="rounded bg-slate-900 py-1">DEF ${pl.def}</div>
-            <div class="rounded bg-slate-900 py-1">3PT ${pl.tpt}</div>
-            <div class="rounded bg-slate-900 py-1">IQ ${pl.iq}</div>
+          <div class="grid grid-cols-4 gap-1 text-[10px] text-center font-bold text-slate-300">
+            <div class="rounded bg-slate-900 py-1">OFF ${fog ? '??' : pl.off}</div>
+            <div class="rounded bg-slate-900 py-1">DEF ${fog ? '??' : pl.def}</div>
+            <div class="rounded bg-slate-900 py-1">3PT ${fog ? '??' : pl.tpt}</div>
+            <div class="rounded bg-slate-900 py-1">IQ ${fog ? '??' : pl.iq}</div>
           </div>
-          <button type="button" ${!isMyTurn ? 'disabled' : ''} onclick="openWaiverPickModal('${escHtml(pl.id)}')" class="btn-gloss keep-white w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-xs font-black text-white">Assinar / Substituir</button>
+          <button type="button" onclick="openWaiverPickModal('${escHtml(pl.id)}')" ${isMyTurn ? '' : 'disabled'}
+            class="btn-gloss keep-white w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-35 text-xs font-black text-slate-950">
+            ${isMyTurn ? 'Contratar / Substituir' : 'Aguarde sua vez'}
+          </button>
         </div>
-      `).join('') || '<div class="sm:col-span-2 text-center text-slate-400 py-10">Todos os agentes desta rodada foram escolhidos!</div>';
+      `).join('') : '<div class="text-xs text-slate-400 col-span-2 text-center py-8">Nenhum atleta restante nesta rodada.</div>';
 
-      const me = getMyTeam();
-      document.getElementById('waiverMyRoster').innerHTML = me ? toArray(me.roster).map(p => `
-        <div class="flex items-center justify-between rounded-xl bg-slate-900 border ${p.isSixth ? 'border-amber-500/50' : 'border-slate-800'} px-3 py-2 text-xs">
-          <div>
-            <span class="font-black ${p.isSixth ? 'text-amber-300' : 'text-orange-400'}">${p.isSixth ? '6º' : p.pos}</span>
-            <span class="font-bold text-white ml-1">${escHtml(p.name)}</span>
+      const myBox = document.getElementById('waiverMyRoster');
+      if (!me) {
+        myBox.innerHTML = '<div class="text-xs text-slate-400">Espectador</div>';
+      } else {
+        myBox.innerHTML = toArray(me.roster).map(p => `
+          <div class="rounded-xl bg-slate-900 border ${p.isSixth ? 'border-purple-500/50' : 'border-slate-700'} px-3 py-2 flex items-center justify-between text-xs">
+            <div>
+              <span class="font-black ${p.isSixth ? 'text-purple-300' : 'text-orange-400'}">${p.isSixth ? '6º' : p.pos}</span>
+              <span class="font-bold text-white ml-1.5">${escHtml(p.name)}</span>
+            </div>
+            <span class="font-black text-emerald-400">${p.ovr}</span>
           </div>
-          <span class="font-black text-emerald-400">${p.ovr}</span>
-        </div>
-      `).join('') : '<div class="text-xs text-slate-400">Espectador</div>';
+        `).join('');
+      }
     }
 
-    window.openWaiverPickModal = (playerId) => {
-      const pl = toArray(state.waiverPool).find(p => p.id === playerId);
+    window.openWaiverPickModal = (plId) => {
       const me = getMyTeam();
-      if (!pl || !me) return;
-      document.getElementById('waiverPickTitle').textContent = `${pl.name} (${pl.pos} ${pl.ovr})`;
+      const pl = toArray(state.waiverPool).find(p => p.id === plId);
+      if (!me || !pl) return;
+      const fog = Boolean(state.fogOfWar);
+      const hasSixth = toArray(me.roster).some(p => p.isSixth);
+      document.getElementById('waiverPickTitle').textContent = `${pl.name} (${pl.pos} ${fog ? '• ??' : pl.ovr})`;
       const starters = toArray(me.roster).filter(p => !p.isSixth);
       document.getElementById('waiverPickBody').innerHTML = `
-        <button type="button" onclick="confirmWaiverChoice('${escHtml(pl.id)}', 'SIXTH')" class="btn-gloss keep-white w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-black text-slate-950">⭐ Assinar como 6º Homem (Banco)</button>
-        <div class="text-[11px] font-bold text-slate-400 pt-2">Ou substituir um titular:</div>
+        <button type="button" onclick="confirmWaiverChoice('${escHtml(plId)}', 'SIXTH')" class="btn-gloss keep-white w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-black text-white">
+          🌟 Contratar como 6º Homem (Banco)${hasSixth ? ' — Substitui atual' : ''}
+        </button>
+        <div class="text-[11px] font-bold text-slate-400 pt-1">Ou substitua um titular do seu quinteto:</div>
         <div class="space-y-1.5">
           ${starters.map(s => `
-            <button type="button" onclick="confirmWaiverChoice('${escHtml(pl.id)}', '${escHtml(s.id)}')" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 flex justify-between items-center text-xs text-white">
-              <span>Trocar <b>${s.pos}</b> ${escHtml(s.name)}</span>
-              <span class="font-black text-slate-400">OVR ${s.ovr}</span>
+            <button type="button" onclick="confirmWaiverChoice('${escHtml(plId)}', '${escHtml(s.id)}')" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 flex justify-between text-xs font-bold text-white">
+              <span>Trocar por ${s.pos} — ${escHtml(s.name)}</span>
+              <span class="text-slate-400">OVR ${s.ovr}</span>
             </button>
           `).join('')}
         </div>
@@ -3545,198 +3995,204 @@
       document.getElementById('waiverPickModal').classList.remove('hidden');
     };
 
-    window.confirmWaiverChoice = async (waiverPlayerId, targetSlot) => {
+    window.confirmWaiverChoice = async (plId, targetSlot) => {
       closeModal('waiverPickModal');
-      await applyWaiverPick(currentUserUid, waiverPlayerId, targetSlot);
+      await applyWaiverPick(currentUserUid, plId, targetSlot);
     };
 
     window.passWaiverTurn = async () => {
-      await advanceWaiverCursor(toArray(state.teams), toArray(state.waiverPool));
+      await advanceWaiverCursor();
     };
 
-    async function executeBotWaiverPick(bot) {
-      const pool = toArray(state.waiverPool);
-      if (!pool.length) {
-        await advanceWaiverCursor(toArray(state.teams), []);
-        return;
-      }
-      const best = [...pool].sort((a, b) => b.ovr - a.ovr)[0];
-      const hasSixth = toArray(bot.roster).some(p => p.isSixth);
-      if (!hasSixth) {
-        await applyWaiverPick(bot.id, best.id, 'SIXTH');
-      } else {
-        const worst = [...toArray(bot.roster)].filter(p => !p.isSixth).sort((a, b) => a.ovr - b.ovr)[0];
-        if (worst && best.ovr > worst.ovr) await applyWaiverPick(bot.id, best.id, worst.id);
-        else await advanceWaiverCursor(toArray(state.teams), pool);
-      }
-    }
-
-    async function applyWaiverPick(teamId, waiverPlayerId, targetSlot) {
+    async function applyWaiverPick(teamId, plId, targetSlot) {
       const teams = toArray(state.teams).map(t => ({ ...t, roster: [...toArray(t.roster)] }));
-      const team = teams.find(t => t.id === teamId);
       const pool = toArray(state.waiverPool);
-      const pl = pool.find(p => p.id === waiverPlayerId);
-      if (!team || !pl) return;
+      const team = teams.find(t => t.id === teamId);
+      const pIdx = pool.findIndex(p => p.id === plId);
+      if (!team || pIdx === -1) return;
+      const [picked] = pool.splice(pIdx, 1);
 
       if (targetSlot === 'SIXTH') {
         team.roster = team.roster.filter(p => !p.isSixth);
-        team.roster.push({ ...pl, isSixth: true, paid: 0 });
+        team.roster.push({ ...picked, isSixth: true, paid: 0 });
       } else {
-        team.roster = team.roster.filter(p => p.id !== targetSlot);
-        team.roster.push({ ...pl, isSixth: false, paid: 0 });
-      }
-      const nextPool = pool.filter(p => p.id !== waiverPlayerId);
-      playSfx('bid');
-      await advanceWaiverCursor(teams, nextPool);
-    }
-
-    async function advanceWaiverCursor(teams, nextPool) {
-      const order = toArray(state.waiverOrder);
-      let round = state.waiverRound || 1;
-      let turnIdx = (state.waiverTurnIdx || 0) + 1;
-      let stock = toArray(state.waiverStock);
-      let curPool = nextPool;
-
-      if (turnIdx >= order.length || curPool.length === 0) {
-        if (round < WAIVER_ROUNDS && stock.length > 0) {
-          round++;
-          turnIdx = 0;
-          curPool = stock.slice(0, WAIVER_ITEMS_PER_ROUND);
-          stock = stock.slice(WAIVER_ITEMS_PER_ROUND);
-        } else {
-          await transitionToStrategy(teams);
-          return;
-        }
+        const sIdx = team.roster.findIndex(p => p.id === targetSlot);
+        if (sIdx !== -1) team.roster.splice(sIdx, 1, { ...picked, isSixth: false, paid: 0 });
+        else team.roster.push({ ...picked, isSixth: false, paid: 0 });
       }
 
       const patch = {
         teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams,
-        waiverRound: round,
-        waiverTurnIdx: turnIdx,
-        waiverPool: curPool,
-        waiverStock: stock
+        waiverPool: pool
       };
+      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+      else state = { ...state, ...patch };
+      playSfx('bid');
+      await advanceWaiverCursor();
+    }
+
+    async function advanceWaiverCursor() {
+      const order = toArray(state.waiverOrder);
+      let nextTurn = state.waiverTurnIdx + 1;
+      let nextRound = state.waiverRound;
+      let pool = toArray(state.waiverPool);
+      let stock = toArray(state.waiverStock);
+
+      if (nextTurn >= order.length || pool.length === 0) {
+        if (nextRound >= WAIVER_ROUNDS) {
+          await advanceFromWaivers();
+          return;
+        }
+        nextRound += 1;
+        nextTurn = 0;
+        const fresh = stock.slice(0, WAIVER_ITEMS_PER_ROUND);
+        stock = stock.slice(WAIVER_ITEMS_PER_ROUND);
+        pool = fresh.length ? fresh : pool;
+      }
+
+      const patch = { waiverRound: nextRound, waiverTurnIdx: nextTurn, waiverPool: pool, waiverStock: stock };
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
       else { state = { ...state, ...patch }; renderWaivers(); scheduleBotAction(); }
     }
 
+    function executeBotWaiverPick(botTeam) {
+      const pool = toArray(state.waiverPool);
+      if (!pool.length) { advanceWaiverCursor(); return; }
+      const best = [...pool].sort((a, b) => b.ovr - a.ovr)[0];
+      const hasSixth = toArray(botTeam.roster).some(p => p.isSixth);
+      if (!hasSixth) {
+        applyWaiverPick(botTeam.id, best.id, 'SIXTH');
+        return;
+      }
+      const samePos = toArray(botTeam.roster).find(p => !p.isSixth && p.pos === best.pos);
+      if (samePos && best.ovr > samePos.ovr + 1) {
+        applyWaiverPick(botTeam.id, best.id, samePos.id);
+      } else {
+        const curSixth = toArray(botTeam.roster).find(p => p.isSixth);
+        if (curSixth && best.ovr > curSixth.ovr + 1) applyWaiverPick(botTeam.id, best.id, 'SIXTH');
+        else advanceWaiverCursor();
+      }
+    }
+
     window.advanceFromWaivers = async () => {
-      if (!isHostOrAdminInteract()) return;
-      await transitionToStrategy(toArray(state.teams));
+      if (!isHostOrAdminInteract() && state.phase === 'waivers' && state.waiverRound <= WAIVER_ROUNDS && state.waiverTurnIdx < toArray(state.waiverOrder).length && toArray(state.waiverPool).length > 0) return;
+      const patch = { phase: 'strategy', strategyReadyIds: [], timer: 60 };
+      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+      else { state = { ...state, ...patch }; renderAll(); startPhaseTimers(); }
     };
 
     /* =======================================================
-       14. STRATEGY PHASE (Lineup, Chemistry, Counter System)
+       14. STRATEGY PHASE (Fixed Duplicate Slot Bug + Strict Fog of War)
        ======================================================= */
-    async function transitionToStrategy(teams) {
-      const patch = {
-        phase: 'strategy',
-        teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams,
-        strategyReadyIds: [],
-        timer: 60
-      };
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
-      else { state = { ...state, ...patch }; renderAll(); startPhaseTimers(); }
-      showToast('Repescagem finalizada! Monte sua tática.', 'success');
+    function calcTeamBaseOvr(team) {
+      const ros = toArray(team?.roster);
+      if (!ros.length) return 70;
+      const starters = ros.filter(p => !p.isSixth).slice(0, 5);
+      const sixth = ros.find(p => p.isSixth);
+      const avg = starters.reduce((s, p) => s + (p.ovr || 75), 0) / Math.max(1, starters.length);
+      const bonus = sixth ? Math.max(0, (sixth.ovr - 78) * 0.16) : 0;
+      return Math.round(avg + bonus);
     }
 
     function calcTeamChemistry(team) {
-      const ros = toArray(team?.roster);
-      if (ros.length < 2) return 50;
-      let chem = 65;
-      const leagues = new Set(ros.map(p => p.league));
-      if (leagues.size === 1) chem += 15;
-      const hasMaestro = ros.some(p => (p.iq || 80) >= 90);
-      const hasSniper = ros.some(p => (p.tpt || 75) >= 87);
-      const hasAnchor = ros.some(p => (p.def || 75) >= 88);
-      if (hasMaestro) chem += 7;
-      if (hasSniper) chem += 7;
-      if (hasAnchor) chem += 6;
-      if (team?.tactic === 'balanced') chem += 6;
-      return Math.min(100, chem);
-    }
-
-    function calcTeamBaseOvr(team) {
       const starters = toArray(team?.roster).filter(p => !p.isSixth);
-      if (!starters.length) return 70;
-      const avg = starters.reduce((s, p) => s + (p.ovr || 75), 0) / starters.length;
-      const sixth = toArray(team?.roster).find(p => p.isSixth);
-      const sixthBoost = sixth ? Math.max(0, (sixth.ovr - 75) * 0.16) : 0;
-      const chemBoost = (calcTeamChemistry(team) - 65) * 0.08;
-      return Math.round(avg + sixthBoost + chemBoost);
+      const uniquePos = new Set(starters.map(p => p.pos)).size;
+      const sameLeagueCounts = {};
+      starters.forEach(p => { sameLeagueCounts[p.team] = (sameLeagueCounts[p.team] || 0) + 1; });
+      const duoBonus = Object.values(sameLeagueCounts).some(c => c >= 2) ? 4 : 0;
+      return Math.min(100, 72 + uniquePos * 4 + duoBonus);
     }
 
     function renderStrategy() {
       const me = getMyTeam();
-      document.getElementById('strategyTimerBox').textContent = `${state.timer}s`;
-      document.getElementById('strategyPlusBtn').classList.toggle('hidden', !isHostOrAdminInteract());
-      document.getElementById('strategyStartLeagueBtn').classList.toggle('hidden', !isHostOrAdminInteract());
+      const host = isHostOrAdminInteract();
+      const fog = Boolean(state.fogOfWar);
+
+      document.getElementById('strategyFogBadge').classList.toggle('hidden', !fog);
+      updateTimerBoxesOnly();
+      document.getElementById('strategyPlusBtn').classList.toggle('hidden', !host);
+      document.getElementById('strategyStartLeagueBtn').classList.toggle('hidden', !host);
 
       if (!me) {
-        document.getElementById('strategyCourtBox').innerHTML = '<div class="text-center text-slate-300 py-8">👀 Modo espectador — aguardando início da liga.</div>';
+        document.getElementById('strategyCourtBox').innerHTML = '<div class="text-xs text-slate-300 text-center py-6">Espectador</div>';
         return;
       }
 
       const ros = toArray(me.roster);
-      const starters = ros.filter(p => !p.isSixth);
+      const startersRaw = ros.filter(p => !p.isSixth);
       const sixth = ros.find(p => p.isSixth);
-      const power = calcTeamBaseOvr(me);
+      const ovr = calcTeamBaseOvr(me);
       const chem = calcTeamChemistry(me);
-      const offAvg = starters.length ? Math.round(starters.reduce((s, p) => s + p.off, 0) / starters.length) : 0;
-      const defAvg = starters.length ? Math.round(starters.reduce((s, p) => s + p.def, 0) / starters.length) : 0;
 
-      document.getElementById('strategyPowerBadge').textContent = `Power OVR ${power}`;
+      document.getElementById('strategyPowerBadge').textContent = `OVR ${ovr} • Química ${chem}%`;
+
+      // Assign starters to court slots WITHOUT duplicating players when positions overlap!
+      const usedIds = new Set();
+      const slotMap = {};
+      POSITIONS.forEach(pos => {
+        const match = startersRaw.find(s => s.pos === pos && !usedIds.has(s.id));
+        if (match) {
+          slotMap[pos] = match;
+          usedIds.add(match.id);
+        }
+      });
+      const leftover = startersRaw.filter(s => !usedIds.has(s.id));
+      POSITIONS.forEach(pos => {
+        if (!slotMap[pos] && leftover.length > 0) {
+          slotMap[pos] = leftover.shift();
+        }
+      });
+
       document.getElementById('strategyCourtBox').innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 relative z-10">
           ${POSITIONS.map(pos => {
-            const p = starters.find(s => s.pos === pos) || starters.shift();
-            if (!p) return `<div class="rounded-2xl bg-slate-900/70 border border-dashed border-slate-700 p-3 text-center text-xs text-slate-500">${pos}</div>`;
+            const p = slotMap[pos];
+            if (!p) return `<div class="rounded-2xl bg-slate-950/70 border border-dashed border-slate-700 p-3 text-center text-xs text-slate-500">${pos}</div>`;
+            const outOfPos = p.pos !== pos;
             return `
-              <div class="rounded-2xl bg-slate-950/90 border border-amber-500/40 p-2.5 text-center space-y-1">
-                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-orange-500 text-slate-950">${pos}</span>
-                <div class="text-[11px] font-black text-white leading-tight truncate">${escHtml(p.name)}</div>
-                <div class="font-display text-xl font-bold text-emerald-400 leading-none">${p.ovr}</div>
-                ${sixth ? `<button type="button" onclick="swapStarterWithSixth('${escHtml(p.id)}')" class="w-full mt-1 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/30 text-[9px] font-bold text-amber-300">⇄ 6º</button>` : ''}
+              <div class="rounded-2xl bg-slate-900/95 border ${outOfPos ? 'border-amber-500/60' : 'border-orange-500/40'} p-2.5 text-center space-y-1">
+                <div class="text-[10px] font-black ${outOfPos ? 'text-amber-300' : 'text-orange-400'}">${pos}${outOfPos ? ` (${p.pos})` : ''}</div>
+                <div class="text-[11px] font-black text-white truncate">${escHtml(p.name)}</div>
+                <div class="text-xs font-extrabold text-emerald-400">OVR ${p.ovr}</div>
+                ${sixth ? `<button type="button" onclick="swapStarterWithSixth('${escHtml(p.id)}')" class="mt-1 w-full text-[9px] font-black py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 text-purple-200">Trocar c/ 6º</button>` : ''}
               </div>
             `;
           }).join('')}
         </div>
-        <div class="mt-3 pt-3 border-t border-amber-700/30 flex items-center justify-between gap-2 text-xs">
-          <span class="font-black text-amber-300">⭐ 6º Homem:</span>
-          <span class="font-bold text-white">${sixth ? `${escHtml(sixth.name)} (${sixth.pos} • OVR ${sixth.ovr})` : 'Não contratado'}</span>
-        </div>
+        ${sixth ? `
+          <div class="mt-3 rounded-2xl bg-purple-950/50 border border-purple-500/40 p-2.5 flex items-center justify-between text-xs">
+            <span><b class="text-purple-300">🌟 6º Homem (Banco):</b> <span class="font-bold text-white">${escHtml(sixth.name)}</span> (${sixth.pos})</span>
+            <span class="font-black text-emerald-400">OVR ${sixth.ovr}</span>
+          </div>
+        ` : '<div class="mt-3 text-[11px] text-slate-400 text-center">Nenhum 6º Homem no banco.</div>'}
       `;
 
+      const avgOff = Math.round(startersRaw.reduce((s, p) => s + p.off, 0) / Math.max(1, startersRaw.length));
+      const avgDef = Math.round(startersRaw.reduce((s, p) => s + p.def, 0) / Math.max(1, startersRaw.length));
+      const avg3pt = Math.round(startersRaw.reduce((s, p) => s + p.tpt, 0) / Math.max(1, startersRaw.length));
       document.getElementById('strategyMetricsRow').innerHTML = `
-        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400 font-bold">ATAQUE</div><div class="font-display text-2xl text-orange-400">${offAvg}</div></div>
-        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400 font-bold">DEFESA</div><div class="font-display text-2xl text-sky-400">${defAvg}</div></div>
-        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5"><div class="text-[10px] text-slate-400 font-bold">QUÍMICA</div><div class="font-display text-2xl text-emerald-400">${chem}%</div></div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2"><div class="text-[10px] font-bold text-slate-400">ATAQUE</div><div class="font-display text-xl text-orange-400">${avgOff}</div></div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2"><div class="text-[10px] font-bold text-slate-400">DEFESA</div><div class="font-display text-xl text-sky-400">${avgDef}</div></div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2"><div class="text-[10px] font-bold text-slate-400">3 PONTOS</div><div class="font-display text-xl text-emerald-400">${avg3pt}</div></div>
       `;
 
-      document.getElementById('strategyTacticsGrid').innerHTML = TACTICS.map(tac => {
-        const active = (me.tactic || 'balanced') === tac.id;
-        return `
-          <button type="button" onclick="selectMyTactic('${tac.id}')" class="rounded-2xl p-3 text-left border transition ${active ? 'bg-orange-500/20 border-orange-500 text-white' : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'}">
-            <div class="text-xs font-black">${tac.icon} ${tac.name}</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">${tac.desc}</div>
-          </button>
-        `;
-      }).join('');
+      const myTac = me.tactic || 'balanced';
+      document.getElementById('strategyTacticsGrid').innerHTML = TACTICS.map(t => `
+        <button type="button" onclick="selectMyTactic('${t.id}')" class="rounded-2xl p-2.5 text-left border transition ${myTac === t.id ? 'bg-orange-500/20 border-orange-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600'}">
+          <div class="text-xs font-black">${t.icon} ${t.name}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${t.desc}</div>
+        </button>
+      `).join('');
 
-      const rivals = toArray(state.teams).filter(t => t.id !== me.id).sort((a, b) => calcTeamBaseOvr(b) - calcTeamBaseOvr(a)).slice(0, 3);
+      const rivals = toArray(state.teams).filter(t => t.id !== currentUserUid);
       document.getElementById('strategyScoutList').innerHTML = rivals.map(r => {
-        const tac = TACTICS.find(x => x.id === r.tactic) || TACTICS[5];
-        const counter = TACTICS.find(x => TACTIC_COUNTER_MAP[x.id] === tac.id);
-        return `<div>• <b>${escHtml(r.emoji)} ${escHtml(r.name)}</b> (OVR ${calcTeamBaseOvr(r)}) usa <b class="text-amber-300">${tac.name}</b>${counter ? ` → counter: <b class="text-emerald-400">${counter.name}</b>` : ''}</div>`;
+        const tac = TACTICS.find(t => t.id === (r.tactic || 'balanced')) || TACTICS[5];
+        return `<div class="flex justify-between gap-2"><span>${escHtml(r.emoji)} ${escHtml(r.name)} (${fog ? '<span class="text-cyan-300">OVR ??</span>' : `OVR ${calcTeamBaseOvr(r)}`})</span><span class="text-amber-300 font-bold shrink-0">${tac.icon} ${tac.name}</span></div>`;
       }).join('');
-
-      const ready = toArray(state.strategyReadyIds).includes(me.id);
-      const btn = document.getElementById('confirmStrategyBtn');
-      btn.textContent = ready ? '✅ Tática Confirmada (Aguardando...)' : '✅ Confirmar Tática & Pronto';
     }
 
     window.swapStarterWithSixth = async (starterId) => {
-      const teams = toArray(state.teams).map(t => ({ ...t, roster: [...toArray(t.roster)] }));
+      const teams = toArray(state.teams).map(t => ({ ...t, roster: toArray(t.roster).map(p => ({ ...p })) }));
       const me = teams.find(t => t.id === currentUserUid);
       if (!me) return;
       const s = me.roster.find(p => p.id === starterId);
@@ -3744,68 +4200,132 @@
       if (!s || !b) return;
       s.isSixth = true;
       b.isSixth = false;
-      if (gameMode === 'online' && roomCode) {
-        await dbUpdateRoom(roomCode, { teams: isCloudConnected ? teamsToMap(teams) : teams });
-      } else {
-        state.teams = teams;
-        renderStrategy();
-      }
+      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { teams: isCloudConnected ? teamsToMap(teams) : teams });
+      else { state.teams = teams; renderStrategy(); }
       playSfx('bid');
     };
 
-    window.selectMyTactic = async (tacticId) => {
-      const teams = toArray(state.teams).map(t => t.id === currentUserUid ? { ...t, tactic: tacticId } : t);
-      if (gameMode === 'online' && roomCode) {
-        await dbUpdateRoom(roomCode, { teams: isCloudConnected ? teamsToMap(teams) : teams });
-      } else {
-        state.teams = teams;
-        renderStrategy();
-      }
-      playSfx('bid');
+    window.selectMyTactic = async (tacId) => {
+      const teams = toArray(state.teams).map(t => t.id === currentUserUid ? { ...t, tactic: tacId } : t);
+      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { teams: isCloudConnected ? teamsToMap(teams) : teams });
+      else { state.teams = teams; renderStrategy(); }
     };
 
     window.confirmMyStrategy = async () => {
       const ready = [...new Set([...toArray(state.strategyReadyIds), currentUserUid])];
-      const humans = toArray(state.teams).filter(t => !t.isBot);
       if (gameMode === 'online' && roomCode) {
         await dbUpdateRoom(roomCode, { strategyReadyIds: ready });
+        const humans = toArray(state.teams).filter(t => !t.isBot);
+        if (isHostOrAdminInteract() && humans.every(h => ready.includes(h.id))) {
+          await startLeaguePhase();
+        } else {
+          showToast('Tática confirmada! Aguardando demais GMs...', 'success');
+        }
       } else {
         state.strategyReadyIds = ready;
-      }
-      if (isHostOrAdminInteract() && humans.every(h => ready.includes(h.id))) {
         await startLeaguePhase();
-      } else {
-        renderStrategy();
       }
     };
 
     /* =======================================================
-       15. LEAGUE & PLAYOFFS (Direct Final for <4 teams / X1!)
+       15. LEAGUE, PLAYOFFS (Circle Round-Robin + Box Scores + PNG Export)
        ======================================================= */
     function buildSchedule(teams) {
-      const arr = toArray(teams);
-      const schedule = [];
-      let round = 1;
-      const passes = arr.length === 2 ? 4 : (arr.length <= 4 ? 2 : 1);
-      for (let p = 0; p < passes; p++) {
-        for (let i = 0; i < arr.length; i++) {
-          for (let j = i + 1; j < arr.length; j++) {
-            const swap = p % 2 === 1;
-            schedule.push({
-              id: `gm_${schedule.length + 1}`,
-              round: arr.length === 2 ? p + 1 : round++,
-              homeId: swap ? arr[j].id : arr[i].id,
-              awayId: swap ? arr[i].id : arr[j].id,
-              homeScore: null,
-              awayScore: null,
-              ot: false,
-              played: false,
-              boxScore: null
+      const arr = [...teams];
+      const matches = [];
+      let mid = 1;
+
+      if (arr.length === 2) {
+        for (let p = 0; p < 4; p++) {
+          matches.push({
+            id: `g_${mid++}`,
+            round: p + 1,
+            homeId: p % 2 === 0 ? arr[0].id : arr[1].id,
+            awayId: p % 2 === 0 ? arr[1].id : arr[0].id,
+            played: false
+          });
+        }
+        return matches;
+      }
+
+      // Circle / Berger Round-Robin so multiple games play per round!
+      const list = arr.map(t => t.id);
+      if (list.length % 2 === 1) list.push('BYE');
+      const n = list.length;
+      const numRounds = n - 1;
+      for (let r = 0; r < numRounds; r++) {
+        for (let i = 0; i < n / 2; i++) {
+          const home = list[i];
+          const away = list[n - 1 - i];
+          if (home !== 'BYE' && away !== 'BYE') {
+            matches.push({
+              id: `g_${mid++}`,
+              round: r + 1,
+              homeId: r % 2 === 0 ? home : away,
+              awayId: r % 2 === 0 ? away : home,
+              played: false
             });
           }
         }
+        const fixed = list[0];
+        const rotated = [fixed, list[n - 1], ...list.slice(1, n - 1)];
+        for (let k = 0; k < n; k++) list[k] = rotated[k];
       }
-      return schedule;
+      return matches;
+    }
+
+    function simulateMatchScores(home, away, allowOT = true) {
+      const hOvr = calcTeamBaseOvr(home);
+      const aOvr = calcTeamBaseOvr(away);
+      const hChem = (calcTeamChemistry(home) - 85) * 0.14;
+      const aChem = (calcTeamChemistry(away) - 85) * 0.14;
+
+      const hTac = home.tactic || 'balanced';
+      const aTac = away.tactic || 'balanced';
+      const hCounter = TACTIC_COUNTER_MAP[hTac] === aTac ? 3.5 : (hTac === 'balanced' ? 1.5 : 0);
+      const aCounter = TACTIC_COUNTER_MAP[aTac] === hTac ? 3.5 : (aTac === 'balanced' ? 1.5 : 0);
+
+      let hs = Math.round(98 + (hOvr - 80) * 1.4 + hChem + hCounter + (Math.random() * 18 - 8));
+      let as = Math.round(98 + (aOvr - 80) * 1.4 + aChem + aCounter + (Math.random() * 18 - 8));
+      let ot = false;
+      if (allowOT && hs === as) {
+        ot = true;
+        if (Math.random() < 0.5) hs += 4 + Math.floor(Math.random() * 5);
+        else as += 4 + Math.floor(Math.random() * 5);
+      }
+
+      const buildLine = (team, total) => {
+        const players = toArray(team.roster).slice(0, 6);
+        const weights = players.map(p => Math.max(10, p.off * (p.isSixth ? 0.6 : 1)));
+        const wSum = weights.reduce((a, b) => a + b, 0) || 1;
+        let remain = total;
+        const lines = players.map((p, i) => {
+          let pts;
+          if (i === players.length - 1) {
+            pts = Math.max(2, remain);
+          } else {
+            const share = Math.round(total * (weights[i] / wSum)) + Math.floor(Math.random() * 5) - 2;
+            const minReserve = Math.max(0, (players.length - 1 - i) * 2);
+            pts = Math.max(2, Math.min(remain - minReserve, share));
+          }
+          remain -= pts;
+          const reb = Math.max(1, Math.round((p.def / 18) + (p.pos === 'C' || p.pos === 'PF' ? 4 : 1) + Math.random() * 3));
+          const ast = Math.max(0, Math.round((p.iq / 20) + (p.pos === 'PG' ? 4 : 0) + Math.random() * 3));
+          return { name: p.name, pos: p.isSixth ? '6º' : p.pos, pts, reb, ast };
+        });
+        // Fix rounding diff if total drifted slightly from last player clamp
+        const sumPts = lines.reduce((s, l) => s + l.pts, 0);
+        if (sumPts !== total && lines.length > 0) {
+          lines[0].pts = Math.max(2, lines[0].pts + (total - sumPts));
+        }
+        return lines;
+      };
+
+      const hLines = buildLine(home, hs);
+      const aLines = buildLine(away, as);
+      const mvp = [...hLines, ...aLines].sort((a, b) => (b.pts + b.reb + b.ast) - (a.pts + a.reb + a.ast))[0];
+
+      return { homeScore: hs, awayScore: as, ot, boxScore: { homeName: home.name, awayName: away.name, hLines, aLines, mvp } };
     }
 
     window.startLeaguePhase = async () => {
@@ -3820,310 +4340,253 @@
       };
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
       else { state = { ...state, ...patch }; renderAll(); stopAllTimers(); }
-      playSfx('sold');
+      playSfx('score');
     };
 
-    function simulateMatchScores(home, away, mustHaveWinner = false) {
-      const hBase = calcTeamBaseOvr(home);
-      const aBase = calcTeamBaseOvr(away);
-      let hMod = 1.5; // home court
-      let aMod = 0;
-
-      // Counter system bonus
-      if (TACTIC_COUNTER_MAP[home?.tactic] === away?.tactic) hMod += 4.5;
-      if (TACTIC_COUNTER_MAP[away?.tactic] === home?.tactic) aMod += 4.5;
-
-      const paceFactor = (home?.tactic === 'pace' || away?.tactic === 'pace') ? 8 : 0;
-      let hScore = Math.round(92 + paceFactor + (hBase - aBase) * 0.9 + hMod + (Math.random() * 20 - 10));
-      let aScore = Math.round(92 + paceFactor + (aBase - hBase) * 0.9 + aMod + (Math.random() * 20 - 10));
-      let ot = false;
-      if (hScore === aScore && mustHaveWinner) {
-        ot = true;
-        const hOt = 8 + Math.floor(Math.random() * 8);
-        const aOt = 8 + Math.floor(Math.random() * 8);
-        hScore += hOt;
-        aScore += aOt === hOt ? aOt - 1 : aOt;
-      } else if (hScore === aScore) {
-        hScore += 1;
-      }
-
-      // Build lightweight Box Score + play-by-play highlights
-      const buildLine = (team, ptsTotal) => {
-        const ros = toArray(team?.roster);
-        if (!ros.length) return [];
-        const weights = ros.map(p => (p.isSixth ? 0.65 : 1) * (0.7 + (p.off || 75) / 100));
-        const wSum = weights.reduce((a, b) => a + b, 0) || 1;
-        let remain = ptsTotal;
-        return ros.map((p, idx) => {
-          const isLast = idx === ros.length - 1;
-          const pts = isLast ? Math.max(0, remain) : Math.max(4, Math.round(ptsTotal * (weights[idx] / wSum) + (Math.random() * 6 - 3)));
-          remain -= pts;
-          return {
-            name: p.name,
-            pos: p.isSixth ? '6º' : p.pos,
-            pts,
-            reb: Math.max(1, Math.round((p.pos === 'C' || p.pos === 'PF' ? 9 : 4) + Math.random() * 5)),
-            ast: Math.max(0, Math.round((p.pos === 'PG' ? 8 : 3) + Math.random() * 4))
-          };
-        });
-      };
-
-      const hLines = buildLine(home, hScore);
-      const aLines = buildLine(away, aScore);
-      const allLines = [...hLines.map(x => ({ ...x, team: home?.name })), ...aLines.map(x => ({ ...x, team: away?.name }))];
-      const mvp = allLines.sort((a, b) => (b.pts + b.reb * 0.8 + b.ast) - (a.pts + a.reb * 0.8 + a.ast))[0] || null;
-
-      return {
-        hScore, aScore, ot,
-        boxScore: { homeName: home?.name, awayName: away?.name, hLines, aLines, mvp }
-      };
+    function applyMatchToTeams(teams, match, sim) {
+      const h = teams.find(t => t.id === match.homeId);
+      const a = teams.find(t => t.id === match.awayId);
+      if (!h || !a) return;
+      h.pf += sim.homeScore; h.pa += sim.awayScore;
+      a.pf += sim.awayScore; a.pa += sim.homeScore;
+      if (sim.homeScore > sim.awayScore) { h.wins++; a.losses++; }
+      else { a.wins++; h.losses++; }
     }
 
-    function recomputeStandings() {
-      const map = {};
-      toArray(state.teams).forEach(t => {
-        map[t.id] = { team: t, w: 0, l: 0, pf: 0, pa: 0 };
-      });
-      toArray(state.schedule).filter(m => m.played).forEach(m => {
-        const h = map[m.homeId];
-        const a = map[m.awayId];
-        if (!h || !a) return;
-        h.pf += m.homeScore; h.pa += m.awayScore;
-        a.pf += m.awayScore; a.pa += m.homeScore;
-        if (m.homeScore > m.awayScore) { h.w++; a.l++; }
-        else { a.w++; h.l++; }
-      });
-      return Object.values(map).sort((x, y) => (y.w - x.w) || ((y.pf - y.pa) - (x.pf - x.pa)));
+    function getStandingsRows() {
+      return toArray(state.teams).map(t => ({
+        team: t,
+        wins: t.wins || 0,
+        losses: t.losses || 0,
+        diff: (t.pf || 0) - (t.pa || 0),
+        ovr: calcTeamBaseOvr(t)
+      })).sort((a, b) => b.wins - a.wins || b.diff - a.diff || b.ovr - a.ovr);
     }
 
     window.simNextRegularRound = async () => {
-      const sched = [...toArray(state.schedule)];
-      const next = sched.find(m => !m.played);
-      if (!next) return;
-      const targetRound = next.round;
-      const updated = sched.map(m => {
-        if (!m.played && m.round === targetRound) {
-          const sim = simulateMatchScores(getTeamById(m.homeId), getTeamById(m.awayId), true);
-          return { ...m, homeScore: sim.hScore, awayScore: sim.aScore, ot: sim.ot, played: true, boxScore: sim.boxScore };
-        }
-        return m;
+      if (!isHostOrAdminInteract()) {
+        showToast('Apenas o Host pode simular a rodada na sala online.', 'info');
+        return;
+      }
+      const teams = toArray(state.teams).map(t => ({ ...t }));
+      const sched = toArray(state.schedule).map(m => ({ ...m }));
+      const pending = sched.filter(m => !m.played);
+      if (!pending.length) { showToast('Fase regular encerrada! Avance nos Playoffs.', 'info'); return; }
+      const nextRound = Math.min(...pending.map(m => m.round));
+      pending.filter(m => m.round === nextRound).forEach(m => {
+        const sim = simulateMatchScores(teams.find(t => t.id === m.homeId), teams.find(t => t.id === m.awayId), true);
+        Object.assign(m, sim, { played: true });
+        applyMatchToTeams(teams, m, sim);
       });
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { schedule: updated });
-      else { state.schedule = updated; renderLeague(); }
+      const patch = { teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams, schedule: sched };
+      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+      else { state = { ...state, ...patch }; renderLeague(); }
       playSfx('score');
     };
 
     window.simAllRegularSeason = async () => {
-      const updated = toArray(state.schedule).map(m => {
-        if (m.played) return m;
-        const sim = simulateMatchScores(getTeamById(m.homeId), getTeamById(m.awayId), true);
-        return { ...m, homeScore: sim.hScore, awayScore: sim.aScore, ot: sim.ot, played: true, boxScore: sim.boxScore };
+      if (!isHostOrAdminInteract()) {
+        showToast('Apenas o Host pode simular a temporada na sala online.', 'info');
+        return;
+      }
+      const teams = toArray(state.teams).map(t => ({ ...t }));
+      const sched = toArray(state.schedule).map(m => ({ ...m }));
+      sched.filter(m => !m.played).forEach(m => {
+        const sim = simulateMatchScores(teams.find(t => t.id === m.homeId), teams.find(t => t.id === m.awayId), true);
+        Object.assign(m, sim, { played: true });
+        applyMatchToTeams(teams, m, sim);
       });
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { schedule: updated });
-      else { state.schedule = updated; renderLeague(); }
-      playSfx('score');
+      const patch = { teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams, schedule: sched };
+      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+      else { state = { ...state, ...patch }; renderLeague(); }
+      playSfx('sold');
     };
 
     window.advancePlayoffsAction = async () => {
-      const po = { ...(state.playoffs || { semis: [], finalSeries: [], champion: null }) };
-      const semis = [...toArray(po.semis)];
-      const finals = [...toArray(po.finalSeries)];
-      const totalTeamsCount = toArray(state.teams).length;
-      let t1 = null;
-      let t2 = null;
-
-      if (totalTeamsCount < 4) {
-        // X1 (2 times) ou 3 times avançam direto para a Grande Final (Top 2)
-        const top2 = recomputeStandings().slice(0, 2).map(s => s.team);
-        if (top2.length < 2) return;
-        t1 = top2[0];
-        t2 = top2[1];
-      } else {
-        if (!semis.length) {
-          const top4 = recomputeStandings().slice(0, 4).map(s => s.team);
-          if (top4.length < 4) return;
-          po.semis = [
-            { id: 'sf_1', stage: 'Semifinal 1', homeId: top4[0].id, awayId: top4[3].id, homeScore: null, awayScore: null, played: false, boxScore: null },
-            { id: 'sf_2', stage: 'Semifinal 2', homeId: top4[1].id, awayId: top4[2].id, homeScore: null, awayScore: null, played: false, boxScore: null }
-          ];
-          if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { playoffs: po });
-          else { state.playoffs = po; renderLeague(); }
-          return;
-        }
-
-        if (semis.some(s => !s.played)) {
-          po.semis = semis.map(s => {
-            if (s.played) return s;
-            const sim = simulateMatchScores(getTeamById(s.homeId), getTeamById(s.awayId), true);
-            return { ...s, homeScore: sim.hScore, awayScore: sim.aScore, ot: sim.ot, played: true, boxScore: sim.boxScore };
-          });
-          if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { playoffs: po });
-          else { state.playoffs = po; renderLeague(); }
-          playSfx('score');
-          return;
-        }
-
-        const w1 = semis[0].homeScore > semis[0].awayScore ? semis[0].homeId : semis[0].awayId;
-        const w2 = semis[1].homeScore > semis[1].awayScore ? semis[1].homeId : semis[1].awayId;
-        t1 = getTeamById(w1);
-        t2 = getTeamById(w2);
+      if (!isHostOrAdminInteract()) {
+        showToast('Apenas o Host pode avançar os Playoffs na sala online.', 'info');
+        return;
       }
+      const teams = toArray(state.teams);
+      const po = JSON.parse(JSON.stringify(state.playoffs || { semis: [], finalSeries: [], champion: null }));
+      if (po.champion) return;
 
-      const gameNum = finals.length + 1;
-      const winsNeeded = state.bo3Finals ? 2 : 1;
-      const home = gameNum % 2 === 1 ? t1 : t2;
-      const away = gameNum % 2 === 1 ? t2 : t1;
-      const sim = simulateMatchScores(home, away, true);
-      finals.push({
-        id: `fin_${gameNum}`,
-        stage: `Final — Jogo ${gameNum}`,
-        homeId: home.id, awayId: away.id,
-        homeScore: sim.hScore, awayScore: sim.aScore,
-        ot: sim.ot, played: true, boxScore: sim.boxScore
-      });
-      po.finalSeries = finals;
+      const standings = getStandingsRows();
+      const totalTeamsCount = teams.length;
 
-      const t1Wins = finals.filter(g => (g.homeId === t1.id && g.homeScore > g.awayScore) || (g.awayId === t1.id && g.awayScore > g.homeScore)).length;
-      const t2Wins = finals.length - t1Wins;
-      if (t1Wins >= winsNeeded || t2Wins >= winsNeeded) {
-        const champ = t1Wins >= winsNeeded ? t1 : t2;
-        po.champion = {
-          id: champ.id,
-          name: champ.name,
-          emoji: champ.emoji,
-          mvp: sim.boxScore?.mvp?.name || toArray(champ.roster)[0]?.name || 'MVP',
-          league: state.league || 'NBA',
-          scoreSummary: `${Math.max(t1Wins, t2Wins)}-${Math.min(t1Wins, t2Wins)}`
-        };
-        recordChampionToHall(po.champion);
-        playSfx('sold');
+      if (totalTeamsCount >= 4 && toArray(po.semis).length === 0) {
+        const [s1, s2, s3, s4] = standings.slice(0, 4).map(r => r.team);
+        const m1 = { id: 'sf1', label: 'Semifinal 1', homeId: s1.id, awayId: s4.id, ...simulateMatchScores(s1, s4, true), played: true };
+        const m2 = { id: 'sf2', label: 'Semifinal 2', homeId: s2.id, awayId: s3.id, ...simulateMatchScores(s2, s3, true), played: true };
+        po.semis = [m1, m2];
       } else {
-        playSfx('score');
+        let f1, f2;
+        if (totalTeamsCount >= 4) {
+          const w1 = po.semis[0].homeScore > po.semis[0].awayScore ? po.semis[0].homeId : po.semis[0].awayId;
+          const w2 = po.semis[1].homeScore > po.semis[1].awayScore ? po.semis[1].homeId : po.semis[1].awayId;
+          f1 = getTeamById(w1);
+          f2 = getTeamById(w2);
+        } else {
+          f1 = standings[0].team;
+          f2 = standings[1].team;
+        }
+        const series = toArray(po.finalSeries);
+        const gameNum = series.length + 1;
+        const sim = simulateMatchScores(f1, f2, true);
+        series.push({ id: `fin_${gameNum}`, label: `Final — Jogo ${gameNum}`, homeId: f1.id, awayId: f2.id, ...sim, played: true });
+        po.finalSeries = series;
+
+        const winsNeeded = state.bo3Finals ? 2 : 1;
+        const f1Wins = series.filter(g => g.homeScore > g.awayScore).length;
+        const f2Wins = series.filter(g => g.awayScore > g.homeScore).length;
+        if (f1Wins >= winsNeeded || f2Wins >= winsNeeded) {
+          const champ = f1Wins >= winsNeeded ? f1 : f2;
+          po.champion = {
+            id: champ.id, name: champ.name, emoji: champ.emoji,
+            league: state.league, ovr: calcTeamBaseOvr(champ),
+            mvp: sim.boxScore?.mvp?.name || 'Craque da Final',
+            scoreLine: `${Math.max(f1Wins, f2Wins)}–${Math.min(f1Wins, f2Wins)}`,
+            ts: Date.now()
+          };
+          saveChampionToHall(po.champion);
+        }
       }
 
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, { playoffs: po });
       else { state.playoffs = po; renderLeague(); }
+      playSfx(po.champion ? 'sold' : 'score');
     };
 
     function renderLeague() {
-      const standings = recomputeStandings();
-      const totalTeamsCount = toArray(state.teams).length;
-      const sched = toArray(state.schedule);
-      const nextReg = sched.find(m => !m.played);
+      const host = isHostOrAdminInteract();
+      const fog = Boolean(state.fogOfWar);
       const po = state.playoffs || { semis: [], finalSeries: [], champion: null };
+      const fogActiveNow = fog && !po.champion;
 
-      document.getElementById('btnSimRound').classList.toggle('hidden', !nextReg);
-      document.getElementById('btnSimAllRegular').classList.toggle('hidden', !nextReg);
+      document.getElementById('leagueFogBadge').classList.toggle('hidden', !fogActiveNow);
 
-      const poBtn = document.getElementById('btnPlayoffs');
-      if (!nextReg && !po.champion) {
-        poBtn.classList.remove('hidden');
-        if (totalTeamsCount < 4) {
-          poBtn.textContent = `🏆 Jogar Jogo ${toArray(po.finalSeries).length + 1} da Final (${state.bo3Finals ? 'BO3' : 'Único'})`;
-        } else if (!toArray(po.semis).length) poBtn.textContent = '🏆 Gerar Semifinais (Top 4)';
-        else if (toArray(po.semis).some(s => !s.played)) poBtn.textContent = '🔥 Jogar Semifinais';
-        else poBtn.textContent = `🏆 Jogar Jogo ${toArray(po.finalSeries).length + 1} da Final`;
-      } else {
-        poBtn.classList.add('hidden');
-      }
+      const standings = getStandingsRows();
+      document.getElementById('standingsBody').innerHTML = standings.map((r, i) => {
+        const hideOvr = fogActiveNow && r.team.id !== currentUserUid;
+        return `
+          <tr class="${r.team.id === currentUserUid ? 'bg-emerald-500/10' : ''}">
+            <td class="py-2 pr-1 font-black ${i < 4 ? 'text-amber-300' : 'text-slate-400'}">${i + 1}</td>
+            <td class="py-2 font-bold text-white">${escHtml(r.team.emoji)} ${escHtml(r.team.name)}</td>
+            <td class="py-2 text-center font-black text-slate-200">${r.wins}-${r.losses}</td>
+            <td class="py-2 text-center font-bold ${r.diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${r.diff >= 0 ? '+' : ''}${r.diff}</td>
+            <td class="py-2 text-right font-black ${hideOvr ? 'text-cyan-300' : 'text-orange-400'}">${hideOvr ? '??' : r.ovr}</td>
+          </tr>
+        `;
+      }).join('');
 
-      // Champion Banner
-      const banner = document.getElementById('championBanner');
+      const regPending = toArray(state.schedule).some(m => !m.played);
+      document.getElementById('btnSimRound').classList.toggle('hidden', !regPending || !host);
+      document.getElementById('btnSimAllRegular').classList.toggle('hidden', !regPending || !host);
+      document.getElementById('btnPlayoffs').classList.toggle('hidden', regPending || Boolean(po.champion) || !host);
+      document.getElementById('btnRematch').classList.toggle('hidden', !host);
+
+      const champBan = document.getElementById('championBanner');
       if (po.champion) {
-        banner.classList.remove('hidden');
+        champBan.classList.remove('hidden');
         document.getElementById('championTeamTitle').textContent = `${po.champion.emoji} ${po.champion.name}`;
-        document.getElementById('championMvpSub').textContent = `Liga: ${po.champion.league} • Série Final: ${po.champion.scoreSummary} • MVP das Finais: ${po.champion.mvp}`;
-      } else {
-        banner.classList.add('hidden');
-      }
-
-      // Standings
-      document.getElementById('standingsBody').innerHTML = standings.map((row, idx) => `
-        <tr class="${row.team.id === currentUserUid ? 'bg-emerald-500/10 font-bold' : ''}">
-          <td class="py-2 pr-1 font-black text-slate-400">${idx + 1}</td>
-          <td class="py-2 font-black text-white">${escHtml(row.team.emoji)} ${escHtml(row.team.name)}</td>
-          <td class="py-2 text-center font-bold text-slate-200">${row.w}-${row.l}</td>
-          <td class="py-2 text-center font-bold ${(row.pf - row.pa) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${row.pf - row.pa >= 0 ? '+' : ''}${row.pf - row.pa}</td>
-          <td class="py-2 text-right font-black text-orange-400">${calcTeamBaseOvr(row.team)}</td>
-        </tr>
-      `).join('');
+        document.getElementById('championMvpSub').textContent = `MVP das Finais: ${po.champion.mvp} • Série ${po.champion.scoreLine} • OVR ${po.champion.ovr}${fog ? ' • 🌫️ Neblina dissipada!' : ''}`;
+      } else champBan.classList.add('hidden');
 
       // Playoffs bracket
       const bracketEl = document.getElementById('playoffsBracket');
-      const semis = toArray(po.semis);
-      const finals = toArray(po.finalSeries);
-      if (!semis.length && !finals.length) {
-        bracketEl.innerHTML = totalTeamsCount < 4
-          ? '<div class="sm:col-span-2 rounded-xl bg-slate-900/70 border border-slate-800 p-4 text-center text-slate-400">Conclua a fase regular para disputar a Grande Final direta (Top 2)!</div>'
-          : '<div class="sm:col-span-2 rounded-xl bg-slate-900/70 border border-slate-800 p-4 text-center text-slate-400">Conclua a fase regular para liberar o mata-mata Top 4!</div>';
-      } else {
-        bracketEl.innerHTML = [...semis, ...finals].map(g => renderMatchCardHtml(g, true)).join('');
-      }
+      const cards = [];
+      toArray(po.semis).forEach(m => cards.push(renderMatchCardHtml(m, true)));
+      toArray(po.finalSeries).forEach(m => cards.push(renderMatchCardHtml(m, true)));
+      bracketEl.innerHTML = cards.length ? cards.join('') : '<div class="text-slate-400 col-span-2">Finalize a fase regular para abrir o mata-mata!</div>';
 
       // Schedule results
-      document.getElementById('scheduleResultsList').innerHTML = sched.map(g => renderMatchCardHtml(g, false)).join('');
+      const schedEl = document.getElementById('scheduleResultsList');
+      const played = toArray(state.schedule).filter(m => m.played).reverse();
+      schedEl.innerHTML = played.length ? played.map(m => renderMatchCardHtml(m, false)).join('') : '<div class="text-slate-400">Clique em "Simular Próxima Rodada" para iniciar a temporada.</div>';
     }
 
-    function renderMatchCardHtml(g, isPlayoff) {
-      const h = getTeamById(g.homeId);
-      const a = getTeamById(g.awayId);
-      const played = g.played;
-      const boxPayload = played && g.boxScore ? `<button type="button" onclick="openBoxScoreModal('${escHtml(g.id)}', ${isPlayoff})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300 shrink-0">Box Score</button>` : '';
+    function renderMatchCardHtml(m, isPlayoff) {
+      const h = getTeamById(m.homeId);
+      const a = getTeamById(m.awayId);
       return `
-        <div class="rounded-xl bg-slate-900/90 border ${isPlayoff ? 'border-amber-500/40' : 'border-slate-800'} p-2.5 flex items-center justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <div class="text-[9px] font-black uppercase ${isPlayoff ? 'text-amber-300' : 'text-slate-500'}">${escHtml(g.stage || `Rodada ${g.round}`)}${g.ot ? ' • PRORROGAÇÃO' : ''}</div>
-            <div class="flex items-center justify-between gap-2 text-xs font-bold mt-0.5">
-              <span class="truncate text-white">${escHtml(h?.emoji || '')} ${escHtml(h?.name || 'Casa')}</span>
-              <span class="font-display text-base ${played ? 'text-emerald-400' : 'text-slate-500'}">${played ? `${g.homeScore} × ${g.awayScore}` : 'vs'}</span>
-              <span class="truncate text-white text-right">${escHtml(a?.name || 'Fora')} ${escHtml(a?.emoji || '')}</span>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[9px] font-black uppercase ${isPlayoff ? 'text-amber-300' : 'text-slate-400'}">${escHtml(m.label || `Rodada ${m.round}`)}${m.ot ? ' • OT' : ''}</div>
+            <div class="font-bold text-white truncate">
+              ${escHtml(h?.emoji)} ${escHtml(h?.name)} <span class="text-emerald-400 font-black">${m.homeScore}</span> × <span class="text-emerald-400 font-black">${m.awayScore}</span> ${escHtml(a?.emoji)} ${escHtml(a?.name)}
             </div>
           </div>
-          ${boxPayload}
+          <button type="button" onclick="openBoxScoreModal('${escHtml(m.id)}', ${isPlayoff ? 'true' : 'false'})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-black text-sky-300 shrink-0">Box</button>
         </div>
       `;
     }
 
     window.openBoxScoreModal = (matchId, isPlayoff) => {
-      const pool = isPlayoff ? [...toArray(state.playoffs?.semis), ...toArray(state.playoffs?.finalSeries)] : toArray(state.schedule);
-      const g = pool.find(m => m.id === matchId);
-      if (!g || !g.boxScore) return;
-      const bs = g.boxScore;
-      document.getElementById('boxScoreTitle').textContent = `${bs.homeName} ${g.homeScore} × ${g.awayScore} ${bs.awayName}`;
-      const tbl = (title, lines) => `
-        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3">
-          <div class="font-black text-amber-300 uppercase mb-2">${escHtml(title)}</div>
-          <table class="w-full text-[11px]">
-            <thead><tr class="text-slate-400 border-b border-slate-800"><th class="text-left py-1">Atleta</th><th class="text-center">PTS</th><th class="text-center">REB</th><th class="text-center">AST</th></tr></thead>
-            <tbody class="divide-y divide-slate-800/50">
-              ${toArray(lines).map(l => `<tr><td class="py-1 font-bold text-white"><span class="text-orange-400">${l.pos}</span> ${escHtml(l.name)}</td><td class="text-center font-black text-emerald-400">${l.pts}</td><td class="text-center">${l.reb}</td><td class="text-center">${l.ast}</td></tr>`).join('')}
-            </tbody>
+      const source = isPlayoff
+        ? [...toArray(state.playoffs?.semis), ...toArray(state.playoffs?.finalSeries)]
+        : toArray(state.schedule);
+      const m = source.find(x => x.id === matchId);
+      if (!m || !m.boxScore) return;
+      const b = m.boxScore;
+      document.getElementById('boxScoreTitle').textContent = `${b.homeName} ${m.homeScore} × ${m.awayScore} ${b.awayName}`;
+      const renderTable = (title, lines) => `
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3">
+          <div class="font-black text-orange-400 mb-2">${escHtml(title)}</div>
+          <table class="w-full text-left">
+            <thead><tr class="text-[10px] text-slate-400 border-b border-slate-800"><th>Pos</th><th>Atleta</th><th class="text-right">PTS</th><th class="text-right">REB</th><th class="text-right">AST</th></tr></thead>
+            <tbody>${lines.map(l => `<tr class="border-b border-slate-800/40"><td class="py-1 font-black text-sky-400">${l.pos}</td><td class="text-white font-bold">${escHtml(l.name)}</td><td class="text-right font-black text-emerald-300">${l.pts}</td><td class="text-right text-slate-300">${l.reb}</td><td class="text-right text-slate-300">${l.ast}</td></tr>`).join('')}</tbody>
           </table>
         </div>
       `;
       document.getElementById('boxScoreContent').innerHTML = `
-        ${bs.mvp ? `<div class="rounded-xl bg-amber-500/15 border border-amber-400/40 px-3 py-2 font-black text-amber-200 text-center">⭐ MVP da Partida: ${escHtml(bs.mvp.name)} (${escHtml(bs.mvp.team)}) — ${bs.mvp.pts} PTS / ${bs.mvp.reb} REB / ${bs.mvp.ast} AST</div>` : ''}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          ${tbl(bs.homeName, bs.hLines)}
-          ${tbl(bs.awayName, bs.aLines)}
-        </div>
+        <div class="rounded-xl bg-amber-500/15 border border-amber-500/35 px-3 py-2 text-amber-200 font-black">⭐ MVP da Partida: ${escHtml(b.mvp?.name || '')} (${b.mvp?.pts || 0} PTS, ${b.mvp?.reb || 0} REB, ${b.mvp?.ast || 0} AST)</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${renderTable(b.homeName, b.hLines)}${renderTable(b.awayName, b.aLines)}</div>
       `;
       document.getElementById('boxScoreModal').classList.remove('hidden');
     };
 
-    /* Champion Card PNG Export */
+    window.startRematch = async () => {
+      if (!isHostOrAdminInteract()) return;
+      resolvingLot = false;
+      const oldTeams = toArray(state.teams);
+      const resetTeams = oldTeams.map(t => ({ ...t, budget: 100, roster: [], wins: 0, losses: 0, pf: 0, pa: 0 }));
+      const pool = buildDraftPool(state.league || 'NBA', resetTeams.length, state.poolMode || 'balanced');
+      const waiverStock = buildWaiverStock(state.league || 'NBA', resetTeams, pool);
+      const patch = {
+        phase: 'auction',
+        paused: false,
+        teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(resetTeams) : resetTeams,
+        pool, waiverStock,
+        currentPlayerIndex: 0, currentBid: 1, currentBidderId: null,
+        capContestIds: [], blindBids: {}, passedIds: [],
+        trades: [],
+        waiverRound: 1, waiverOrder: [], waiverTurnIdx: 0, waiverPool: [],
+        strategyReadyIds: [],
+        schedule: [],
+        playoffs: { semis: [], finalSeries: [], champion: null },
+        lastReveal: null,
+        timer: 15,
+        log: [`🔄 Revanche iniciada (${pool.length} atletas)!`]
+      };
+      lastProcessedRevealKey = '';
+      lastAuctionLotKey = '';
+      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+      else { state = { ...state, ...patch }; renderAll(); startPhaseTimers(); }
+    };
+
+    /* Champion Card PNG Export (Canvas 2D) */
     window.downloadChampionCardPNG = () => {
       const champ = state.playoffs?.champion;
       if (!champ) return;
       const team = getTeamById(champ.id);
-      const canvas = document.getElementById('championCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = 1200, H = 700;
+      const cvs = document.getElementById('championCanvas');
+      const ctx = cvs.getContext('2d');
+      const W = cvs.width, H = cvs.height;
 
       const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#090d1a');
-      grad.addColorStop(0.5, '#171f35');
-      grad.addColorStop(1, '#2a1609');
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(0.55, '#1e1b4b');
+      grad.addColorStop(1, '#431407');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
@@ -4134,115 +4597,71 @@
       ctx.fillStyle = '#fbbf24';
       ctx.font = 'bold 28px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`DRAFT 100 v${APP_VERSION} • ${String(champ.league || 'NBA').toUpperCase()}`, W / 2, 95);
+      ctx.fillText(`DRAFT 100 v${APP_VERSION} • CAMPEÃO ${state.league.toUpperCase()}`, W / 2, 100);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 68px Oswald, Inter, sans-serif';
-      ctx.fillText(`${champ.emoji || '🏆'} ${String(champ.name).toUpperCase()}`, W / 2, 185);
+      ctx.font = 'bold 76px Oswald, Inter, sans-serif';
+      ctx.fillText(`${champ.emoji} ${champ.name}`, W / 2, 200);
 
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = '#38bdf8';
       ctx.font = 'bold 30px Inter, sans-serif';
-      ctx.fillText(`CAMPEÃO DA TEMPORADA • FINAL ${champ.scoreSummary || ''}`, W / 2, 238);
+      ctx.fillText(`MVP: ${champ.mvp}  •  OVR ${champ.ovr}  •  Final ${champ.scoreLine}`, W / 2, 260);
 
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = 'bold 24px Inter, sans-serif';
-      ctx.fillText(`MVP DAS FINAIS: ${champ.mvp}`, W / 2, 286);
-
-      const ros = toArray(team?.roster);
+      const ros = toArray(team?.roster).slice(0, 6);
       const boxW = 175, gap = 16;
-      const startX = (W - (ros.length * boxW + Math.max(0, ros.length - 1) * gap)) / 2;
+      const startX = (W - (ros.length * boxW + (ros.length - 1) * gap)) / 2;
       ros.forEach((p, idx) => {
         const x = startX + idx * (boxW + gap);
-        const y = 340;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-        ctx.fillRect(x, y, boxW, 220);
-        ctx.strokeStyle = p.isSixth ? '#f59e0b' : '#38bdf8';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(x, 340, boxW, 210);
+        ctx.strokeStyle = p.isSixth ? '#a855f7' : '#f97316';
         ctx.lineWidth = 3;
-        ctx.strokeRect(x, y, boxW, 220);
+        ctx.strokeRect(x, 340, boxW, 210);
 
-        ctx.fillStyle = p.isSixth ? '#fbbf24' : '#fb923c';
+        ctx.fillStyle = p.isSixth ? '#d8b4fe' : '#fb923c';
         ctx.font = 'bold 22px Inter, sans-serif';
-        ctx.fillText(p.isSixth ? '6º HOMEM' : p.pos, x + boxW / 2, y + 42);
+        ctx.fillText(p.isSixth ? '6º HOMEM' : p.pos, x + boxW / 2, 385);
 
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#f8fafc';
         ctx.font = 'bold 20px Inter, sans-serif';
-        const shortName = p.name.length > 14 ? p.name.split(' ').slice(-1)[0] : p.name;
-        ctx.fillText(shortName, x + boxW / 2, y + 105);
+        ctx.fillText(p.name.slice(0, 14), x + boxW / 2, 435);
 
         ctx.fillStyle = '#34d399';
-        ctx.font = 'bold 48px Oswald, Inter, sans-serif';
-        ctx.fillText(String(p.ovr), x + boxW / 2, y + 175);
+        ctx.font = 'bold 46px Oswald, Inter, sans-serif';
+        ctx.fillText(String(p.ovr), x + boxW / 2, 505);
       });
 
-      ctx.fillStyle = '#64748b';
-      ctx.font = '20px Inter, sans-serif';
-      ctx.fillText(`Gerado em ${new Date().toLocaleDateString('pt-BR')} • Discord: discord.gg/mTmAPgy239`, W / 2, 635);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.fillText(`Discord Oficial: ${DISCORD_URL}`, W / 2, 625);
 
-      const link = document.createElement('a');
-      link.download = `draft100-campeao-${champ.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('Card de Campeão PNG baixado!', 'success');
-    };
-
-    /* Rematch (keeps same teams/humans/bots!) */
-    window.startRematch = async () => {
-      if (!isHostOrAdminInteract()) {
-        showToast('Apenas o Host ou Admin pode iniciar a revanche.', 'warn');
-        return;
+      try {
+        const url = cvs.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `campeao-draft100-${champ.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+        a.click();
+        showToast('Card de Campeão PNG baixado!', 'success');
+      } catch (err) {
+        showToast('Não foi possível exportar PNG neste navegador.', 'warn');
       }
-      const baseTeams = toArray(state.teams).map(t => ({
-        ...t, budget: 100, roster: [], wins: 0, losses: 0, pf: 0, pa: 0
-      }));
-      const pool = buildDraftPool(state.league || 'NBA', baseTeams.length, state.poolMode || 'balanced');
-      const waiverStock = buildWaiverStock(state.league || 'NBA', baseTeams, pool);
-      const patch = {
-        phase: 'auction',
-        teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(baseTeams) : baseTeams,
-        pool, waiverStock,
-        currentPlayerIndex: 0,
-        currentBid: 1,
-        currentBidderId: null,
-        capContestIds: [],
-        blindBids: {},
-        passedIds: [],
-        trades: [],
-        strategyReadyIds: [],
-        schedule: [],
-        playoffs: { semis: [], finalSeries: [], champion: null },
-        timer: 15,
-        log: [`🔄 Revanche iniciada com ${baseTeams.length} times e ${pool.length} atletas!`]
-      };
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
-      else { state = { ...state, ...patch }; renderAll(); startPhaseTimers(); }
-      showToast('Revanche iniciada!', 'success');
     };
 
     /* =======================================================
-       16. HALL OF FAME (Firestore + graceful memory fallback)
+       16. HALL OF FAME (Safe Permission-Denied Fallback)
        ======================================================= */
-    async function recordChampionToHall(champ) {
-      const entry = {
-        name: champ.name,
-        emoji: champ.emoji,
-        league: champ.league,
-        mvp: champ.mvp,
-        scoreSummary: champ.scoreSummary,
-        ts: Date.now()
-      };
-      if (isCloudConnected && fbDb && fbAuth?.currentUser && !hallPermissionBlocked) {
-        try {
-          const ref = fbMod.collection(fbDb, 'artifacts', APP_ID, 'public', 'data', 'hall_of_fame');
-          await fbMod.addDoc(ref, entry);
-          return;
-        } catch (err) {
-          if (err?.code === 'permission-denied') {
-            hallPermissionBlocked = true;
-            console.warn('Hall da Fama sem permissão de gravação na nuvem; salvo apenas na sessão.');
-          }
+    async function saveChampionToHall(entry) {
+      hallOfFameCache = [entry, ...hallOfFameCache.filter(x => x.ts !== entry.ts)].slice(0, 40);
+      if (!isCloudConnected || !fbDb || !fbAuth?.currentUser || hallPermissionBlocked) return;
+      try {
+        const ref = fbMod.doc(fbDb, 'artifacts', APP_ID, 'public', 'data', 'hall_of_fame', `win_${entry.ts}`);
+        await fbMod.setDoc(ref, entry);
+      } catch (err) {
+        if (err?.code === 'permission-denied') {
+          hallPermissionBlocked = true;
+          console.warn('Sem permissão para gravar no Hall da nuvem — salvo apenas localmente.');
         }
       }
-      hallOfFameCache = [{ id: `loc_${Date.now()}`, ...entry }, ...hallOfFameCache].slice(0, 30);
     }
 
     window.openHallModal = () => {
@@ -4251,45 +4670,45 @@
     };
 
     function renderHallModal() {
-      document.getElementById('hallPermissionNotice').classList.toggle('hidden', !hallPermissionBlocked);
+      document.getElementById('hallPermissionNotice').classList.toggle('hidden', !hallPermissionBlocked && isCloudConnected);
+      document.getElementById('clearHallAdminBtn').classList.toggle('hidden', !isAdmin());
       const box = document.getElementById('hallListContainer');
       if (!hallOfFameCache.length) {
-        box.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">Nenhum campeão registrado ainda. Conquiste o primeiro troféu!</div>';
+        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-8">Nenhum campeão registrado ainda. Vença a primeira liga!</div>';
         return;
       }
       box.innerHTML = hallOfFameCache.map((h, i) => `
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="font-display text-xl text-amber-400 w-7">#${i + 1}</span>
-            <div class="min-w-0">
-              <div class="text-sm font-black text-white truncate">${escHtml(h.emoji || '🏆')} ${escHtml(h.name)}</div>
-              <div class="text-[11px] text-slate-400">${escHtml(h.league)} • MVP: ${escHtml(h.mvp)}</div>
-            </div>
+        <div class="rounded-2xl bg-slate-900 border border-slate-700 p-3 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-black text-white">${i === 0 ? '👑 ' : ''}${escHtml(h.emoji || '🏆')} ${escHtml(h.name)} <span class="text-[10px] text-amber-300">(${escHtml(h.league || 'NBA')})</span></div>
+            <div class="text-[11px] text-slate-400">MVP: ${escHtml(h.mvp || '—')} • Final ${escHtml(h.scoreLine || '')}</div>
           </div>
-          <div class="text-[10px] font-bold text-emerald-400 shrink-0">${escHtml(h.scoreSummary || '')}</div>
+          <span class="font-display text-xl font-bold text-orange-400">OVR ${h.ovr || 0}</span>
         </div>
       `).join('');
     }
 
     window.confirmClearHall = async () => {
       if (!isAdmin()) return;
-      const ok = await askConfirm('Limpar Hall da Fama?', 'Todos os registros serão removidos permanentemente.', 'Limpar Tudo');
+      const ok = await askConfirm('Limpar Hall da Fama?', 'Isso apagará todos os registros visíveis no Hall da Fama.', 'Apagar');
       if (!ok) return;
-      if (isCloudConnected && fbDb && !hallPermissionBlocked) {
-        const snap = await fbMod.getDocs(fbMod.collection(fbDb, 'artifacts', APP_ID, 'public', 'data', 'hall_of_fame'));
-        await Promise.all(snap.docs.map(d => fbMod.deleteDoc(d.ref)));
-      }
       hallOfFameCache = [];
       renderHallModal();
-      showToast('Hall da Fama limpo.', 'success');
+      if (isCloudConnected && fbDb && !hallPermissionBlocked) {
+        try {
+          const snap = await fbMod.getDocs(fbMod.collection(fbDb, 'artifacts', APP_ID, 'public', 'data', 'hall_of_fame'));
+          await Promise.all(snap.docs.map(d => fbMod.deleteDoc(d.ref)));
+          showToast('Hall da Fama limpo!', 'success');
+        } catch (_) {}
+      }
     };
 
     /* =======================================================
-       17. ADMIN MODERATION PANEL
+       17. ADMIN PANEL (ADMIN_UID ONLY)
        ======================================================= */
     window.openAdminModal = () => {
       if (!isAdmin()) {
-        showToast('Acesso restrito ao administrador.', 'error');
+        showToast('Acesso restrito ao Administrador.', 'error');
         return;
       }
       renderAdminModalContent();
@@ -4299,18 +4718,18 @@
     window.renderAdminModalContent = () => {
       if (!isAdmin()) return;
       const curBox = document.getElementById('adminCurrentRoomBox');
-      if (roomCode && state.phase !== 'lobby') {
+      if (gameMode === 'online' && roomCode) {
         curBox.classList.remove('hidden');
         document.getElementById('adminCurrentActions').innerHTML = `
-          <button type="button" onclick="togglePauseGame()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-white">${state.paused ? '▶ Retomar' : '⏸ Pausar'}</button>
-          <button type="button" onclick="addTimerSeconds(15)" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-bold text-white keep-white">+15s</button>
-          ${state.phase === 'auction' ? `<button type="button" onclick="forceCloseAuctionLot()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-[11px] font-black text-slate-950">Fechar Lote</button>` : ''}
-          <button type="button" onclick="adminDeleteRoomPrompt('${escHtml(roomCode)}')" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-[11px] font-black text-white keep-white">🗑️ Apagar Sala</button>
+          <button type="button" onclick="togglePauseGame()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-[11px] font-black text-white">${state.paused ? '▶ Retomar' : '⏸ Pausar'}</button>
+          <button type="button" onclick="addTimerSeconds(15)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-[11px] font-black text-emerald-300">+15s</button>
+          ${state.phase === 'auction' ? '<button type="button" onclick="forceCloseAuctionLot()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-[11px] font-black text-slate-950">Fechar Lote</button>' : ''}
+          <button type="button" onclick="adminDeleteRoomPrompt('${escHtml(roomCode)}')" class="px-2.5 py-1 rounded-lg bg-rose-700 text-[11px] font-black text-white keep-white">🗑️ Apagar Sala</button>
         `;
         document.getElementById('adminCurrentMembers').innerHTML = toArray(state.teams).map(m => `
-          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-2 flex items-center justify-between gap-2 text-xs">
-            <span class="truncate font-bold text-white">${escHtml(m.emoji)} ${escHtml(m.name)} ${m.isBot ? '<span class="text-sky-400">(BOT)</span>' : ''}</span>
-            ${m.id !== currentUserUid ? `<button type="button" onclick="removeSpecificMember('${escHtml(m.id)}')" class="px-2 py-0.5 rounded bg-rose-700 hover:bg-rose-600 text-[10px] font-black text-white keep-white">${m.isBot ? 'Remover' : 'Expulsar'}</button>` : '<span class="text-[10px] text-emerald-400 font-black">ADMIN</span>'}
+          <div class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-white truncate">${escHtml(m.emoji)} ${escHtml(m.name)} ${m.isBot ? '(BOT)' : ''}</span>
+            ${m.id !== currentUserUid ? `<button type="button" onclick="removeSpecificMember('${escHtml(m.id)}')" class="px-2 py-0.5 rounded bg-rose-700 text-[10px] font-black text-white keep-white">Expulsar</button>` : '<span class="text-[10px] text-amber-300 font-black">ADMIN</span>'}
           </div>
         `).join('');
       } else {
@@ -4319,49 +4738,47 @@
 
       const listEl = document.getElementById('adminRoomsList');
       if (!roomsCache.length) {
-        listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">Nenhuma sala ativa encontrada.</div>';
+        listEl.innerHTML = '<div class="text-xs text-slate-400">Nenhuma sala aberta no momento.</div>';
         return;
       }
-      listEl.innerHTML = roomsCache.map(r => `
-        <div class="rounded-2xl bg-slate-900 border border-slate-700 p-3 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-mono text-sm font-black text-sky-400">${escHtml(r.code)}</span>
-              <span class="text-xs text-slate-400 ml-2">${escHtml(r.league)} • Fase: ${escHtml(r.phase)} • ${toArray(r.teams).length} GMs</span>
+      listEl.innerHTML = roomsCache.map(r => {
+        const members = toArray(r.teams);
+        return `
+          <div class="rounded-2xl bg-slate-900 border border-slate-700 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-black text-white">
+                <span class="font-mono text-sky-400">${escHtml(r.code)}</span> • ${escHtml(r.league || 'NBA')} • ${escHtml(r.phase)} (${members.length} GMs)
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="closeModal('adminModal');joinOnlineRoom('${escHtml(r.code)}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-[10px] font-black text-white keep-white">Entrar</button>
+                <button type="button" onclick="adminDeleteRoomPrompt('${escHtml(r.code)}')" class="px-2.5 py-1 rounded-lg bg-rose-700 text-[10px] font-black text-white keep-white">Apagar</button>
+              </div>
             </div>
-            <div class="flex gap-1.5">
-              <button type="button" onclick="closeModal('adminModal'); joinOnlineRoom('${escHtml(r.code)}')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[11px] font-bold text-white keep-white">Entrar</button>
-              <button type="button" onclick="adminDeleteRoomPrompt('${escHtml(r.code)}')" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-[11px] font-black text-white keep-white">🗑️ Apagar</button>
+            <div class="flex flex-wrap gap-1.5">
+              ${members.map(m => `
+                <span class="inline-flex items-center gap-1 rounded-lg bg-slate-950 border border-slate-700 px-2 py-0.5 text-[10px] font-bold text-slate-200">
+                  ${escHtml(m.emoji)} ${escHtml(m.name)}
+                  ${m.id !== currentUserUid ? `<button type="button" onclick="removeSpecificMember('${escHtml(m.id)}','${escHtml(r.code)}')" class="text-rose-400 font-black ml-0.5" title="Expulsar">✕</button>` : ''}
+                </span>
+              `).join('')}
             </div>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            ${toArray(r.teams).map(m => `
-              <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-200">
-                ${escHtml(m.emoji)} ${escHtml(m.name)}
-                ${m.id !== currentUserUid ? `<button type="button" onclick="removeSpecificMember('${escHtml(m.id)}', '${escHtml(r.code)}')" class="text-rose-400 hover:text-rose-300 font-black ml-1" title="Remover/Expulsar">✕</button>` : ''}
-              </span>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     };
 
     window.adminDeleteRoomPrompt = async (code) => {
       if (!isAdmin()) return;
-      const ok = await askConfirm(`Apagar sala ${code}?`, 'Todos os participantes serão desconectados imediatamente.', 'Apagar Sala');
+      const ok = await askConfirm(`Apagar Sala ${code}?`, 'Todos os participantes serão desconectados imediatamente.', 'Apagar');
       if (!ok) return;
-      try {
-        await dbDeleteRoom(code);
-        showToast(`Sala ${code} apagada.`, 'success');
-        if (roomCode === code) leaveOnlineRoomLocalReset();
-        renderAdminModalContent();
-      } catch (err) {
-        showToast('Erro ao apagar sala: ' + (err?.message || ''), 'error');
-      }
+      await dbDeleteRoom(code);
+      if (roomCode === code) leaveOnlineRoomLocalReset();
+      showToast(`Sala ${code} apagada.`, 'success');
+      renderAdminModalContent();
     };
 
     /* =======================================================
-       18. TIMERS & GLOBAL RENDER
+       18. TIMERS, RENDER LOOP & KEYBOARD SHORTCUTS
        ======================================================= */
     function stopAllTimers() {
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
@@ -4370,54 +4787,52 @@
 
     function startPhaseTimers() {
       stopAllTimers();
-      if (!isHostOrAdminInteract()) return;
-      if (['auction', 'trades', 'strategy'].includes(state.phase)) {
-        timerInterval = setInterval(async () => {
-          if (state.paused) return;
-          const nextT = (Number(state.timer) || 0) - 1;
-          if (nextT <= 0) {
-            if (state.phase === 'auction') await resolveAuctionLot();
-            else if (state.phase === 'trades') await advanceFromTrades();
-            else if (state.phase === 'strategy') await startLeaguePhase();
-          } else {
-            if (gameMode === 'online' && roomCode) {
-              await dbUpdateRoom(roomCode, { timer: nextT });
-            } else {
+      if (state.phase === 'auction' || state.phase === 'trades' || state.phase === 'strategy') {
+        if (isHostOrAdminInteract()) {
+          timerInterval = setInterval(async () => {
+            if (state.paused || resolvingLot) return;
+            if (state.timer > 0) {
+              const nextT = state.timer - 1;
               state.timer = nextT;
-              if (state.phase === 'auction') {
-                const tb = document.getElementById('auctionTimerBox');
-                if (tb) tb.textContent = `${nextT}s`;
-              } else if (state.phase === 'trades') {
-                const tb = document.getElementById('tradesTimerBox');
-                if (tb) tb.textContent = `${nextT}s`;
-              } else if (state.phase === 'strategy') {
-                const tb = document.getElementById('strategyTimerBox');
-                if (tb) tb.textContent = `${nextT}s`;
+              updateTimerBoxesOnly();
+              if (gameMode === 'online' && roomCode) {
+                try { await dbUpdateRoom(roomCode, { timer: nextT }); } catch (_) {}
               }
+            } else {
+              if (state.phase === 'auction') await resolveAuctionLot();
+              else if (state.phase === 'trades') await advanceFromTrades();
+              else if (state.phase === 'strategy') await startLeaguePhase();
             }
-          }
-        }, 1000);
+          }, 1000);
+        }
+        scheduleBotAction();
+      } else if (state.phase === 'waivers') {
+        scheduleBotAction();
       }
-      scheduleBotAction();
     }
 
     function renderAll() {
-      showScreen(state.phase || 'lobby');
-      if (state.phase === 'waiting') renderWaiting();
-      else if (state.phase === 'auction') renderAuction();
-      else if (state.phase === 'trades') renderTrades();
-      else if (state.phase === 'waivers') renderWaivers();
-      else if (state.phase === 'strategy') renderStrategy();
-      else if (state.phase === 'league') renderLeague();
-      else renderRoomsList();
+      if (state.phase === 'lobby') showScreen('lobby');
+      else if (state.phase === 'waiting') { showScreen('waiting'); renderWaiting(); }
+      else if (state.phase === 'auction') { showScreen('auction'); renderAuction(); }
+      else if (state.phase === 'trades') { showScreen('trades'); renderTrades(); }
+      else if (state.phase === 'waivers') { showScreen('waivers'); renderWaivers(); }
+      else if (state.phase === 'strategy') { showScreen('strategy'); renderStrategy(); }
+      else if (state.phase === 'league') { showScreen('league'); renderLeague(); }
     }
 
-    /* Keyboard shortcuts for Auction */
+    // Keyboard shortcuts during auction (with self-overbid & pass guards!)
     window.addEventListener('keydown', (e) => {
       if (state.phase !== 'auction') return;
-      const tag = (document.activeElement?.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (getInflationMode() === 'blind') return;
+      const me = getMyTeam();
+      if (!me) return;
+      if (state.currentBidderId === me.id) return;
+      if (toArray(state.passedIds).includes(me.id)) return;
+      if (getInflationMode() === 'lottery' && state.currentBid >= 40) return;
+
       if (e.key === '1') placeQuickBid(1);
       else if (e.key === '2') placeQuickBid(2);
       else if (e.key === '5') placeQuickBid(5);
@@ -4425,37 +4840,35 @@
     });
 
     /* =======================================================
-       19. BOOTSTRAP
+       19. BOOT
        ======================================================= */
-    function bootApp() {
+    async function boot() {
       if (appBooted) return;
       appBooted = true;
-
       renderLeagueSelector();
-      updateInflationHint();
       updatePoolHint();
+      updateInflationHint();
       renderOnlineBotControlsUI();
+      renderPixBlock();
       updateAuthUI();
-      initSyncBackend();
       showScreen('lobby');
 
-      // Check invite query param ?room=CODE
-      const params = new URLSearchParams(location.search);
-      const invRoom = params.get('room');
-      if (invRoom) {
-        const inp = document.getElementById('joinCodeInput');
-        if (inp) inp.value = invRoom.toUpperCase().slice(0, 6);
-        showToast(`Código ${invRoom.toUpperCase()} preenchido! Clique em Entrar.`, 'info');
-      }
+      await initSyncBackend();
 
-      // Pop-up de comunidade Discord ao abrir (fecha em 5s)
-      setTimeout(() => openPromoPopup(true), 300);
+      // Auto-join via ?room=XXXXXX URL parameter
+      const urlRoom = new URLSearchParams(location.search).get('room');
+      if (urlRoom && urlRoom.trim().length >= 4) {
+        const cleanCode = urlRoom.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        setTimeout(() => joinOnlineRoom(cleanCode), 500);
+      } else {
+        setTimeout(() => openPromoPopup(true), 450);
+      }
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootApp);
+      document.addEventListener('DOMContentLoaded', boot);
     } else {
-      bootApp();
+      boot();
     }
   </script>
 </body>
