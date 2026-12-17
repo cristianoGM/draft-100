@@ -1670,6 +1670,26 @@
 
     const appId = typeof __app_id !== 'undefined' && __app_id ? String(__app_id) : 'draft100-v24';
 
+    // Configuração pública do projeto "100-DRAFT" no Firebase (segurança aplicada nas Regras do Firestore)
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyAUWnin1yOBVUvZTQsj__2oxeitx-sJsjs',
+      authDomain: 'draft-626f6.firebaseapp.com',
+      databaseURL: 'https://draft-626f6-default-rtdb.firebaseio.com',
+      projectId: 'draft-626f6',
+      storageBucket: 'draft-626f6.firebasestorage.app',
+      messagingSenderId: '1000834928028',
+      appId: '1:1000834928028:web:c00240082011a680a88c59'
+    };
+
+    function isValidFirebaseConfig(cfg) {
+      if (!cfg || typeof cfg !== 'object') return false;
+      const apiKey = String(cfg.apiKey || '').trim();
+      const projectId = String(cfg.projectId || '').trim();
+      if (!apiKey || !projectId) return false;
+      if (apiKey.includes('COLE_') || projectId.includes('COLE_')) return false;
+      return true;
+    }
+
     const ANTI_MODES = {
       lottery: {
         short: 'Teto $40M + Sorteio',
@@ -3020,6 +3040,10 @@
                 await signInAnonymously(fbAuth);
               } catch (anonErr) {
                 console.error('Fallback anônimo falhou:', anonErr);
+                const errCode = String(anonErr?.code || '').toLowerCase();
+                if (errCode === 'auth/operation-not-allowed') {
+                  showToast('Ative o método "Anônimo" no Firebase Authentication!', 'warn');
+                }
               }
             } finally {
               if (!settled) { settled = true; resolve(fbAuth.currentUser || null); }
@@ -3131,11 +3155,16 @@
         }
       }
 
-      if (envConfig && envConfig.apiKey && envConfig.projectId) {
+      // Usa a configuração injetada no preview, ou cai automaticamente para DEFAULT_FIREBASE_CONFIG na Vercel
+      const activeConfig = isValidFirebaseConfig(envConfig)
+        ? envConfig
+        : (isValidFirebaseConfig(DEFAULT_FIREBASE_CONFIG) ? DEFAULT_FIREBASE_CONFIG : null);
+
+      if (activeConfig) {
         try {
-          await activateCloudInstance(envConfig, false);
+          await activateCloudInstance(activeConfig, false);
         } catch (e) {
-          showToast('Modo online indisponível agora — usando Multi-Aba local.', 'warn');
+          showToast('Modo online indisponível agora — verifique Firebase Auth/Domínios.', 'warn');
         }
       } else {
         syncBackend = 'local';
