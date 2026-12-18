@@ -676,7 +676,7 @@
           <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-2.5"><b class="text-orange-400">1. Lobby</b><div class="text-slate-400 mt-0.5 leading-snug">Escolha liga, pool e regras extras.</div></div>
           <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-2.5"><b class="text-emerald-400">2. Leilão</b><div class="text-slate-400 mt-0.5 leading-snug">Monte 5 titulares com $100M às escuras.</div></div>
           <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-2.5"><b class="text-sky-400">3. Trocas</b><div class="text-slate-400 mt-0.5 leading-snug">Negocie atletas e dinheiro ($M).</div></div>
-          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-2.5"><b class="text-purple-400">4. Repescagem</b><div class="text-slate-400 mt-0.5 leading-snug">Contrate seu 6º Homem ou substitua.</div></div>
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-2.5"><b class="text-purple-400">4. Repescagem</b><div class="text-slate-400 mt-0.5 leading-snug">2 rodadas de leilão (1 por posição = 5/rodada).</div></div>
           <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-2.5"><b class="text-amber-400">5. Estratégia</b><div class="text-slate-400 mt-0.5 leading-snug">Ajuste quadra e counter tático.</div></div>
           <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-2.5"><b class="text-rose-400">6. Playoffs</b><div class="text-slate-400 mt-0.5 leading-snug">Assista Ao Vivo e erga a taça!</div></div>
         </div>
@@ -897,29 +897,67 @@
       <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="font-display text-2xl font-bold uppercase text-white">4. Repescagem &amp; 6º Homem</h2>
+            <h2 class="font-display text-2xl font-bold uppercase text-white">4. Repescagem — Leilão 6º Homem</h2>
             <span id="waiversFogBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 border border-cyan-500/40 text-cyan-300">🌫️ Neblina Ativa</span>
+            <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300">2 Rodadas • 1/Posição (5/rodada)</span>
           </div>
-          <p class="text-xs text-slate-400">Atletas dispensados ou livres da mesma liga! Contrate seu <b>6º Homem</b> de luxo ou troque um titular.</p>
+          <p class="text-xs text-slate-400">Dispute no leilão com seu <b>saldo restante</b>! Abra a partir de <b>$0M</b> ou cubra os lances dos rivais para reforçar o 6º Homem ou trocar um titular.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span id="waiverTurnBadge" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-black text-amber-300">Rodada 1/2</span>
+          <span id="waiverTurnBadge" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-black text-amber-300">Rodada 1/2 • Lote 1/5</span>
+          <div id="waiverTimerBox" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-orange-500/50 font-display text-xl font-bold text-orange-400 min-w-[68px] text-center">15s</div>
+          <div id="waiverHostControls" class="hidden flex items-center gap-1.5">
+            <button type="button" onclick="togglePauseGame()" id="btnPauseWaiver" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-extrabold text-white">⏸ Pausar</button>
+            <button type="button" onclick="addTimerSeconds(15)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-extrabold text-emerald-300">+15s</button>
+            <button type="button" onclick="forceCloseWaiverLot()" class="px-2.5 py-2 rounded-xl bg-amber-600/80 hover:bg-amber-500 text-[11px] font-extrabold text-slate-950">Fechar Lote</button>
+          </div>
           <button type="button" id="waiverNextBtn" onclick="advanceFromWaivers()" class="btn-gloss keep-white px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs sm:text-sm font-black text-slate-950">Ir para Estratégia →</button>
         </div>
       </div>
 
-      <div id="waiverBanner" class="rounded-2xl bg-sky-500/15 border border-sky-500/35 px-4 py-3 text-xs sm:text-sm font-extrabold text-sky-200 flex flex-wrap items-center justify-between gap-2">
-        <span id="waiverTurnText">Carregando vez...</span>
-        <button type="button" id="waiverPassBtn" onclick="passWaiverTurn()" class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-white">Passar minha vez</button>
+      <!-- 5-Position Round Lineup Strip (PG, SG, SF, PF, C) -->
+      <div class="glass-card rounded-2xl p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-black uppercase text-slate-400">
+          <span id="waiverRoundQueueTitle">📋 Fila da Rodada 1/2 — 1 Jogador por Posição</span>
+          <span class="text-emerald-300">Atalhos: <kbd class="px-1 rounded bg-slate-800 border border-slate-600">0</kbd> $0M <kbd class="px-1 rounded bg-slate-800 border border-slate-600">1</kbd> <kbd class="px-1 rounded bg-slate-800 border border-slate-600">2</kbd> <kbd class="px-1 rounded bg-slate-800 border border-slate-600">5</kbd> <kbd class="px-1 rounded bg-slate-800 border border-slate-600">P</kbd></span>
+        </div>
+        <div id="waiverRoundQueue" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- Live Commentary Banner -->
+      <div id="waiverBanner" class="commentary-bar rounded-2xl bg-gradient-to-r from-purple-950/70 via-slate-900/90 to-orange-950/70 border border-purple-500/35 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-purple-100 flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+        <span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-600/85 text-white keep-white shrink-0">LEILÃO</span>
+        <span id="waiverTurnText" class="truncate">Preparando leilão da Repescagem...</span>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Spotlight Card + Bid Controls + History -->
         <div class="lg:col-span-8 space-y-3">
-          <div id="waiverPoolGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="waiverSpotlightCard" class="glass-card arena-spotlight rounded-3xl p-4 sm:p-6 space-y-4 transition-all duration-300"></div>
+          <div id="waiverBidControls" class="glass-card rounded-3xl p-4 sm:p-5 space-y-3"></div>
+          <div class="glass-card rounded-2xl p-3.5 h-52 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black uppercase text-slate-400">📜 Histórico do Leilão da Repescagem</span>
+              <span id="waiverHistoryCount" class="text-[10px] font-black text-purple-300">0 / 10 lotes</span>
+            </div>
+            <div id="waiverLogList" class="flex-1 overflow-y-auto space-y-1.5 text-[11px] pr-1"></div>
+          </div>
         </div>
-        <div class="lg:col-span-4 glass-card rounded-3xl p-4 space-y-3">
-          <h3 class="font-display text-lg font-bold uppercase text-white">Seu Elenco (5+1)</h3>
-          <div id="waiverMyRoster" class="space-y-2"></div>
+
+        <!-- My Roster + League Budgets -->
+        <div class="lg:col-span-4 space-y-3">
+          <div class="glass-card rounded-3xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-lg font-bold uppercase text-white">Seu Elenco (5+1)</h3>
+              <span id="waiverMyBudgetBadge" class="text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">$0M</span>
+            </div>
+            <div id="waiverMyRoster" class="space-y-1.5"></div>
+          </div>
+          <div class="glass-card rounded-3xl p-4 space-y-2.5">
+            <h3 class="font-display text-lg font-bold uppercase text-white">Saldos &amp; Banco da Liga</h3>
+            <div id="waiverTeamsBudgets" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -932,94 +970,83 @@
             <h2 class="font-display text-2xl font-bold uppercase text-white">5. Estratégia &amp; Prancheta Tática</h2>
             <span id="strategyFogBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 border border-cyan-500/40 text-cyan-300">🌫️ Neblina Ativa</span>
           </div>
-          <p class="text-xs text-slate-400">Defina seu quinteto, ative o 6º Homem e explore o ciclo de counters táticos!</p>
+          <p class="text-xs text-slate-400">Ajuste seu quinteto na meia-quadra, troque titulares com o 6º Homem e escolha o sistema tático ideal.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span id="strategyTimerBox" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-orange-500/40 font-display text-lg font-bold text-orange-400">60s</span>
+          <span id="strategyTimerBox" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/40 font-display text-lg font-bold text-amber-400">60s</span>
           <button type="button" id="strategyPlusBtn" onclick="addTimerSeconds(15)" class="hidden px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-emerald-300">+15s</button>
-          <button type="button" id="strategyStartLeagueBtn" onclick="startLeaguePhase()" class="btn-gloss keep-white px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs sm:text-sm font-black text-slate-950">Iniciar Liga &amp; Playoffs →</button>
+          <button type="button" id="strategyStartLeagueBtn" onclick="startLeaguePhase()" class="hidden btn-gloss keep-white px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs sm:text-sm font-black text-slate-950">Iniciar Liga →</button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Half-Court Hardwood & Lineup -->
-        <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="font-display text-lg font-bold uppercase text-white">Prancheta de Meia-Quadra</h3>
-            <span id="strategyPowerBadge" class="text-xs font-black px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40">OVR —</span>
+        <!-- Left: Tactical Half-Court -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-lg font-bold uppercase text-white">Meia-Quadra Titular (5+1)</h3>
+            <span id="strategyPowerBadge" class="text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">OVR 70.0</span>
           </div>
-
-          <div id="strategyCourtBox" class="court-hardwood rounded-2xl border border-amber-600/45 p-3 sm:p-4 relative overflow-hidden"></div>
-
-          <div class="grid grid-cols-3 gap-2 text-center" id="strategyMetricsRow"></div>
+          <div id="strategyCourtBox" class="relative overflow-hidden rounded-3xl court-hardwood border border-amber-500/35 p-4 sm:p-5 min-h-[300px]"></div>
+          <div id="strategyMetricsRow" class="grid grid-cols-3 gap-2 text-center"></div>
         </div>
 
-        <!-- Tactic Picker, Counter Cycle & Scout -->
-        <div class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-5 space-y-4">
-          <h3 class="font-display text-lg font-bold uppercase text-white">Sistema Tático (Counter)</h3>
-          <div id="strategyTacticsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-
-          <!-- Explicit Counter Cycle Visual -->
-          <div class="rounded-2xl bg-slate-900/90 border border-amber-500/30 p-3 text-[11px] space-y-1.5">
-            <div class="font-black uppercase text-amber-300">⚔️ Ciclo de Counters (+3.5 pts de vantagem)</div>
-            <div class="text-slate-300 leading-relaxed">
-              🛡️ <b>Lockdown</b> vence ⚡ Run &amp; Gun • 🧱 <b>Garrafão</b> vence 🛡️ Lockdown • 🎯 <b>Chuva 3PT</b> vence 🧱 Garrafão • 👑 <b>Hero Ball</b> vence 🎯 Chuva 3PT • ⚡ <b>Run &amp; Gun</b> vence ⚖️ Equilibrado (+1.5 base).
-            </div>
+        <!-- Right: Tactics, Scout & Confirm -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-display text-lg font-bold uppercase text-orange-400">Sistema Tático &amp; Counters</h3>
+            <div id="strategyTacticsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2"></div>
+            <button type="button" id="confirmStrategyBtn" onclick="confirmMyStrategy()" class="btn-gloss keep-white w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-xs sm:text-sm font-black text-slate-950">✅ Confirmar Tática &amp; Pronto</button>
           </div>
 
-          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 space-y-2">
-            <div class="text-xs font-black uppercase text-sky-400">🔍 Relatório do Scout</div>
-            <div id="strategyScoutList" class="space-y-1.5 text-[11px] text-slate-300"></div>
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+            <h3 class="text-xs font-black uppercase text-sky-400">🔍 Scout dos Adversários</h3>
+            <div id="strategyScoutList" class="space-y-1.5 text-xs max-h-52 overflow-y-auto pr-1"></div>
           </div>
-
-          <button type="button" id="confirmStrategyBtn" onclick="confirmMyStrategy()" class="btn-gloss keep-white w-full py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-sm font-black text-slate-950">✅ Confirmar Tática &amp; Pronto</button>
         </div>
       </div>
     </section>
 
     <!-- ======================= 6. LEAGUE & PLAYOFFS ======================= -->
     <section id="screen-league" class="hidden space-y-4 anim-in">
-      <!-- Top Bar -->
       <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="font-display text-2xl font-bold uppercase text-white">6. Liga &amp; Playoffs</h2>
-            <span id="leagueFogBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 border border-cyan-500/40 text-cyan-300">🌫️ Neblina até o fim</span>
+            <h2 class="font-display text-2xl font-bold uppercase text-white">6. Liga Regular &amp; Playoffs</h2>
+            <span id="leagueFogBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 border border-cyan-500/40 text-cyan-300">🌫️ Neblina Ativa</span>
           </div>
-          <p id="leagueStatusSub" class="text-xs text-slate-400">Assista quarto a quarto no modo Ao Vivo ou simule direto para os Playoffs!</p>
+          <p class="text-xs text-slate-400">Acompanhe rodada a rodada, assista aos jogos ao vivo lance a lance e dispute a taça!</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnWatchLive" onclick="watchLiveNextMatch()" class="btn-gloss keep-white px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 text-xs sm:text-sm font-black text-white">📺 Assistir Ao Vivo</button>
-          <button type="button" id="btnSimRound" onclick="simNextRegularRound()" class="btn-gloss keep-white px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs sm:text-sm font-black text-white">⚡ Simular Próxima Rodada</button>
-          <button type="button" id="btnSimAllRegular" onclick="simAllRegularSeason()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-white">⏩ Simular Fase Regular</button>
-          <button type="button" id="btnPlayoffs" onclick="advancePlayoffsAction()" class="hidden btn-gloss keep-white px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-xs sm:text-sm font-black text-slate-950">🏆 Avançar Playoffs</button>
-          <button type="button" id="btnRematch" onclick="startRematch()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white keep-white">🔄 Revanche</button>
+          <button type="button" id="btnWatchLive" onclick="watchLiveNextMatch()" class="btn-gloss keep-white px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-black text-white">📺 Assistir Ao Vivo</button>
+          <button type="button" id="btnSimRound" onclick="simNextRegularRound()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-black text-white keep-white">Simular Rodada</button>
+          <button type="button" id="btnSimAllRegular" onclick="simAllRegularSeason()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-200">Simular Tudo</button>
+          <button type="button" id="btnPlayoffs" onclick="advancePlayoffsAction()" class="hidden btn-gloss keep-white px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs sm:text-sm font-black text-slate-950">🏆 Disputar Playoff →</button>
+          <button type="button" id="btnRematch" onclick="startRematch()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white keep-white">🔁 Revanche</button>
         </div>
       </div>
 
-      <!-- Champion Banner (when decided) -->
-      <div id="championBanner" class="hidden glass-card rounded-3xl p-5 sm:p-7 border-2 border-amber-400/70 bg-gradient-to-r from-amber-950/60 via-slate-900/90 to-orange-950/60 text-center space-y-3 anim-pop">
-        <div class="text-5xl trophy-glow inline-block">🏆</div>
-        <div class="text-xs font-black uppercase tracking-widest text-amber-300">Campeão da Temporada</div>
-        <div id="championTeamTitle" class="font-display text-3xl sm:text-5xl font-bold text-white"></div>
-        <div id="championMvpSub" class="text-xs sm:text-sm font-bold text-slate-300"></div>
-        <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
-          <button type="button" onclick="downloadChampionCardPNG()" class="btn-gloss keep-white px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-sm font-black text-slate-950">📸 Baixar Card de Campeão PNG</button>
-          <button type="button" onclick="startRematch()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-black text-white keep-white">🔄 Jogar Revanche</button>
-          <button type="button" onclick="openHallModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-amber-300">🏅 Ver Hall da Fama</button>
+      <!-- Champion Banner -->
+      <div id="championBanner" class="hidden glass-card rounded-3xl p-5 sm:p-7 border-amber-400/70 bg-gradient-to-r from-amber-950/60 via-slate-900/90 to-orange-950/60 text-center space-y-3 anim-pop">
+        <div class="text-5xl sm:text-6xl trophy-glow">🏆</div>
+        <div class="text-[11px] font-black uppercase tracking-widest text-amber-300">Grande Campeão da Temporada</div>
+        <h3 id="championTeamTitle" class="font-display text-3xl sm:text-5xl font-bold uppercase text-white"></h3>
+        <div id="championMvpSub" class="text-xs sm:text-sm font-bold text-emerald-300"></div>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <button type="button" onclick="downloadChampionCardPNG()" class="btn-gloss keep-white px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-black text-slate-950">🖼️ Baixar Card do Campeão (PNG)</button>
+          <button type="button" onclick="openHallModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-amber-300">🏆 Ver Hall da Fama</button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Standings -->
-        <div class="lg:col-span-5 glass-card rounded-3xl p-4 space-y-3">
+        <div class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-5 space-y-3">
           <h3 class="font-display text-lg font-bold uppercase text-white">Classificação</h3>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="text-[10px] font-black uppercase text-slate-400 border-b border-slate-800">
+                <tr class="text-[10px] uppercase text-slate-400 border-b border-slate-800">
                   <th class="py-2 pr-1">#</th>
-                  <th class="py-2">Franquia</th>
+                  <th class="py-2">Time</th>
                   <th class="py-2 text-center">V-D</th>
                   <th class="py-2 text-center">Saldo</th>
                   <th class="py-2 text-right">OVR</th>
@@ -1030,16 +1057,16 @@
           </div>
         </div>
 
-        <!-- Playoffs Bracket + Schedule -->
+        <!-- Playoffs + Results -->
         <div class="lg:col-span-7 space-y-4">
-          <div class="glass-card rounded-3xl p-4 space-y-3">
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
             <h3 class="font-display text-lg font-bold uppercase text-amber-300">Mata-Mata (Playoffs)</h3>
-            <div id="playoffsBracket" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+            <div id="playoffsBracket" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
           </div>
 
-          <div class="glass-card rounded-3xl p-4 space-y-3">
-            <h3 class="font-display text-lg font-bold uppercase text-white">Resultados &amp; Box Scores</h3>
-            <div id="scheduleResultsList" class="space-y-2 max-h-96 overflow-y-auto pr-1 text-xs"></div>
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-display text-lg font-bold uppercase text-sky-400">Resultados da Temporada</h3>
+            <div id="scheduleResultsList" class="space-y-1.5 text-xs max-h-72 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -1317,7 +1344,7 @@
     <div class="glass-card rounded-3xl max-w-md w-full p-5 space-y-4 anim-pop">
       <div class="flex items-center justify-between">
         <h3 id="waiverPickTitle" class="font-display text-2xl font-bold uppercase text-white">Contratar Atleta</h3>
-        <button type="button" onclick="closeModal('waiverPickModal')" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black">✕</button>
+        <button type="button" onclick="closeWaiverPickModalKeepSixth()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black">✕</button>
       </div>
       <div id="waiverPickBody" class="space-y-3 text-xs"></div>
     </div>
@@ -1424,7 +1451,7 @@
 
     const MAX_ROOM_TEAMS = 12;
     const WAIVER_ROUNDS = 2;
-    const WAIVER_ITEMS_PER_ROUND = 4;
+    const WAIVER_ITEMS_PER_ROUND = 5;
     const POSITIONS = ['PG', 'SG', 'SF', 'PF', 'C'];
 
     // Dynamic jersey color palettes keyed by real club/team code
@@ -1774,6 +1801,8 @@
     let timerInterval = null;
     let botTimeout = null;
     let resolvingLot = false;
+    let resolvingWaiverLot = false;
+    let waiverSoloPausedForPick = false;
     let confirmResolver = null;
     let promoCountdownTimer = null;
     let promoCanClose = false;
@@ -1807,7 +1836,9 @@
     let lastStateSig = '';
     let lastChatSig = '';
     let lastAuctionLotKey = '';
+    let lastWaiverLotKey = '';
     let lastProcessedRevealKey = '';
+    let lastProcessedWaiverChoiceKey = '';
     let lastProcessedReactionKey = '';
     let lastProcessedSoldFxKey = '';
     let lastReactionSentAt = 0;
@@ -1851,6 +1882,14 @@
         timer: 15,
         trades: [],
         waiverRound: 1,
+        waiverLotIdx: 0,
+        waiverUsedIds: [],
+        waiverCurrentBid: 0,
+        waiverCurrentBidderId: null,
+        waiverPassedIds: [],
+        waiverHistory: [],
+        waiverLog: [],
+        lastWaiverChoice: null,
         waiverOrder: [],
         waiverTurnIdx: 0,
         waiverPool: [],
@@ -1981,8 +2020,13 @@
         toArray(s.passedIds).slice().sort().join(','),
         teamsSig,
         s.waiverRound,
+        s.waiverLotIdx,
+        s.waiverCurrentBid,
+        s.waiverCurrentBidderId || '',
+        toArray(s.waiverPassedIds).slice().sort().join(','),
+        toArray(s.waiverHistory).length,
+        toArray(s.waiverPool).map(p => p.id).join(','),
         s.waiverTurnIdx,
-        toArray(s.waiverPool).length,
         toArray(s.strategyReadyIds).length,
         tradesSig,
         toArray(s.schedule).filter(m => m.played).length,
@@ -2306,7 +2350,7 @@
             <li><b class="text-orange-400">Lobby:</b> Defina nome, liga (NBA, Lendas, Euroliga, NBB ou Mundial), tamanho do Pool e regras extras.</li>
             <li><b class="text-emerald-400">Leilão ($100M):</b> Monte 5 titulares (PG, SG, SF, PF, C) às escuras. Quem lidera não pode cobrir o próprio lance. Jogadores dispensados ou sem vaga aberta vão automaticamente para a Repescagem.</li>
             <li><b class="text-sky-400">Trocas:</b> Envie e receba propostas envolvendo atletas + dinheiro ($M).</li>
-            <li><b class="text-purple-400">Repescagem + 6º Homem:</b> 2 rodadas em ordem inversa do OVR para contratar um 6º Homem ou substituir um titular.</li>
+            <li><b class="text-purple-400">Repescagem + 6º Homem:</b> 2 rodadas em formato de leilão com 1 jogador de cada posição (PG, SG, SF, PF, C = 5 por rodada). Todos podem abrir ($0M grátis!) e cobrir lances dos rivais usando o saldo restante.</li>
             <li><b class="text-amber-400">Estratégia:</b> Ajuste sua prancheta tática de meia-quadra, troque titular com 6º Homem e escolha o counter ideal.</li>
             <li><b class="text-rose-400">Liga &amp; Playoffs:</b> Acompanhe jogos em tempo real no modo <b>📺 Assistir Ao Vivo</b> (quarto a quarto + Box Score), dispute Semifinais (4+ times) ou Final direta (2–3 times) e baixe seu Card PNG!</li>
           </ol>
@@ -2562,7 +2606,7 @@
       const vig = document.getElementById('tensionVignette');
       if (!vig) return;
       const t = Number(state.timer) || 0;
-      const tense = state.phase === 'auction' && !state.paused && t > 0 && t <= 5;
+      const tense = (state.phase === 'auction' || state.phase === 'waivers') && !state.paused && t > 0 && t <= 5;
       vig.classList.toggle('active', tense);
       if (tense && t !== lastTickSecPlayed) {
         lastTickSecPlayed = t;
@@ -2579,6 +2623,12 @@
       triggerGavelStamp(fx.stamp || 'VENDIDO!', fx.sub || '', fx.tone || 'gold');
       if (fx.confetti) fireConfetti(fx.tone === 'emerald' ? 55 : 36);
       if (fx.tone === 'gold') playSfx('cheer');
+      const wCard = document.getElementById('waiverSpotlightCard');
+      if (wCard && state.phase === 'waivers') {
+        wCard.classList.remove('anim-shake');
+        void wCard.offsetWidth;
+        wCard.classList.add('anim-shake');
+      }
     }
 
     function calcTeamSynergies(team) {
@@ -3210,7 +3260,12 @@
         log: [`🏀 Leilão iniciado! Liga ${opts.league} • ${pool.length} atletas sorteados (${ANTI_MODES[opts.inflationMode].short}).`]
       };
 
+      resolvingLot = false;
+      resolvingWaiverLot = false;
+      waiverSoloPausedForPick = false;
       lastAuctionLotKey = '';
+      lastWaiverLotKey = '';
+      lastProcessedWaiverChoiceKey = '';
       lastProcessedSoldFxKey = '';
       lastChampionCelebratedId = null;
       showScreen('auction');
@@ -3389,6 +3444,13 @@
         showRevealModal(state.lastReveal);
       }
 
+      if (state.lastWaiverChoice && state.lastWaiverChoice.key && state.lastWaiverChoice.key !== lastProcessedWaiverChoiceKey) {
+        lastProcessedWaiverChoiceKey = state.lastWaiverChoice.key;
+        if (state.lastWaiverChoice.winnerId === currentUserUid && !isObserving) {
+          openWaiverSlotChoiceModal(state.lastWaiverChoice.player, state.lastWaiverChoice.oldSixth || null);
+        }
+      }
+
       if (state.lastReaction && state.lastReaction.key && state.lastReaction.key !== lastProcessedReactionKey) {
         lastProcessedReactionKey = state.lastReaction.key;
         playSfx('reaction');
@@ -3439,6 +3501,8 @@
       document.getElementById('liveGameModal')?.classList.add('hidden');
       document.getElementById('tensionVignette')?.classList.remove('active');
       resolvingLot = false;
+      resolvingWaiverLot = false;
+      waiverSoloPausedForPick = false;
       if (unsubActiveRoom) { unsubActiveRoom(); unsubActiveRoom = null; }
       gameMode = 'solo';
       roomCode = null;
@@ -3447,6 +3511,8 @@
       lastStateSig = '';
       lastChatSig = '';
       lastAuctionLotKey = '';
+      lastWaiverLotKey = '';
+      lastProcessedWaiverChoiceKey = '';
       lastChampionCelebratedId = null;
       showScreen('lobby');
       updateObserverBar();
@@ -3723,6 +3789,7 @@
         teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(rest) : rest,
         capContestIds: toArray(state.capContestIds).filter(id => id !== memberId),
         passedIds: toArray(state.passedIds).filter(id => id !== memberId),
+        waiverPassedIds: toArray(state.waiverPassedIds).filter(id => id !== memberId),
         strategyReadyIds: toArray(state.strategyReadyIds).filter(id => id !== memberId),
         waiverOrder: toArray(state.waiverOrder).filter(id => id !== memberId),
         trades: toArray(state.trades).filter(tr => tr.fromId !== memberId && tr.toId !== memberId)
@@ -3737,6 +3804,11 @@
       if (state.currentBidderId === memberId) {
         patch.currentBidderId = null;
         patch.currentBid = 1;
+      }
+
+      if (state.waiverCurrentBidderId === memberId) {
+        patch.waiverCurrentBidderId = null;
+        patch.waiverCurrentBid = 0;
       }
 
       if (state.hostId === memberId) {
@@ -4735,6 +4807,11 @@
       }
       const tbTrades = document.getElementById('tradesTimerBox');
       if (tbTrades && state.phase === 'trades') tbTrades.textContent = `${Math.max(0, Number(state.timer) || 0)}s`;
+      const tbWaiver = document.getElementById('waiverTimerBox');
+      if (tbWaiver && state.phase === 'waivers') {
+        tbWaiver.textContent = state.paused ? 'PAUSA' : `${Math.max(0, Number(state.timer) || 0)}s`;
+        tbWaiver.className = `px-3.5 py-1.5 rounded-xl bg-slate-900 border font-display text-xl font-bold min-w-[68px] text-center ${state.timer <= 5 && !state.paused ? 'border-rose-500 text-rose-400 anim-urgent' : 'border-orange-500/50 text-orange-400'}`;
+      }
       const tbStrat = document.getElementById('strategyTimerBox');
       if (tbStrat && state.phase === 'strategy') tbStrat.textContent = `${Math.max(0, Number(state.timer) || 0)}s`;
       updateTensionVignette();
@@ -4749,16 +4826,25 @@
           resolveCurrentAuctionLot();
           return;
         }
-        if (!state.paused) scheduleBotAuctionAction();
+        if (!state.paused) {
+          checkInstantLotClose();
+          scheduleBotAuctionAction();
+        }
+      } else if (state.phase === 'waivers') {
+        if (!state.paused && !waiverSoloPausedForPick) {
+          checkInstantWaiverLotClose();
+          scheduleBotWaiverAction();
+        }
       }
 
-      if (['auction', 'trades', 'strategy'].includes(state.phase)) {
+      if (['auction', 'trades', 'waivers', 'strategy'].includes(state.phase)) {
         timerInterval = setInterval(async () => {
           if (state.paused || !isTimerController()) return;
           const next = Math.max(0, (Number(state.timer) || 0) - 1);
           if (next <= 0) {
             if (state.phase === 'auction') await resolveCurrentAuctionLot();
             else if (state.phase === 'trades') await advanceFromTrades();
+            else if (state.phase === 'waivers') await resolveCurrentWaiverLot();
             else if (state.phase === 'strategy') await startLeaguePhase();
           } else {
             if (gameMode === 'online' && roomCode) {
@@ -4931,182 +5017,688 @@
     window.advanceFromTrades = async () => {
       if (!isHostOrAdminInteract()) return;
       const teams = toArray(state.teams);
-      const waiverOrder = [...teams].sort((a, b) => calcTeamBaseOvr(a) - calcTeamBaseOvr(b)).map(t => t.id);
-      const waiverPool = buildWaiverPool(1);
+      const waiverPool = buildWaiverPool(1, teams, toArray(state.waiverStock), []);
       const patch = {
         phase: 'waivers',
+        paused: false,
         waiverRound: 1,
-        waiverOrder,
-        waiverTurnIdx: 0,
-        waiverPool
+        waiverLotIdx: 0,
+        waiverPool,
+        waiverUsedIds: waiverPool.map(p => p.id),
+        waiverCurrentBid: 0,
+        waiverCurrentBidderId: null,
+        waiverPassedIds: [],
+        waiverHistory: [],
+        waiverLog: [`🌟 Leilão da Repescagem iniciado! Rodada 1/${WAIVER_ROUNDS} — ${waiverPool.length} jogadores (1 por posição).`],
+        lastWaiverChoice: null,
+        timer: 15
       };
+      lastWaiverLotKey = '';
+      waiverSoloPausedForPick = false;
+      resolvingWaiverLot = false;
       if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
-      else { state = { ...state, ...patch }; showScreen('waivers'); renderWaivers(); stopAllTimers(); }
-      maybeRunBotWaiverTurn();
+      else {
+        state = { ...state, ...patch };
+        showScreen('waivers');
+        renderWaivers();
+        startPhaseTimers();
+      }
     };
 
     /* =======================================================
-       14. WAIVERS + 6TH MAN PHASE
+       14. WAIVERS + 6TH MAN PHASE (2 ROUNDS × 5 POSITIONS AUCTION)
        ======================================================= */
-    function buildWaiverPool(roundNum) {
+    function buildWaiverPool(roundNum = 1, teams = toArray(state.teams), stock = toArray(state.waiverStock), usedIds = toArray(state.waiverUsedIds)) {
       const taken = new Set();
-      toArray(state.teams).forEach(t => toArray(t.roster).forEach(p => taken.add(p.id)));
-      const stock = toArray(state.waiverStock).filter(p => !taken.has(p.id));
-      const allDb = buildLeaguePlayers(state.league).filter(p => !taken.has(p.id));
-      const combined = [...stock, ...shuffleCopy(allDb.filter(p => !stock.some(s => s.id === p.id)))];
-      return combined.slice(0, WAIVER_ITEMS_PER_ROUND);
+      teams.forEach(t => toArray(t.roster).forEach(p => taken.add(p.id)));
+      const used = new Set(usedIds);
+      const allDb = buildLeaguePlayers(state.league);
+      const pool = [];
+
+      POSITIONS.forEach(pos => {
+        // 1. Prioriza atletas pulados/sobras do leilão principal ainda não ofertados
+        let cand = stock.find(p => p.pos === pos && !taken.has(p.id) && !used.has(p.id) && !pool.some(x => x.id === p.id));
+        // 2. Completa aleatoriamente com atletas inéditos da mesma liga e posição
+        if (!cand) {
+          const fresh = shuffleCopy(allDb.filter(p => p.pos === pos && !taken.has(p.id) && !used.has(p.id) && !pool.some(x => x.id === p.id)));
+          cand = fresh[0] || null;
+        }
+        // 3. Fallback caso a liga seja muito curta para a quantidade de times
+        if (!cand) {
+          const fallback = shuffleCopy(allDb.filter(p => p.pos === pos && !taken.has(p.id) && !pool.some(x => x.id === p.id)));
+          cand = fallback[0] || null;
+        }
+        if (cand) pool.push(cand);
+      });
+
+      return pool;
     }
 
     function renderWaivers() {
       const fog = isEffectiveFog();
-      const order = toArray(state.waiverOrder);
-      const turnId = order[state.waiverTurnIdx] || null;
-      const turnTeam = turnId ? getTeamById(turnId) : null;
+      const round = state.waiverRound || 1;
+      const lotIdx = state.waiverLotIdx || 0;
+      const pool = toArray(state.waiverPool);
+      const pl = pool[lotIdx] || null;
+      const teams = toArray(state.teams);
       const me = getMyTeam();
-      const isMyTurn = me && turnId === me.id;
       const isHostCtrl = isHostOrAdminInteract();
+      const bidder = state.waiverCurrentBidderId ? getTeamById(state.waiverCurrentBidderId) : null;
+      const hist = toArray(state.waiverHistory);
 
       document.getElementById('waiversFogBadge').classList.toggle('hidden', !fog);
-      document.getElementById('waiverTurnBadge').textContent = `Rodada ${state.waiverRound}/${WAIVER_ROUNDS}`;
-      document.getElementById('waiverNextBtn').classList.toggle('hidden', !isHostCtrl);
-      document.getElementById('waiverPassBtn').classList.toggle('hidden', !isMyTurn);
-      document.getElementById('waiverTurnText').textContent = turnTeam
-        ? (isMyTurn ? '🔥 SUA VEZ! Escolha um atleta abaixo ou passe.' : `Vez de ${turnTeam.emoji} ${turnTeam.name} escolher...`)
-        : 'Repescagem concluída! Avance para Estratégia.';
+      document.getElementById('waiverTurnBadge').textContent = `Rodada ${round}/${WAIVER_ROUNDS} • Lote ${Math.min(lotIdx + 1, Math.max(1, pool.length))}/${Math.max(1, pool.length)}`;
+      document.getElementById('waiverRoundQueueTitle').textContent = `📋 Fila da Rodada ${round}/${WAIVER_ROUNDS} — 1 Jogador por Posição (${pool.length} no lote)`;
 
-      const pool = toArray(state.waiverPool);
-      document.getElementById('waiverPoolGrid').innerHTML = pool.length ? pool.map(p => {
-        const ti = playerTierBadge(p.ovr);
-        return `
-          <div class="glass-card rounded-2xl p-4 space-y-2.5 ${getTierCardClass(p.ovr, fog)}">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${buildJerseyCardSvg(p, fog)}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 mb-0.5">
-                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/35">${p.pos}</span>
-                    ${!fog ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded border ${ti.cls}">${ti.label}</span>` : `<span class="text-[9px] font-black text-cyan-300">🌫️ Neblina</span>`}
-                  </div>
-                  <div class="text-sm font-black text-white truncate">${escHtml(p.name)}</div>
-                  <div class="text-[10px] text-slate-400">${escHtml(p.team)}</div>
-                </div>
+      const timerBox = document.getElementById('waiverTimerBox');
+      if (timerBox) {
+        timerBox.textContent = state.paused ? 'PAUSA' : `${Math.max(0, Number(state.timer) || 0)}s`;
+        timerBox.className = `px-3.5 py-1.5 rounded-xl bg-slate-900 border font-display text-xl font-bold min-w-[68px] text-center ${state.timer <= 5 && !state.paused ? 'border-rose-500 text-rose-400 anim-urgent' : 'border-orange-500/50 text-orange-400'}`;
+      }
+
+      document.getElementById('waiverHostControls').classList.toggle('hidden', !isHostCtrl);
+      document.getElementById('btnPauseWaiver').textContent = state.paused ? '▶ Retomar' : '⏸ Pausar';
+      document.getElementById('waiverNextBtn').classList.toggle('hidden', !isHostCtrl);
+      document.getElementById('waiverMyBudgetBadge').textContent = me ? `Saldo: $${me.budget}M` : 'Observador';
+      document.getElementById('waiverHistoryCount').textContent = `${hist.length} / ${WAIVER_ROUNDS * WAIVER_ITEMS_PER_ROUND} lotes`;
+
+      // Render 5-Slot Round Queue Strip (PG, SG, SF, PF, C)
+      const queueBox = document.getElementById('waiverRoundQueue');
+      if (queueBox) {
+        queueBox.innerHTML = pool.map((item, i) => {
+          const isCur = i === lotIdx;
+          const isPast = i < lotIdx;
+          const rec = isPast ? hist.find(h => h.round === round && h.playerId === item.id) : null;
+          let badgeTxt = 'A seguir';
+          let boxCls = 'bg-slate-900/80 border-slate-800 text-slate-400';
+          if (isCur) {
+            badgeTxt = '🔥 NO HOLOFOTE';
+            boxCls = 'bg-orange-500/20 border-orange-400 text-white shadow-lg shadow-orange-500/15';
+          } else if (isPast) {
+            badgeTxt = rec && rec.winnerName ? `✅ ${rec.winnerName} ($${rec.cost}M)` : '⏭️ Dispensado';
+            boxCls = rec && rec.winnerName ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200' : 'bg-slate-900/50 border-slate-800/70 text-slate-500';
+          }
+          return `
+            <div class="rounded-2xl border p-2.5 text-center space-y-0.5 ${boxCls}">
+              <div class="flex items-center justify-center gap-1.5 text-[10px] font-black">
+                <span class="px-1.5 py-0.5 rounded bg-slate-950/70 text-orange-300">${escHtml(item.pos)}</span>
+                <span>${fog ? 'OVR ??' : `OVR ${item.ovr}`}</span>
               </div>
-              <div class="font-display text-2xl font-bold ${fog ? 'text-cyan-400' : 'text-emerald-400'}">${fog ? '??' : p.ovr}</div>
+              <div class="text-xs font-black truncate ${isCur ? 'text-white' : ''}">${escHtml(item.name)}</div>
+              <div class="text-[9px] font-bold truncate opacity-90">${escHtml(badgeTxt)}</div>
             </div>
-            <button type="button" onclick="openWaiverPickModal('${escHtml(p.id)}')" ${!isMyTurn ? 'disabled' : ''} class="btn-gloss keep-white w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-black text-white disabled:opacity-35">Contratar</button>
+          `;
+        }).join('') || `<div class="col-span-full text-center text-xs text-slate-400 py-2">Sem jogadores disponíveis nesta rodada.</div>`;
+      }
+
+      // Spotlight Card
+      const cardEl = document.getElementById('waiverSpotlightCard');
+      if (!pl) {
+        cardEl.innerHTML = `<div class="text-center py-8 font-bold text-slate-300">Encerrando leilão da Repescagem...</div>`;
+        document.getElementById('waiverBidControls').innerHTML = '';
+        return;
+      }
+
+      const lotKey = `${round}_${lotIdx}_${pl.id}`;
+      const isNewLot = lotKey !== lastWaiverLotKey;
+      lastWaiverLotKey = lotKey;
+
+      const ti = playerTierBadge(pl.ovr);
+      let bannerMsg = '';
+      if (bidder) {
+        if (me && bidder.id === me.id) bannerMsg = `👑 Você lidera por ${pl.name} ($${state.waiverCurrentBid}M)! Aguarde se alguém cobrir.`;
+        else bannerMsg = `⚡ ${bidder.emoji} ${bidder.name} abriu $${state.waiverCurrentBid}M em ${pl.name}! Cubra com $${state.waiverCurrentBid + 1}M+ ou passe.`;
+      } else {
+        bannerMsg = fog
+          ? `🌫️ Rodada ${round}: silhueta de ${pl.pos} na quadra! Abra de graça ($0M) ou dê um lance!`
+          : `🆓 Rodada ${round} • ${pl.pos}: ${pl.name} livre! Abra de graça ($0M) ou cubra direto!`;
+      }
+      document.getElementById('waiverTurnText').textContent = bannerMsg;
+
+      const statusBanner = bidder
+        ? `<div class="rounded-2xl bg-purple-500/15 border border-purple-400/45 p-3 flex flex-wrap items-center justify-between gap-2">
+             <div class="text-xs font-black text-purple-200">Lance líder: ${escHtml(bidder.emoji)} ${escHtml(bidder.name)}${state.waiverCurrentBid === 0 ? ' (grátis)' : ''}</div>
+             <div class="font-display text-2xl font-bold text-emerald-400">$${state.waiverCurrentBid}M</div>
+           </div>`
+        : `<div class="rounded-2xl bg-slate-900 border border-slate-700 p-3 flex items-center justify-between">
+             <span class="text-xs font-bold text-slate-400">Sem lances ainda — qualquer GM pode abrir!</span>
+             <span class="text-xs font-black text-emerald-400">Abertura: $0M (Grátis)</span>
+           </div>`;
+
+      cardEl.className = `glass-card arena-spotlight rounded-3xl p-4 sm:p-6 space-y-4 transition-all duration-300 ${getTierCardClass(pl.ovr, fog)}`;
+      cardEl.classList.toggle('anim-pop', isNewLot);
+      if (isNewLot) void cardEl.offsetWidth;
+
+      cardEl.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            ${buildJerseyCardSvg(pl, fog)}
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                ${fog
+                  ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-lg border bg-cyan-500/15 text-cyan-300 border-cyan-500/40">🌫️ Neblina Ativa</span>
+                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300">${escHtml(pl.team)} • ${escHtml(pl.league)}</span>`
+                  : `<span class="text-[10px] font-black px-2 py-0.5 rounded-lg border ${ti.cls}">${ti.label}</span>
+                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300">${escHtml(pl.team)} • ${escHtml(pl.tag || pl.league)}</span>`
+                }
+              </div>
+              <h2 class="font-display text-2xl sm:text-4xl font-bold uppercase text-white leading-none truncate">${escHtml(pl.name)}</h2>
+              <div class="text-[11px] font-bold text-slate-400 mt-1">Posição: <b class="text-orange-400">${pl.pos}</b> • Sem trava de posição (pode virar 6º Homem ou Titular!)</div>
+            </div>
+          </div>
+          ${buildOvrRingSvg(pl.ovr, fog)}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+          ${renderAttrBar('Ataque', pl.off, 'bg-orange-500', fog)}
+          ${renderAttrBar('Defesa', pl.def, 'bg-sky-500', fog)}
+          ${renderAttrBar('3 Pontos', pl.tpt, 'bg-emerald-500', fog)}
+          ${renderAttrBar('QI Jogo', pl.iq, 'bg-purple-500', fog)}
+        </div>
+        ${statusBanner}
+      `;
+
+      // Bid & Outbid Controls
+      const ctrl = document.getElementById('waiverBidControls');
+      if (!me) {
+        ctrl.innerHTML = `<div class="text-center text-xs font-bold text-cyan-300 py-3">👀 Modo Observador — acompanhando o leilão da Repescagem ao vivo.</div>`;
+      } else {
+        const hasLeader = Boolean(state.waiverCurrentBidderId);
+        const iAmLeader = state.waiverCurrentBidderId === me.id;
+        const alreadyPassed = toArray(state.waiverPassedIds).includes(me.id);
+        const minBid = hasLeader ? (state.waiverCurrentBid + 1) : 0;
+        const maxAllowed = Math.max(0, Number(me.budget) || 0);
+        const canOpenFree = !hasLeader && !state.paused && !iAmLeader;
+        const baseForJump = hasLeader ? state.waiverCurrentBid : 0;
+        const canBid1 = !iAmLeader && !state.paused && (baseForJump + 1) <= maxAllowed;
+        const canBid2 = !iAmLeader && !state.paused && (baseForJump + 2) <= maxAllowed;
+        const canBid5 = !iAmLeader && !state.paused && (baseForJump + 5) <= maxAllowed;
+        const canCustom = !iAmLeader && !state.paused && minBid <= maxAllowed;
+
+        ctrl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-300">Lance mín.: <b class="text-orange-400">${minBid === 0 ? '$0M (Grátis)' : `$${minBid}M`}</b> • Seu saldo: <b class="text-emerald-400">$${maxAllowed}M</b></span>
+            <span class="text-[10px] font-bold text-purple-300">Pode cobrir usando todo o saldo restante</span>
+          </div>
+          ${iAmLeader ? `<div class="rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-3 py-2 text-xs font-black text-emerald-300 text-center">👑 Você está vencendo este lote ($${state.waiverCurrentBid}M)! Aguarde se alguém cobrir.</div>` : ''}
+          ${!hasLeader
+            ? `<button type="button" onclick="placeWaiverQuickBid(0)" ${!canOpenFree ? 'disabled' : ''} class="btn-gloss keep-white w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs sm:text-sm font-black text-slate-950 disabled:opacity-35">🆓 Abrir Lance Grátis ($0M)</button>`
+            : ''
+          }
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="placeWaiverQuickBid(1)" ${!canBid1 ? 'disabled' : ''} class="btn-gloss keep-white py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-xs sm:text-sm font-black text-slate-950 disabled:opacity-35">${hasLeader ? `Cobrir ($${baseForJump + 1}M)` : '+$1M'}</button>
+            <button type="button" onclick="placeWaiverQuickBid(2)" ${!canBid2 ? 'disabled' : ''} class="btn-gloss keep-white py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs sm:text-sm font-black text-slate-950 disabled:opacity-35">+$2M</button>
+            <button type="button" onclick="placeWaiverQuickBid(5)" ${!canBid5 ? 'disabled' : ''} class="btn-gloss keep-white py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-xs sm:text-sm font-black text-white disabled:opacity-35">+$5M</button>
+            <button type="button" onclick="passWaiverAuctionTurn()" ${iAmLeader || alreadyPassed || state.paused ? 'disabled' : ''} class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-200 disabled:opacity-35">${alreadyPassed ? 'Passou' : 'Passar'}</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="waiverCustomBidInput" type="number" min="${minBid}" max="${Math.max(minBid, maxAllowed)}" value="${Math.min(maxAllowed, minBid)}" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs sm:text-sm font-black text-white outline-none focus:border-purple-500" />
+            <button type="button" onclick="placeWaiverCustomBid()" ${!canCustom ? 'disabled' : ''} class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-black text-white keep-white disabled:opacity-35">${hasLeader ? 'Cobrir Lance' : 'Dar Lance'}</button>
           </div>
         `;
-      }).join('') : `<div class="col-span-full text-center text-xs text-slate-400 py-8">Nenhum atleta disponível nesta rodada.</div>`;
+      }
 
-      document.getElementById('waiverMyRoster').innerHTML = me ? toArray(me.roster).map(p => `
-        <div class="rounded-xl bg-slate-900 border ${p.isSixth ? 'border-purple-500/50' : 'border-slate-800'} px-3 py-2 flex items-center justify-between text-xs">
-          <span><b class="${p.isSixth ? 'text-purple-300' : 'text-orange-400'}">${p.isSixth ? '6º' : p.pos}</b> ${escHtml(p.name)}</span>
-          <span class="font-black text-emerald-400">${p.ovr}</span>
-        </div>
-      `).join('') : `<div class="text-xs text-slate-400">Observando sem elenco.</div>`;
+      // Waiver Log
+      document.getElementById('waiverLogList').innerHTML = toArray(state.waiverLog).map(l =>
+        `<div class="text-slate-300 border-b border-slate-800/70 pb-1">${escHtml(l)}</div>`
+      ).join('') || `<div class="text-slate-500 italic">Nenhum lance ainda.</div>`;
+
+      // My Roster (ordered PG..C then 6th man)
+      const myRosBox = document.getElementById('waiverMyRoster');
+      if (me) {
+        const ros = toArray(me.roster);
+        const orderedStarters = POSITIONS.map(pos => ros.find(p => p.pos === pos && !p.isSixth)).filter(Boolean);
+        const extraStarters = ros.filter(p => !p.isSixth && !orderedStarters.some(x => x.id === p.id));
+        const sixth = ros.find(p => p.isSixth) || null;
+        myRosBox.innerHTML = [
+          ...[...orderedStarters, ...extraStarters].map(p => `
+            <div class="rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 flex items-center justify-between text-xs">
+              <span class="truncate"><b class="text-orange-400">${p.pos}</b> ${escHtml(p.name)}</span>
+              <span class="font-black text-emerald-400 shrink-0 ml-2">${p.ovr}</span>
+            </div>
+          `),
+          sixth
+            ? `<div class="rounded-xl bg-purple-950/60 border border-purple-500/50 px-3 py-2 flex items-center justify-between text-xs">
+                 <span class="truncate"><b class="text-purple-300">6º</b> ${escHtml(sixth.name)} (${sixth.pos})</span>
+                 <span class="font-black text-emerald-300 shrink-0 ml-2">${sixth.ovr}</span>
+               </div>`
+            : `<div class="rounded-xl bg-slate-900/50 border border-dashed border-purple-500/40 px-3 py-2 text-center text-[11px] font-bold text-purple-300/80">Vaga de 6º Homem aberta!</div>`
+        ].join('');
+      } else {
+        myRosBox.innerHTML = `<div class="text-xs text-slate-400">Observando sem elenco.</div>`;
+      }
+
+      // League Budgets & 6th Man Status
+      document.getElementById('waiverTeamsBudgets').innerHTML = teams.map(t => {
+        const isMe = me && t.id === me.id;
+        const isLeader = state.waiverCurrentBidderId === t.id;
+        const has6 = toArray(t.roster).some(p => p.isSixth);
+        return `
+          <div class="rounded-xl border px-2.5 py-2 flex items-center justify-between gap-2 text-xs ${isLeader ? 'bg-purple-500/20 border-purple-400' : (isMe ? 'bg-orange-500/10 border-orange-500/45' : 'bg-slate-900/85 border-slate-800')}">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-sm shrink-0">${escHtml(t.emoji)}</span>
+              <span class="font-bold text-white truncate">${escHtml(t.name)}${isLeader ? ' 👑' : ''}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[9px] font-black px-1.5 py-0.5 rounded ${has6 ? 'bg-purple-500/20 text-purple-300' : 'bg-slate-800 text-slate-500'}">${has6 ? '6º ✓' : 's/ 6º'}</span>
+              <span class="font-black text-emerald-400">$${t.budget}M</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateTensionVignette();
     }
 
-    window.openWaiverPickModal = (playerId) => {
+    window.placeWaiverQuickBid = (delta) => {
       const me = getMyTeam();
-      const pl = toArray(state.waiverPool).find(p => p.id === playerId);
+      if (!me || state.paused || state.phase !== 'waivers') return;
+      if (delta === 0) {
+        if (state.waiverCurrentBidderId) return;
+        submitWaiverBid(me.id, 0);
+        return;
+      }
+      const base = state.waiverCurrentBidderId ? state.waiverCurrentBid : 0;
+      submitWaiverBid(me.id, base + delta);
+    };
+
+    window.placeWaiverCustomBid = () => {
+      const me = getMyTeam();
+      if (!me || state.paused || state.phase !== 'waivers') return;
+      const val = Math.floor(Number(document.getElementById('waiverCustomBidInput')?.value || 0));
+      submitWaiverBid(me.id, val);
+    };
+
+    async function submitWaiverBid(teamId, amount) {
+      if (state.phase !== 'waivers' || state.paused || resolvingWaiverLot) return false;
+      const pl = toArray(state.waiverPool)[state.waiverLotIdx || 0];
+      const team = getTeamById(teamId);
+      if (!pl || !team) return false;
+
+      if (state.waiverCurrentBidderId === teamId) {
+        if (teamId === currentUserUid) showToast('Você já está com o maior lance neste lote!', 'info');
+        return false;
+      }
+
+      const bid = Math.floor(Number(amount));
+      const hasLeader = Boolean(state.waiverCurrentBidderId);
+      const minBid = hasLeader ? (state.waiverCurrentBid + 1) : 0;
+      const maxAllowed = Math.max(0, Number(team.budget) || 0);
+
+      if (bid < minBid) {
+        if (teamId === currentUserUid) showToast(`Lance mínimo para cobrir é $${minBid}M.`, 'warn');
+        return false;
+      }
+      if (bid > maxAllowed) {
+        if (teamId === currentUserUid) showToast(`Seu saldo disponível é $${maxAllowed}M.`, 'warn');
+        return false;
+      }
+
+      const prevLeader = hasLeader ? getTeamById(state.waiverCurrentBidderId) : null;
+      playSfx('bid', bid + 10);
+      if (hasLeader && prevLeader && prevLeader.id !== team.id) spawnFloatingReaction('⚡', team.name);
+
+      const logLine = hasLeader
+        ? `⚡ ${team.emoji} ${team.name} cobriu ${prevLeader?.name || 'rival'} com $${bid}M por ${pl.name} (${pl.pos})!`
+        : `💵 ${team.emoji} ${team.name} abriu o leilão por ${pl.name} (${pl.pos}) com ${bid === 0 ? '$0M (grátis)' : `$${bid}M`}!`;
+
+      const patch = {
+        waiverCurrentBid: bid,
+        waiverCurrentBidderId: teamId,
+        waiverPassedIds: toArray(state.waiverPassedIds).filter(id => id !== teamId),
+        timer: 15,
+        waiverLog: [logLine, ...toArray(state.waiverLog)].slice(0, 30)
+      };
+
+      if (gameMode === 'online' && roomCode) {
+        await dbUpdateRoom(roomCode, patch);
+      } else {
+        state = { ...state, ...patch };
+        renderWaivers();
+      }
+      checkInstantWaiverLotClose();
+      return true;
+    }
+
+    window.passWaiverAuctionTurn = async () => {
+      const me = getMyTeam();
+      if (!me || state.phase !== 'waivers' || state.paused) return;
+      if (state.waiverCurrentBidderId === me.id) { showToast('Você está vencendo este lote!', 'info'); return; }
+      const passed = new Set(toArray(state.waiverPassedIds));
+      passed.add(me.id);
+      playSfx('pass');
+      const patch = { waiverPassedIds: Array.from(passed) };
+      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+      else { state = { ...state, ...patch }; renderWaivers(); }
+      checkInstantWaiverLotClose();
+    };
+
+    window.forceCloseWaiverLot = () => {
+      if (!isHostOrAdminInteract() || state.phase !== 'waivers') return;
+      resolveCurrentWaiverLot();
+    };
+
+    function checkInstantWaiverLotClose() {
+      if (!isTimerController() || state.phase !== 'waivers' || state.paused || resolvingWaiverLot) return;
+      const pl = toArray(state.waiverPool)[state.waiverLotIdx || 0];
+      if (!pl) return;
+      const teams = toArray(state.teams);
+      const passed = new Set(toArray(state.waiverPassedIds));
+      const minBid = state.waiverCurrentBidderId ? (state.waiverCurrentBid + 1) : 0;
+
+      const othersCanStillAct = teams.some(t => {
+        if (t.id === state.waiverCurrentBidderId) return false;
+        if (passed.has(t.id)) return false;
+        return (Number(t.budget) || 0) >= minBid;
+      });
+
+      if (!othersCanStillAct) resolveCurrentWaiverLot();
+    }
+
+    async function resolveCurrentWaiverLot() {
+      if (resolvingWaiverLot || state.phase !== 'waivers') return;
+      resolvingWaiverLot = true;
+      try {
+        const pool = toArray(state.waiverPool);
+        const lotIdx = state.waiverLotIdx || 0;
+        const round = state.waiverRound || 1;
+        const pl = pool[lotIdx];
+        if (!pl) { await advanceFromWaivers(); return; }
+
+        let teams = [...toArray(state.teams)];
+        let soldFx = null;
+        let logMsg = '';
+        let waiverChoiceObj = null;
+        let histEntry = { round, pos: pl.pos, playerId: pl.id, playerName: pl.name, winnerId: null, winnerName: null, cost: 0 };
+        const winnerId = state.waiverCurrentBidderId;
+        const winTeam = winnerId ? teams.find(t => t.id === winnerId) : null;
+
+        if (winTeam) {
+          const cost = Math.max(0, Math.min(Number(winTeam.budget) || 0, Number(state.waiverCurrentBid) || 0));
+          const oldSixth = toArray(winTeam.roster).find(p => p.isSixth) || null;
+          const worstStarter = [...toArray(winTeam.roster)].filter(p => !p.isSixth).sort((a, b) => a.ovr - b.ovr)[0] || null;
+          const wonPlayer = { ...pl, paid: cost };
+
+          teams = teams.map(t => {
+            if (t.id !== winTeam.id) return t;
+            const ros = [...toArray(t.roster)];
+            let nextRos;
+            if (t.isBot) {
+              if (!oldSixth) {
+                nextRos = [...ros, { ...wonPlayer, isSixth: true }];
+              } else if (pl.ovr > oldSixth.ovr) {
+                nextRos = [...ros.filter(p => !p.isSixth), { ...wonPlayer, isSixth: true }];
+              } else if (worstStarter && pl.ovr > worstStarter.ovr) {
+                nextRos = ros.map(p => p.id === worstStarter.id ? { ...wonPlayer, isSixth: false } : p);
+              } else {
+                nextRos = [...ros.filter(p => !p.isSixth), { ...wonPlayer, isSixth: true }];
+              }
+            } else {
+              // Para humanos, salva temporariamente como 6º Homem e abre modal de escolha preservando oldSixth
+              nextRos = [...ros.filter(p => !p.isSixth), { ...wonPlayer, isSixth: true }];
+            }
+            return { ...t, budget: Math.max(0, (Number(t.budget) || 0) - cost), roster: nextRos };
+          });
+
+          histEntry = { round, pos: pl.pos, playerId: pl.id, playerName: pl.name, winnerId: winTeam.id, winnerName: winTeam.name, cost };
+          logMsg = `✅ R${round} ${pl.pos}: ${winTeam.emoji} ${winTeam.name} arrematou ${pl.name} por ${cost === 0 ? '$0M (grátis)' : `$${cost}M`}!`;
+          soldFx = {
+            key: `wsfx_${Date.now()}_${pl.id}_${Math.random().toString(36).slice(2, 5)}`,
+            stamp: cost === 0 ? '🆓 GARANTIDO!' : '🔨 VENDIDO!',
+            sub: `${winTeam.emoji} ${winTeam.name} • $${cost}M`,
+            tone: cost === 0 ? 'emerald' : 'gold',
+            confetti: cost >= 10 || (!state.fogOfWar && pl.ovr >= 86),
+            comment: `🔨 Repescagem R${round}: ${winTeam.name} levou ${pl.name} por $${cost}M!`
+          };
+
+          if (!winTeam.isBot) {
+            waiverChoiceObj = {
+              key: `wch_${Date.now()}_${pl.id}_${winTeam.id}`,
+              winnerId: winTeam.id,
+              player: wonPlayer,
+              oldSixth: oldSixth ? { ...oldSixth } : null
+            };
+          }
+        } else {
+          logMsg = `⏭️ R${round} ${pl.pos}: ninguém quis ${pl.name} — dispensado.`;
+          soldFx = {
+            key: `wsfx_${Date.now()}_${pl.id}_${Math.random().toString(36).slice(2, 5)}`,
+            stamp: '⏭️ DISPENSADO',
+            sub: `${pl.name} (${pl.pos})`,
+            tone: 'slate',
+            confetti: false,
+            comment: `🥶 Ninguém deu lance em ${pl.name}. Próximo jogador!`
+          };
+        }
+
+        if (soldFx) {
+          lastProcessedSoldFxKey = soldFx.key;
+          applySoldFxVisual(soldFx);
+        }
+
+        const nextHistory = [...toArray(state.waiverHistory), histEntry];
+        const nextLog = [logMsg, ...toArray(state.waiverLog)].slice(0, 30);
+        const nextStock = toArray(state.waiverStock).filter(p => p.id !== pl.id);
+        let nextLotIdx = lotIdx + 1;
+        let nextRound = round;
+        let nextPool = pool;
+        let nextUsedIds = [...toArray(state.waiverUsedIds)];
+
+        if (nextLotIdx >= pool.length) {
+          if (nextRound >= WAIVER_ROUNDS) {
+            const patch = {
+              phase: 'strategy',
+              paused: false,
+              teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams,
+              waiverStock: nextStock,
+              waiverHistory: nextHistory,
+              waiverLog: nextLog,
+              lastSoldFx: soldFx || null,
+              lastWaiverChoice: waiverChoiceObj || null,
+              strategyReadyIds: [],
+              timer: 60
+            };
+            if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+            else {
+              state = { ...state, ...patch };
+              showScreen('strategy');
+              renderStrategy();
+              startPhaseTimers();
+            }
+            if (waiverChoiceObj && waiverChoiceObj.winnerId === currentUserUid && !isObserving && lastProcessedWaiverChoiceKey !== waiverChoiceObj.key) {
+              lastProcessedWaiverChoiceKey = waiverChoiceObj.key;
+              openWaiverSlotChoiceModal(waiverChoiceObj.player, waiverChoiceObj.oldSixth);
+            }
+            return;
+          }
+          nextRound++;
+          nextLotIdx = 0;
+          nextPool = buildWaiverPool(nextRound, teams, nextStock, nextUsedIds);
+          nextUsedIds = Array.from(new Set([...nextUsedIds, ...nextPool.map(p => p.id)]));
+          nextLog.unshift(`🔥 Começou a Rodada ${nextRound}/${WAIVER_ROUNDS} — mais 5 atletas (1 por posição)!`);
+        }
+
+        const patch = {
+          teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams,
+          waiverRound: nextRound,
+          waiverLotIdx: nextLotIdx,
+          waiverPool: nextPool,
+          waiverStock: nextStock,
+          waiverUsedIds: nextUsedIds,
+          waiverCurrentBid: 0,
+          waiverCurrentBidderId: null,
+          waiverPassedIds: [],
+          waiverHistory: nextHistory,
+          waiverLog: nextLog.slice(0, 30),
+          lastSoldFx: soldFx || null,
+          lastWaiverChoice: waiverChoiceObj || null,
+          timer: 15
+        };
+
+        if (gameMode === 'online' && roomCode) {
+          await dbUpdateRoom(roomCode, patch);
+        } else {
+          state = { ...state, ...patch };
+          renderWaivers();
+        }
+
+        if (waiverChoiceObj && waiverChoiceObj.winnerId === currentUserUid && !isObserving && lastProcessedWaiverChoiceKey !== waiverChoiceObj.key) {
+          lastProcessedWaiverChoiceKey = waiverChoiceObj.key;
+          openWaiverSlotChoiceModal(waiverChoiceObj.player, waiverChoiceObj.oldSixth);
+        } else if (gameMode === 'solo' && !state.paused) {
+          scheduleBotWaiverAction();
+        }
+      } finally {
+        resolvingWaiverLot = false;
+      }
+    }
+
+    let activeWaiverChoiceData = null;
+
+    function openWaiverSlotChoiceModal(pl, oldSixth = null) {
+      const me = getMyTeam();
       if (!me || !pl) return;
-      document.getElementById('waiverPickTitle').textContent = `${pl.name} (${pl.pos})`;
+      activeWaiverChoiceData = { player: pl, oldSixth: oldSixth || null };
+
+      if (gameMode === 'solo' && !state.paused) {
+        waiverSoloPausedForPick = true;
+        state.paused = true;
+        if (botTimeout) { clearTimeout(botTimeout); botTimeout = null; }
+        updateTimerBoxesOnly();
+      }
+
+      document.getElementById('waiverPickTitle').textContent = `🏆 Você levou ${pl.name}!`;
       const starters = toArray(me.roster).filter(p => !p.isSixth);
-      const hasSixth = toArray(me.roster).some(p => p.isSixth);
       document.getElementById('waiverPickBody').innerHTML = `
-        <p class="text-slate-300">Como deseja adicionar <b>${escHtml(pl.name)}</b> ao seu elenco?</p>
-        <button type="button" onclick="confirmWaiverChoice('${escHtml(pl.id)}', '__sixth__')" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white keep-white font-black">${hasSixth ? '🌟 Substituir meu 6º Homem atual' : '🌟 Contratar como 6º Homem (Banco de Luxo)'}</button>
-        <div class="text-[10px] font-bold uppercase text-slate-400 pt-1">Ou substituir um titular:</div>
+        <p class="text-slate-300">Arrematado por <b class="text-emerald-400">$${pl.paid || 0}M</b> (<b>${pl.pos}</b> • OVR <b>${pl.ovr}</b>). Onde deseja colocá-lo?</p>
+        <button type="button" onclick="confirmWaiverSlotChoice('__sixth__')" class="w-full py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white keep-white font-black text-center">
+          🌟 ${oldSixth ? `Manter como 6º Homem (substitui ${escHtml(oldSixth.name)} OVR ${oldSixth.ovr})` : 'Manter como 6º Homem (Banco de Luxo)'}
+        </button>
+        <div class="text-[10px] font-bold uppercase text-slate-400 pt-1">
+          Ou promover a titular ${oldSixth ? `(seu 6º Homem ${escHtml(oldSixth.name)} será preservado!)` : '(o titular substituído vira seu 6º Homem!)'}:
+        </div>
         <div class="space-y-1.5">
-          ${starters.map(s => `<button type="button" onclick="confirmWaiverChoice('${escHtml(pl.id)}', '${escHtml(s.id)}')" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 flex justify-between text-xs font-bold text-white"><span>Trocar por ${s.pos} ${escHtml(s.name)}</span><span class="text-slate-400">OVR ${s.ovr}</span></button>`).join('')}
+          ${starters.map(s => `
+            <button type="button" onclick="confirmWaiverSlotChoice('${escHtml(s.id)}')" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border ${s.pos === pl.pos ? 'border-orange-400/70' : 'border-slate-700'} flex items-center justify-between text-xs font-bold text-white">
+              <span>${s.pos === pl.pos ? '⭐ ' : ''}Trocar por <b>${s.pos}</b> ${escHtml(s.name)}</span>
+              <span class="text-slate-400">OVR ${s.ovr}</span>
+            </button>
+          `).join('')}
         </div>
       `;
       document.getElementById('waiverPickModal').classList.remove('hidden');
-    };
-
-    window.confirmWaiverChoice = async (pickId, replaceId) => {
-      closeModal('waiverPickModal');
-      const me = getMyTeam();
-      if (!me) return;
-      await applyWaiverSelection(me.id, pickId, replaceId);
-    };
-
-    async function applyWaiverSelection(teamId, pickId, replaceId) {
-      const pl = toArray(state.waiverPool).find(p => p.id === pickId);
-      if (!pl) { await advanceWaiverTurn(); return; }
-      const teams = toArray(state.teams).map(t => {
-        if (t.id !== teamId) return t;
-        let ros = [...toArray(t.roster)];
-        if (replaceId === '__sixth__') {
-          ros = ros.filter(p => !p.isSixth);
-          ros.push({ ...pl, isSixth: true, paid: 0 });
-        } else {
-          ros = ros.map(p => p.id === replaceId ? { ...pl, isSixth: false, paid: 0 } : p);
-        }
-        return { ...t, roster: ros };
-      });
-      const nextPool = toArray(state.waiverPool).filter(p => p.id !== pickId);
-      const nextStock = toArray(state.waiverStock).filter(p => p.id !== pickId);
-      const patch = {
-        teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams,
-        waiverPool: nextPool,
-        waiverStock: nextStock
-      };
-      playSfx('sold');
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
-      else state = { ...state, ...patch };
-      await advanceWaiverTurn();
     }
 
-    window.passWaiverTurn = async () => {
-      playSfx('pass');
-      await advanceWaiverTurn();
+    window.closeWaiverPickModalKeepSixth = () => {
+      confirmWaiverSlotChoice('__sixth__');
     };
 
-    async function advanceWaiverTurn() {
-      const order = toArray(state.waiverOrder);
-      let nextIdx = (state.waiverTurnIdx || 0) + 1;
-      let nextRound = state.waiverRound || 1;
-      let nextPool = toArray(state.waiverPool);
+    window.confirmWaiverSlotChoice = async (replaceStarterId) => {
+      const choice = activeWaiverChoiceData;
+      activeWaiverChoiceData = null;
+      closeModal('waiverPickModal');
 
-      if (nextIdx >= order.length || nextPool.length === 0) {
-        if (nextRound >= WAIVER_ROUNDS) {
-          await advanceFromWaivers();
-          return;
+      if (choice && replaceStarterId && replaceStarterId !== '__sixth__') {
+        const me = getMyTeam();
+        if (me) {
+          const teams = toArray(state.teams).map(t => {
+            if (t.id !== me.id) return t;
+            const ros = toArray(t.roster);
+            const targetStarter = ros.find(p => p.id === replaceStarterId && !p.isSixth);
+            if (!targetStarter) return t;
+            const nextStarters = ros
+              .filter(p => !p.isSixth)
+              .map(p => p.id === replaceStarterId ? { ...choice.player, isSixth: false } : p);
+            const nextSixth = choice.oldSixth
+              ? { ...choice.oldSixth, isSixth: true }
+              : { ...targetStarter, isSixth: true };
+            return { ...t, roster: [...nextStarters, nextSixth] };
+          });
+          const patch = { teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(teams) : teams };
+          if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+          else state = { ...state, ...patch };
+          showToast(`${choice.player.name} agora é titular!`, 'success');
         }
-        nextRound++;
-        nextIdx = 0;
-        nextPool = buildWaiverPool(nextRound);
+      } else if (choice) {
+        showToast(`${choice.player.name} definido como 6º Homem!`, 'info');
       }
 
-      const patch = { waiverRound: nextRound, waiverTurnIdx: nextIdx, waiverPool: nextPool };
-      if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
-      else { state = { ...state, ...patch }; renderWaivers(); }
-      maybeRunBotWaiverTurn();
+      if (waiverSoloPausedForPick) {
+        waiverSoloPausedForPick = false;
+        state.paused = false;
+        renderCurrentPhase();
+        startPhaseTimers();
+      } else {
+        renderCurrentPhase();
+      }
+    };
+
+    function calcBotWaiverMaxValue(pl, bot) {
+      const budget = Math.max(0, Number(bot.budget) || 0);
+      if (state.fogOfWar) {
+        // Na Neblina de Guerra o bot também escolhe no escuro (não espia o OVR real)
+        const blindWilling = 2 + Math.floor(Math.random() * 10);
+        return Math.min(budget, blindWilling);
+      }
+      const ros = toArray(bot.roster);
+      const oldSixth = ros.find(p => p.isSixth) || null;
+      const worstStarter = [...ros].filter(p => !p.isSixth).sort((a, b) => a.ovr - b.ovr)[0] || null;
+      const beatsSixth = !oldSixth || pl.ovr > oldSixth.ovr;
+      const beatsStarter = worstStarter && pl.ovr > worstStarter.ovr;
+      if (!beatsSixth && !beatsStarter) return -1;
+
+      const upgrade = Math.max(
+        !oldSixth ? Math.max(2, pl.ovr - 75) : (pl.ovr - oldSixth.ovr),
+        worstStarter ? (pl.ovr - worstStarter.ovr) : 0
+      );
+      const raw = Math.round(Math.max(0, (pl.ovr - 78) * 0.75 + upgrade * 0.65) + (Math.random() * 4 - 2));
+      return Math.min(budget, Math.max(0, raw));
     }
 
-    function maybeRunBotWaiverTurn() {
-      if (!isTimerController() || state.phase !== 'waivers') return;
-      const turnId = toArray(state.waiverOrder)[state.waiverTurnIdx];
-      const bot = turnId ? getTeamById(turnId) : null;
-      if (!bot || !bot.isBot) return;
-      setTimeout(async () => {
-        if (!isTimerController() || state.phase !== 'waivers') return;
-        const pool = toArray(state.waiverPool);
-        if (!pool.length) { await advanceWaiverTurn(); return; }
-        const best = [...pool].sort((a, b) => b.ovr - a.ovr)[0];
-        const hasSixth = toArray(bot.roster).some(p => p.isSixth);
-        const worstStarter = [...toArray(bot.roster)].filter(p => !p.isSixth).sort((a, b) => a.ovr - b.ovr)[0];
-        if (!hasSixth) await applyWaiverSelection(bot.id, best.id, '__sixth__');
-        else if (worstStarter && best.ovr > worstStarter.ovr + 1) await applyWaiverSelection(bot.id, best.id, worstStarter.id);
-        else await advanceWaiverTurn();
-      }, 650);
+    function scheduleBotWaiverAction() {
+      if (botTimeout) { clearTimeout(botTimeout); botTimeout = null; }
+      if (!isTimerController() || state.phase !== 'waivers' || state.paused || resolvingWaiverLot) return;
+      const pl = toArray(state.waiverPool)[state.waiverLotIdx || 0];
+      if (!pl) return;
+      const bots = toArray(state.teams).filter(t => t.isBot);
+      if (!bots.length) return;
+
+      botTimeout = setTimeout(async () => {
+        if (!isTimerController() || state.phase !== 'waivers' || state.paused || resolvingWaiverLot) return;
+        const curPl = toArray(state.waiverPool)[state.waiverLotIdx || 0];
+        if (!curPl || curPl.id !== pl.id) return;
+
+        const passed = new Set(toArray(state.waiverPassedIds));
+        const acting = bots.filter(b => b.id !== state.waiverCurrentBidderId && !passed.has(b.id));
+        if (!acting.length) return;
+
+        const bot = acting[Math.floor(Math.random() * acting.length)];
+        const maxVal = calcBotWaiverMaxValue(curPl, bot);
+        const hasLeader = Boolean(state.waiverCurrentBidderId);
+        const minBid = hasLeader ? (state.waiverCurrentBid + 1) : 0;
+
+        if (maxVal >= minBid && (Number(bot.budget) || 0) >= minBid) {
+          const jump = (!hasLeader && maxVal >= 4 && Math.random() < 0.35) ? 1 : (maxVal - minBid >= 6 && Math.random() < 0.25 ? 2 : 1);
+          const targetBid = hasLeader ? Math.min(maxVal, minBid + jump - 1) : (maxVal >= 4 && Math.random() < 0.35 ? 1 : 0);
+          await submitWaiverBid(bot.id, targetBid);
+        } else {
+          passed.add(bot.id);
+          const patch = { waiverPassedIds: Array.from(passed) };
+          if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+          else { state = { ...state, ...patch }; renderWaivers(); }
+          checkInstantWaiverLotClose();
+        }
+        scheduleBotWaiverAction();
+      }, 850 + Math.floor(Math.random() * 950));
     }
 
     window.advanceFromWaivers = async () => {
       if (!isHostOrAdminInteract()) return;
+      waiverSoloPausedForPick = false;
+      activeWaiverChoiceData = null;
+      closeModal('waiverPickModal');
       const patch = {
         phase: 'strategy',
+        paused: false,
         strategyReadyIds: [],
         timer: 60
       };
@@ -6301,12 +6893,22 @@
 
     window.adminForcePhase = async (phase) => {
       if (!isAdmin()) return;
-      if (phase === 'trades') await advanceFromTrades();
-      else if (phase === 'waivers') await advanceFromTrades();
+      if (phase === 'trades') {
+        const curTeams = ensureAllTeamsComplete5(toArray(state.teams), toArray(state.pool), toArray(state.waiverStock));
+        const patch = {
+          phase: 'trades',
+          paused: false,
+          teams: (gameMode === 'online' && isCloudConnected) ? teamsToMap(curTeams) : curTeams,
+          trades: toArray(state.trades),
+          timer: 60
+        };
+        if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
+        else { state = { ...state, ...patch }; showScreen('trades'); renderTrades(); startPhaseTimers(); }
+      } else if (phase === 'waivers') await advanceFromTrades();
       else if (phase === 'strategy') await advanceFromWaivers();
       else if (phase === 'league') await startLeaguePhase();
       else {
-        const patch = { phase, timer: 15 };
+        const patch = { phase, paused: false, timer: 15 };
         if (gameMode === 'online' && roomCode) await dbUpdateRoom(roomCode, patch);
         else { state = { ...state, ...patch }; showScreen(phase); renderCurrentPhase(); startPhaseTimers(); }
       }
@@ -6382,13 +6984,21 @@
 
     function setupKeyboardShortcuts() {
       window.addEventListener('keydown', (ev) => {
-        if (state.phase !== 'auction' || state.paused) return;
+        if (state.paused || (state.phase !== 'auction' && state.phase !== 'waivers')) return;
         const tag = (ev.target?.tagName || '').toLowerCase();
         if (['input', 'textarea', 'select'].includes(tag)) return;
-        if (ev.key === '1') placeQuickBid(1);
-        else if (ev.key === '2') placeQuickBid(2);
-        else if (ev.key === '5') placeQuickBid(5);
-        else if (ev.key.toLowerCase() === 'p') passAuctionTurn();
+        if (state.phase === 'auction') {
+          if (ev.key === '1') placeQuickBid(1);
+          else if (ev.key === '2') placeQuickBid(2);
+          else if (ev.key === '5') placeQuickBid(5);
+          else if (ev.key.toLowerCase() === 'p') passAuctionTurn();
+        } else if (state.phase === 'waivers') {
+          if (ev.key === '0') placeWaiverQuickBid(0);
+          else if (ev.key === '1') placeWaiverQuickBid(1);
+          else if (ev.key === '2') placeWaiverQuickBid(2);
+          else if (ev.key === '5') placeWaiverQuickBid(5);
+          else if (ev.key.toLowerCase() === 'p') passWaiverAuctionTurn();
+        }
       });
     }
 
